@@ -13,6 +13,16 @@
       "depNameTemplate": "gohugoio/hugo",
       "datasourceTemplate": "github-releases",
       "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "fileMatch": ["^\\.github/workflows/.+\\.ya?ml$"],
+      "matchStrings": [
+        "DART_SASS_VERSION:\\s*\"?(?<currentValue>[\\d.]+)\"?"
+      ],
+      "depNameTemplate": "sass/dart-sass",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver"
     }
   ],
   "packageRules": [
