@@ -74,7 +74,7 @@ categories = ["Grafana", "Prometheus", "Alloy", "Datadog"]
 title = "つくって、壊して、直して学ぶ Kubernetes入門"
 id = "B0CVQCNN6W"
 imageUrl = "https://m.media-amazon.com/images/I/81lHNpEh0SL._SY342_.jpg"
-categories = ["Helm", "Kubernetes"]
+categories = ["Helm", "Kubernetes", "GKE"]
 
 [[products]]
 title = "Azureクラウド設計完全ガイド　最適なサービスを選定して組み合わせる"
@@ -98,7 +98,7 @@ categories = ["Docker"]
 title = "［改訂新版］イラストでわかるDockerとKubernetes Software Design plus"
 id = "B0CW1L7CDC"
 imageUrl = "https://m.media-amazon.com/images/I/51xj5wAe+7L._SY342_.jpg"
-categories = ["Docker"]
+categories = ["Docker", "GKE"]
 
 [[products]]
 title = "実務で使える メール技術の教科書 基本のしくみからプロトコル・サーバー構築・送信ドメイン認証・添付ファイル・暗号化・セキュリティ対策まで"
@@ -278,13 +278,13 @@ categories = ["Podman"]
 title = "Kubernetesの教科書 (Compass Booksシリーズ)"
 id = "B0FY1XDSVF"
 imageUrl = "https://m.media-amazon.com/images/I/81E2nW2nPkL._SY342_.jpg"
-categories = ["Kubernetes"]
+categories = ["Kubernetes", "GKE"]
 
 [[products]]
 title = "Docker & Kubernetesネットワークのしくみ　クラウドネイティブに求められる情報通信の知識 Software Design plus"
 id = "B0F8GJB2VN"
 imageUrl = "https://m.media-amazon.com/images/I/81zUEeZtRrL._SY342_.jpg"
-categories = ["Kubernetes"]
+categories = ["Kubernetes", "GKE"]
 
 [[products]]
 title = "Oracle Cloud Infrastructure徹底入門 Oracle Cloudの基本からインフラ設計・構築まで"
@@ -668,7 +668,7 @@ categories = ["Kubernetes"]
 title = "コンテナセキュリティ　コンテナ化されたアプリケーションを保護する要素技術"
 id = "B0C337PM5C"
 imageUrl = "https://m.media-amazon.com/images/I/91s5A41hmUL._SY342_.jpg"
-categories = ["Docker", "Kubernetes", "security"]
+categories = ["Docker", "Kubernetes", "security", "GKE"]
 
 [[products]]
 title = "Fortinet FortiGate-30G ファイアウォール 小規模オフィス用 4ギガビットイーサネット RJ45ポート (FG-30G)"
@@ -692,7 +692,7 @@ categories = ["fluentd"]
 title = "セキュアAPI 設計・構築・実装を貫く原則"
 id = "4798196339"
 imageUrl = "https://m.media-amazon.com/images/I/81lLbsDxIXL._SL1500_.jpg"
-categories = ["Docker", "Kubernetes", "security"]
+categories = ["Docker", "Kubernetes", "security", "GKE"]
 
 [[products]]
 title = "THULE(スーリー) リュック Thule Subterra 2 Backpack"
