@@ -1,7 +1,7 @@
 ---
 title: "Pomerium (OSS 版) でできること - OAuth2 Proxy との比較"
-date: 2026-12-10T00:00:00+09:00
-draft: true
+date: 2026-12-11T00:00:00+09:00
+draft: false
 tags: ['Pomerium', 'OAuth2 Proxy', 'Zero Trust', 'Kubernetes', 'Advent Calendar 2026']
 image: cover.png
 author: "@yteraoka"
