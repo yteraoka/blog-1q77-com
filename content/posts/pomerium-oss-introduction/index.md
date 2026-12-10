@@ -13,13 +13,13 @@ description: |
 ---
 
 <!-- TODO: Advent Calendar の URL と何日目かを書く -->
-この記事は [XXX Advent Calendar 2026](https://qiita.com/advent-calendar/2026/XXX) の X 日目の記事です。
+この記事は [3-shake Advent Calendar 2026](https://qiita.com/advent-calendar/2026/3-shake) の 11 日目の記事です。
 
 以前 [Nginx Ingress Controller と oauth2-proxy で SSO](/2020/12/sso-using-nginx-ingress-controller-and-oauth2-proxy/) という記事を書きましたが、
 今回は同じ「アプリの前段に置いて認証・認可を肩代わりさせる」系のプロダクトである [Pomerium](https://www.pomerium.com/) を調べてみました。
 
 Pomerium には有償の Enterprise 版や SaaS の Pomerium Zero もありますが、この記事では **自前でホストする OSS 版 (Pomerium Core)** で何ができるのかに焦点を当てます。
-Enterprise 版の機能は最後に軽く触れるだけにします。
+Enterprise 版の機能は最後に軽く触れます。
 
 調査時点のバージョンは Pomerium **v0.34.2**、OAuth2 Proxy **v7.15.6** です。
 
@@ -31,19 +31,12 @@ Google の BeyondCorp のような「VPN を使わず、リクエストごとに
 データプレーンには Envoy が使われていて、Pomerium 自身は Envoy の設定を生成しつつ、認証 (authenticate)・認可 (authorize)・セッション等のデータ保持 (databroker) を担当します。
 これらのサービスは 1 プロセスで全部動かす **all-in-one モード** (推奨) と、サービスごとに分けて動かす split service モードがあります。
 
-```
-                         +-------------------- Pomerium -------------------+
- Browser / CLI  ----->   | Envoy (proxy) --> authorize --> databroker      |  -----> upstream apps
-                         |        \--> authenticate <--> IdP (OIDC)        |
-                         +-------------------------------------------------+
-```
+{{< figure src="architecture.svg" alt="Pomerium の構成: Browser / CLI からのリクエストを Envoy が受け、authorize でポリシーを確認して upstream に署名付き JWT 付きで転送する。ログイン時は authenticate が IdP と OIDC でやり取りし、セッションは databroker に保存される" >}}
 
 ## ⚠ v0.34 からのライセンス変更に注意
 
-最初に書いておかないといけないのがライセンスの話です。
-
 v0.34.0 (2026年11月) から、**公式のビルド済みバイナリ・コンテナイメージ** は Apache 2.0 ではなく
-**Pomerium Community Edition License** になりました。ソースコード自体は引き続き Apache 2.0 です。
+**Pomerium Community Edition License** というものになりました。ソースコード自体は引き続き Apache 2.0 です。
 
 ライセンス本文 ([licenses/POMERIUM-COMMUNITY-LICENSE-1.0.txt](https://github.com/pomerium/pomerium/blob/main/licenses/POMERIUM-COMMUNITY-LICENSE-1.0.txt)) の冒頭の要約によると:
 
@@ -60,11 +53,8 @@ runtime_flags:
   product_analytics: false
 ```
 
-つまり、ある程度の規模の会社で「OSS だから無料で使える」と思ってそのまま公式イメージを使うと条件を満たさない可能性があります。
-自前ビルドするか、v0.33 系 (Apache 2.0 のビルド) に留まるか、商用ライセンスを買うかを判断する必要があります。
 詳細は [Upgrading ドキュメント](https://www.pomerium.com/docs/deploy/upgrading) とそこからリンクされている公式ブログの記事を確認してください。
 
-<!-- TODO: 公式ブログ "We are changing how we license Pomerium builds" を読んで補足する -->
 
 ## とりあえず動かしてみる
 
@@ -73,12 +63,45 @@ IdP にクライアントを登録しなくても Google / GitHub アカウン�
 
 `*.localhost.pomerium.io` は `127.0.0.1` に解決されるドメインとして用意されているので、ローカルでの動作確認に使えます。
 
+まずはこのドメイン用の証明書と秘密鍵を作成します。
+[mkcert](https://github.com/FiloSottile/mkcert) を使うとローカル CA をシステムとブラウザの信頼ストアに登録してくれるので、ブラウザで証明書の警告が出ません。
+
+```bash
+mkcert -install
+mkcert -cert-file cert.pem -key-file key.pem '*.localhost.pomerium.io'
+```
+
+Linux では `~/.local/share/mkcert/rootCA.pem` に CA 証明書が作成されます (`mkcert -CAROOT` で場所を確認できます)。
+WSL 内で `mkcert -install` を実行しても登録されるのは WSL 側の信頼ストアだけなので、Windows のブラウザで使う場合は Windows 側でもこの CA 証明書を取り込む必要があります。
+WSL から `certutil.exe` を呼び出して、現在のユーザーの「信頼されたルート証明機関」に登録できます (管理者権限は不要で、確認ダイアログが表示されます)。
+
+```bash
+certutil.exe -addstore -user Root "$(wslpath -w "$(mkcert -CAROOT)/rootCA.pem")"
+```
+
+同じディレクトリにある `rootCA-key.pem` は CA の秘密鍵なので、Windows 側にコピーしたりしないよう注意してください。
+Firefox は独自の証明書ストアを使うため、警告が出る場合は `about:config` で `security.enterprise_roots.enabled` を `true` にすると Windows の証明書ストアを参照するようになります。
+
+mkcert を使わない場合は openssl で自己署名証明書を作成します。
+この場合はブラウザで証明書の警告が出るので、例外として許可して進めます。
+
+```bash
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 365 \
+  -keyout key.pem -out cert.pem \
+  -subj "/CN=*.localhost.pomerium.io" \
+  -addext "subjectAltName=DNS:*.localhost.pomerium.io"
+```
+
+作成した証明書と秘密鍵を `certificate_file` / `certificate_key_file` で指定します。
+
 ```yaml {name="config.yaml"}
-# head -c32 /dev/urandom | base64 で生成
+# openssl rand -base64 32 で生成
 shared_secret: REPLACE_ME
 cookie_secret: REPLACE_ME
 
 address: :443
+certificate_file: /pomerium/cert.pem
+certificate_key_file: /pomerium/key.pem
 
 routes:
   - from: https://verify.localhost.pomerium.io
@@ -95,13 +118,76 @@ routes:
 docker run --rm -it \
   -p 443:443 \
   -v $(pwd)/config.yaml:/pomerium/config.yaml \
+  -v $(pwd)/cert.pem:/pomerium/cert.pem \
+  -v $(pwd)/key.pem:/pomerium/key.pem \
   pomerium/pomerium:v0.34.2
 ```
 
 `https://verify.localhost.pomerium.io` にアクセスするとログイン画面にリダイレクトされ、ログイン後に upstream に渡された JWT や header を確認できます。
-証明書は自己署名になるので、ちゃんとやるなら mkcert で作った証明書を `certificate_file` / `certificate_key_file` で指定するか、`autocert: true` で Let's Encrypt から取得します。
+インターネットから到達可能なサーバーで公開する場合は、`autocert: true` で Let's Encrypt から証明書を自動取得することもできます。
+
+
+{{< figure src="login-form.png" alt="ログイン画面" caption="Hosted Authenticate Service のログイン画面" >}}
+
+このログイン画面は自分で起動した Pomerium ではなく、Pomerium 社の Hosted Authenticate Service (`authenticate.pomerium.app`) が提供しているもので、email / password、Google アカウント、GitHub アカウントでログインできます。
+ログイン方法の選択肢やロゴなどの見た目を Pomerium の設定で変更することはできません。
+自前の IdP を使う場合はその IdP のログイン画面が表示されるので、ログイン方法や見た目は IdP 側で設定することになります。
 
 <!-- TODO: 実際に動かしたスクリーンショットを貼る -->
+
+### Identity verification failed と表示される理由
+
+上の構成でログインすると、verify の画面に次のようなエラーが表示されます。
+
+```
+Identity verification failed
+We tried to verify the incoming user, but failed with the following error: failed to retrieve signature key for Pomerium JWT assertion: Get "https://verify.localhost.pomerium.io/.well-known/pomerium/jwks.json": dial tcp 127.0.0.1:443: connect: connection refused
+```
+
+verify は upstream に渡された JWT (`X-Pomerium-Jwt-Assertion` header) の署名を検証するために、JWT の `iss` claim に入っているホスト (ここでは `verify.localhost.pomerium.io`) の `/.well-known/pomerium/jwks.json` から公開鍵を取得します。
+ところが upstream の `https://verify.pomerium.com` はインターネット上で動いているので、そこで `verify.localhost.pomerium.io` を名前解決すると `127.0.0.1`、つまり verify.pomerium.com のサーバー自身になり、Pomerium に到達できずに公開鍵の取得に失敗します。
+JWT や header の内容自体は表示されるので、Pomerium の動作確認としてはこれでも十分ですが、署名の検証まで確認したい場合は upstream が Pomerium の JWKS エンドポイントに到達できる必要があります。
+
+### 補足: docker compose で verify もローカルで動かす
+
+verify は [pomerium/verify](https://github.com/pomerium/verify) イメージとして公開されているので、Pomerium と同じ Docker ネットワークで動かせば署名の検証まで確認できます。
+Pomerium コンテナにネットワークエイリアスとして `verify.localhost.pomerium.io` を付けておくと、verify コンテナからはこの名前が Pomerium コンテナの IP アドレスに解決されるようになります。
+
+```yaml {name="compose.yaml"}
+services:
+  pomerium:
+    image: pomerium/pomerium:v0.34.2
+    ports:
+      - 443:443
+    volumes:
+      - ./config.yaml:/pomerium/config.yaml:ro
+      - ./cert.pem:/pomerium/cert.pem:ro
+      - ./key.pem:/pomerium/key.pem:ro
+    networks:
+      default:
+        aliases:
+          - verify.localhost.pomerium.io
+  verify:
+    image: pomerium/verify:latest
+    environment:
+      EXTRA_CA_CERTS: /certs/ca.pem
+    volumes:
+      - ./cert.pem:/certs/ca.pem:ro
+```
+
+config.yaml の route の `to` はローカルの verify コンテナに向けます。
+
+```yaml
+routes:
+  - from: https://verify.localhost.pomerium.io
+    to: http://verify:8000
+```
+
+`docker compose up` で起動して `https://verify.localhost.pomerium.io` にアクセスすると、今度は署名の検証に成功します。
+
+`EXTRA_CA_CERTS` は verify が追加で信頼する CA 証明書の指定です。
+openssl で作った自己署名証明書の場合は上記のように `cert.pem` を、mkcert の場合は `$(mkcert -CAROOT)/rootCA.pem` をマウントします。
+指定しなくても署名の検証自体は成功しますが、verify の画面に証明書が信頼できない旨の警告が表示されます。
 
 ### 自前の IdP を使う場合
 
@@ -118,6 +204,28 @@ idp_client_secret: REPLACE_ME
 ```
 
 IdP 側にはコールバック URL として `https://authenticate.example.com/oauth2/callback` を登録します。
+
+これらはトップレベルの設定なので、すべての route で共通に使われます。
+認証が必要な route にアクセスすると `authenticate_service_url` の `/.pomerium/sign_in` を経由してすぐに IdP の認可エンドポイントにリダイレクトされ、Pomerium 自身のログイン画面などは表示されません。
+
+route ごとに IdP 側のクライアントを分けたい場合 (アプリごとに IdP 側でアクセスできるユーザーを制限したい場合など) は、route に `idp_client_id` / `idp_client_secret` を指定するとその route だけクライアントを上書きできます。
+
+```yaml
+routes:
+  - from: https://app1.example.com
+    to: http://app1:8080
+    idp_client_id: app1
+    idp_client_secret: REPLACE_ME
+    policy:
+      - allow:
+          or:
+            - domain:
+                is: example.com
+```
+
+上書きできるのはクライアント ID とシークレットだけで、`idp_provider` / `idp_provider_url` / `idp_scopes` や `authenticate_service_url` はトップレベルの設定が使われます。
+つまり同じ IdP の別クライアントを使い分けることはできますが、route ごとに別の IdP を使うことはできません。
+コールバック URL も共通なので、各クライアントに同じ `https://authenticate.example.com/oauth2/callback` を登録します。
 
 ## OSS 版で使える主な機能
 
@@ -176,6 +284,34 @@ Grafana など JWT 認証に対応しているアプリなら設定だけで SSO
 
 `pass_identity_headers: true` を設定すると `X-Pomerium-Claim-Email` のような個別ヘッダーも付与されます。
 どの claim をヘッダーにするかは `jwt_claims_headers` で指定できます。
+
+#### IdP のトークンとの関係
+
+この JWT は IdP が発行した ID Token をそのまま転送しているわけではなく、Pomerium が `signing_key` (未設定の場合は `shared_secret` から導出される鍵) で署名して新たに発行したものです。
+`iss` / `aud` にはルートのホスト名が入り、`sub`, `email`, `groups`, `name` などの claim を含みますが、OIDC の ID Token ではなくドキュメントでも "attestation JWT" と呼ばれている別物です。
+
+ブラウザでのログインでは、Pomerium は IdP に対する OAuth2 / OIDC のクライアント (Relying Party) として振る舞います。
+
+1. ブラウザを IdP の認可エンドポイントにリダイレクト
+2. IdP がユーザーを認証し、認可コードを返す
+3. Pomerium が認可コードを IdP のトークンエンドポイントで交換し、IdP が発行した ID Token / Access Token / Refresh Token を受け取る
+4. ID Token の署名、`iss`, `aud` (client ID), `exp` を検証し、claim をセッションに取り込む
+
+Access Token / Refresh Token を発行するのはあくまで IdP で、Pomerium が発行するのはブラウザとのセッション Cookie と、upstream に渡すこの JWT です。
+ただし Pomerium は IdP のトークンを使わないわけではなく、セッションに保存して次のように利用しています。
+
+- Access Token で IdP の UserInfo エンドポイントからユーザー情報を取得する
+- Refresh Token で定期的にセッションをリフレッシュする (失敗するとセッションが削除されるので、IdP 側でユーザーを無効化すると反映される)
+- `set_request_headers` で `${pomerium.access_token}` / `${pomerium.id_token}` を指定すると、IdP のトークンそのものを upstream に渡せる
+
+これらのセッション (IdP のトークンを含む) やユーザー情報を保持しているのが databroker です。
+ログイン時に authenticate がセッションを作成して databroker に保存し、authorize はリクエストごとに databroker のセッションを参照してポリシーを評価します。
+Refresh Token によるセッションのリフレッシュや UserInfo の再取得も、databroker サービス内で動く identity manager が定期的に行っています。
+
+なお、前述の Hosted Authenticate Service を使う場合は Pomerium 社の認証サービスが IdP とやり取りするので、IdP の ID Token / Access Token は利用できず、IdP の Refresh Token によるセッションのリフレッシュも行われません。
+
+例外は後述の MCP Gateway で、この場合は Pomerium が MCP クライアント向けの OAuth 2.1 認可サーバーとなり、Pomerium 自身が Access Token / Refresh Token を発行します。
+裏側の IdP の Refresh Token は Pomerium が発行した Refresh Token に紐づけて保存されます。
 
 ### 柔軟なルーティング
 
