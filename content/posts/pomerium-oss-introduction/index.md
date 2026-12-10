@@ -33,6 +33,8 @@ Google の BeyondCorp のような「VPN を使わず、リクエストごとに
 
 {{< figure src="architecture.svg" alt="Pomerium の構成: Browser / CLI からのリクエストを Envoy が受け、authorize でポリシーを確認して upstream に署名付き JWT 付きで転送する。ログイン時は authenticate が IdP と OIDC でやり取りし、セッションは databroker に保存される" >}}
 
+公式ドキュメントの [Architecture ページ](https://www.pomerium.com/docs/internals/architecture)も図があってわかりやすいです。
+
 ## ⚠ v0.34 からのライセンス変更に注意
 
 v0.34.0 (2026年11月) から、**公式のビルド済みバイナリ・コンテナイメージ** は Apache 2.0 ではなく
