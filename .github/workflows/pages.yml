@@ -9,6 +9,11 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
+  # 毎週月曜 6:00 JST (日曜 21:00 UTC) 公開予定の記事 (date が未来の記事は
+  # ビルド対象外) を公開するため、その時刻の直後に再ビルドする
+  schedule:
+    - cron: "3 21 * * 0"
+
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
