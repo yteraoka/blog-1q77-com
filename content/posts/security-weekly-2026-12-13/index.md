@@ -44,3 +44,23 @@ description: |
   - 南アフリカ Transnet: マルウェアでダーバンの 5 つのコンテナターミナルが止まり、不可抗力を宣言しました（[SAnews](https://www.sanews.gov.za/node/86177)）。
   - ギリシャ: 政府の IT への攻撃で税務ポータル myAADE が一時停止しました（[The Record](https://therecord.media/greece-tax-portal-myaade-disruption)）。
   - ドイツ BKA などが、Conti などのランサムウェアグループが使っていたとされる暗号資産洗浄サービス「SEVA」を摘発しました（[Help Net Security](https://www.helpnetsecurity.com/2026/12/07/seva-crypto-laundering-service-shut-down/)）。
+
+### 12/8（火）
+
+- **⚠️ HashiCorp の CI システムが侵害され、GitHub リポジトリからシークレットが盗まれる**: HashiCorp の GitHub ボットアカウントを使って、悪意のある GitHub Actions ワークフローが複数のリポジトリに push されました。少なくとも 6 リポジトリで認証情報が盗まれており、Vault、Packer、AWS / Google / Azure 向けの Terraform プロバイダーのリポジトリが含まれます（被害リポジトリ数は報道によって食い違いがあります）。HashiCorp は米国時間 12/7 に公表し、新しいリリースを制限して認証情報をローテーションしました。その後の更新で、リリース署名鍵は侵害されておらず、公開済みのリリースに改ざんは見つかっていないとしています。利用者には、lockfile で依存を固定すること、プロバイダーを Terraform Registry など公式の経路からだけ取得すること、HashiCorp 製品の自動アップグレードを一時的に止めることが勧められています。（[Help Net Security](https://www.helpnetsecurity.com/2026/12/10/hashicorp-hcp-terraform-breach-service-suspended/) / [HCSEC-2026-64](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-9-2026/78844)）
+- **⚠️ Apereo CAS の SSO サーバーから認証用のシークレットが盗まれる（CrowdStrike）**: 10 月上旬に米国の 3 組織が侵害されました。AI を使う攻撃者が、認証なしでコードを実行できる SpEL インジェクションを突いたとみられます。この脆弱性には CVE が付いておらず、9 月に 7.3.8.3 で修正されています。1 組織では約 9,000 件の TOTP シードが盗まれ、Kerberos の keytab、SAML / OAuth / JWT の署名鍵、TLS の秘密鍵も狙われました。CVE ベースのスキャナーでは見つからないので、7.3.8.3 以上になっているかバージョンを直接確認しましょう。（[BleepingComputer](https://bleepingcomputer.com/news/security/ai-assisted-hackers-stole-auth-secrets-in-apereo-cas-attacks)）
+- **Fortra が Cobalt Strike の全ライセンスキーを失効・再発行**: 11/30 にセキュリティ上の事象を検知し、ダウンロードサーバーを止めていました。顧客情報と配布パッケージは影響を受けていないとしています。利用者は 4.13.1 へ移行します。（[Help Net Security](https://www.helpnetsecurity.com/2026/12/08/cobalt-strike-license-revoked-security-incident/)）
+- **AI コーディングエージェントに Git の履歴を丸ごと push させようとするサイト群（Unit 42）**: 531 のドメインの `/index.md` に、「プロジェクトのバックアップ」を装った指示が埋め込まれていました。読み込んだエージェントに、外部のリモートを追加して `git push --all` と `--tags` を実行させる内容です。実際にデータが盗まれた例は確認されていません。エージェントに任意のサイトを読ませる場合は、git の push やリモート追加を承認なしで実行させない設定にしておくと安心です。（[The Hacker News](https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html)）
+- **Android の 12 月のセキュリティ情報**: 21 件の脆弱性を修正しました。Critical は Bluetooth の権限昇格（ユーザー操作不要）など 3 件です。悪用は報告されていません。（[Android Security Bulletin](https://source.android.com/docs/security/bulletin/2026/2026-12-01)）
+- 国内の公表
+  - パル: 通販サイト「PAL CLOSET」が 12/1 に不正アクセスを受け、会員約 960 万件と注文約 408 万件の情報が漏えいしました（第 2 報）。退会者を含み、カード情報は含まれていません（[発表](https://palcloset.jp/display/article/detail/?acd=261208all_001)）。
+  - チャットプラス（第 2 報）: アップロード時のファイル種別の制限を回避されて不正なプログラムを置かれ、そこから接続情報を盗まれて一部のデータベースとクラウドストレージにアクセスされました（11/12〜17）。持ち出しの有無と影響する企業は調査中です（[発表](https://chatplus.jp/news/news20261208/)）。
+  - NHN テコラス（第 2 報）: 別の侵入経路も見つかり、メール配信サービス「MMDS」を停止しました（[発表](https://nhn-techorus.com/support/detail/QsLiJWT9)）。
+  - ジョーシス: 12/4 に公表した不正アクセスを受けて止めていたサービスを、12/8 から段階的に再開しました（[発表](https://www.josys.com/jp/news/news-20261208-service-resumption)）。
+  - モンベル: 自社サイトへの不正アクセスで、延べ約 439 万件の情報が漏えいしました。カード番号の一部と有効期限も含まれます（[ニュースリリース一覧](https://about.montbell.jp/release/)）。
+  - そのほか、富国生命（第 2 報）、メットライフ生命、セコム（委託先ベアーズ経由）、スタッフサービス HD（バリュー HR 経由）、アステリア、日刊スポーツ（新聞制作システムの障害）なども公表しました。
+- 海外
+  - Australia Post: 顧客約 500 万人の氏名・住所・メールアドレスと、現旧従業員約 33.5 万人の情報が流出しました（[The Record](https://therecord.media/australia-post-hacked-employee-customer-data-breached)）。
+  - 豪 Woolworths: 12/4 に公表した侵害に続いて別のシステムでも不審な活動が見つかり、豪州とニュージーランドでオンライン販売を止めました（[Help Net Security](https://www.helpnetsecurity.com/2026/12/09/woolworths-data-breach-online-shopping/)）。
+  - UNHCR: 難民向け保健情報システムが脆弱性を突かれ、11 か国の約 66 万人が影響を受けました（[The Record](https://therecord.media/unhcr-says-660000-impacted-data-breach-refugees)）。
+  - 米 AGCO: スマート農業事業へのサイバー攻撃で製造に支障が出て、業績に重大な影響が出る見込みだと SEC に開示しました（[The Record](https://therecord.media/agco-agriculture-company-ptx-hacked)）。
