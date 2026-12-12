@@ -21,7 +21,49 @@ description: |
 
 ## 今週のポイント
 
-（週の終わりにまとめます）
+（暫定。週の終わりに見直します）
+
+- **Microsoft のサーバー製品が集中して狙われた週。** 修正プログラムの無い Exchange OWA のゼロデイ（CVE-2026-145693）に始まり、月例更新で直った .NET Framework の「NemesIIS」（CVE-2026-142748）は公開翌日から大規模に悪用されました。さらに IIS の新たなゼロデイ（CVE-2026-105519）に定例外の更新が出ています。
+- **ネットワーク機器の悪用も続いた。** FortiManager / FortiAnalyzer、F5 BIG-IP APM、Cisco Secure Email Gateway、PAN-OS で悪用が確認され、CISA は米国時間 12/7〜12/11 の毎日 KEV に追加しました。
+- **開発基盤とサプライチェーン。** HashiCorp の CI と HCP Terraform、GitHub の 5 月の侵害の続報、PyPI の pyxcp と zotero-mcp-server、WordPress の ExtendThemes、Vite の開発サーバーと、開発者が使う仕組みを狙った事案が相次ぎました。署名や provenance が付いていても、リリース経路ごと乗っ取られれば防げない例も出ています。
+- **国内は SaaS 経由の漏えいが続いた。** SaaS 管理の applog、イベント管理の eventos、チャットボット、メール配信の MMDS（DKIM の秘密鍵も漏えいのおそれ）など、1 つのサービスへの侵入が多数の利用企業に波及しています。
+
+## ⚠️ 対応を確認したいもの
+
+（暫定）
+
+- **⚠️ Exchange Server（オンプレミス）**: OWA のゼロデイ CVE-2026-145693 には修正プログラムがまだありません。EM サービスによる緩和策が入っているか（`MitigationsBlocked` に M2.1.0 が入っていないか）を確認し、入っていなければ EOMT を実行します。12 月のセキュリティ更新（Exchange の RCE 2 件を修正）も適用します。
+- **⚠️ Windows Server / IIS / .NET Framework**: 12 月の月例更新に加えて、12/11 の定例外の累積更新（IIS の CVE-2026-105519 と NemesIIS を修正）を適用し、再起動します。インターネットに公開している IIS は侵害の痕跡を調べ、否定できなければ machineKey を入れ替えます。
+- **⚠️ FortiManager / FortiAnalyzer**: 7.6.9 / 8.0.3 へ更新し、管理画面へのアクセスを制限します。
+- **⚠️ F5 BIG-IP APM、Cisco Secure Email Gateway、PAN-OS（SAML 認証）、Citrix NetScaler**: いずれも更新を急ぎます。前の 3 つは悪用が確認されています。
+- **⚠️ Vite**: 開発サーバーをネットワークに公開している場合は、修正版へ更新し、公開をやめます。
+- **⚠️ HashiCorp 製品 / HCP Terraform**: lockfile で依存を固定し、自動アップグレードを一時停止します。HCP Terraform の利用者は通知と監査ログを確認します。
+- **⚠️ GitHub**: Nx Console 18.95.0 を入れたことがある端末は更新して認証情報をローテーションします。GHES は 5 月の署名鍵の差し替えが済んでいるか確認します。
+- **⚠️ Mixpanel**: API の認証情報を再発行し、連携先を更新します。
+- **⚠️ Python パッケージ**: pyxcp 0.31.1、zotero-mcp-server 0.18.1 が入っていないか確認します。
+- **⚠️ WordPress**: ExtendThemes のプラグイン（Kubio、Colibri など）を使っている場合は、不審な管理者アカウントと mu-plugins を確認します。
+- **⚠️ 国内 SaaS の利用企業**: applog に連携用の認証情報を登録していた場合は、連携先で無効化・再発行します。MMDS で DKIM を設定していた場合は、案内に従って DKIM のレコードを削除・再設定します。
+
+## 悪用が確認された脆弱性
+
+（暫定）
+
+| 日付（JST） | 製品 | CVE | 概要 |
+| --- | --- | --- | --- |
+| 12/7 | Exchange Server（OWA） | CVE-2026-145693 | OWA の XSS。修正プログラムは無く緩和策のみ |
+| 12/10 | .NET Framework（ASP.NET） | CVE-2026-142748 | 「NemesIIS」。認証なしのリモートコード実行 |
+| 12/10 | FortiManager / FortiAnalyzer | CVE-2026-147577 | 管理 GUI の認証バイパス |
+| 12/10 | F5 BIG-IP APM | CVE-2026-145717 | VDI プロファイル構成時の認証なしコード実行 |
+| 12/10 | F5 AI Guardrails / Red Team | CVE-2026-144435 | SSRF（管理者権限と既定外の設定が必要） |
+| 12/10 | Cisco Secure Email Gateway | CVE-2026-131530 | Anti-Spam エンジンのコードインジェクション |
+| 12/10 | Linux カーネル | CVE-2026-52910 | BPF reuseport の use-after-free |
+| 12/10 | WhatsApp for Android | CVE-2026-23871 | IP アドレスの漏えい |
+| 12/11 | Windows IIS | CVE-2026-105519 | アクセス制限の回避。定例外の更新で修正 |
+| 12/11 | PAN-OS | CVE-2026-0342 | SAML 応答の処理による DoS など |
+| 12/11 | JetBrains TeamCity On-Premises | CVE-2026-136858 | ビルドエージェントの認可バイパス |
+| 12/12 | Vite | CVE-2026-140097 | 公開した開発サーバーでのファイル読み取り・コード実行 |
+
+KEV の追加日は米国時間で、Exchange が 12/7、.NET Framework・F5 の 2 件・Cisco・Linux カーネル・WhatsApp が 12/9、IIS・FortiManager・PAN-OS・TeamCity が 12/10、Vite が 12/11 です。
 
 ## 日別の記録
 
@@ -131,3 +173,14 @@ description: |
   - 米 FBI の採用ポータル: 9 月の侵害で少なくとも 10 万人分の個人情報が漏えいしたと、下院議員が明らかにしました（[Federal News Network](https://federalnewsnetwork.com/cybersecurity/2026/12/hack-of-fbi-jobs-portal-compromised-personal-information-on-more-than-100000-people-lawmaker-says/)）。
   - 米サイバー軍: 内部ネットワーク 2 つが外国の攻撃者に侵害されたと報じられました。匿名の関係者の話に基づくもので、国防総省は侵害を認めていません（未確認）（[Nextgov/FCW](https://www.nextgov.com/cybersecurity/2026/12/cyber-command-other-defense-department-systems-targeted-foreign-hackers-people-familiar-say/417722/)）。
   - Citizen Lab: タイの野党党首の端末から、iOS の更新後も残る機能を持つ Paragon のスパイウェアの新型を見つけました（[The Record](https://therecord.media/researchers-find-novel-paragon-spyware-persistent-snooping-thailand)）。
+
+### 12/12（土）
+
+- **⚠️ Vite の開発サーバーの脆弱性（CVE-2026-140097）が悪用され KEV に追加**: 開発サーバーのエスケープ処理の不備で、任意のファイルの読み取りとコード実行につながります。CVSS は 9.1 です。影響するのは `--host` や `server.host` でネットワークに公開している開発サーバーだけです。修正版は vite 8.3.7 / 8.2.5 / 8.1.7 / 7.3.8 / 6.4.6 と vite-plus 1.5.1 です。VulnCheck によると 12/1 から悪用されており、Unit 42 は、攻撃後に C2 のインプラントが置かれ、クラウド、Kubernetes、GitHub、AI サービスの認証情報が盗まれた例を報告しています。CISA は米国時間 12/11 に KEV へ追加しました。開発サーバーを外部に公開しないこと、公開していた環境では認証情報のローテーションを検討することが大事です。（[The Hacker News](https://thehackernews.com/2026/12/hackers-exploit-critical-vite-flaw-to.html) / [CISA](https://www.cisa.gov/news-events/alerts/2026/12/11/cisa-adds-one-known-exploited-vulnerability-catalog)）
+- **英国の決済代行 APEXX の侵害が航空会社などに波及**: Ryanair は約 50 万人の氏名・連絡先・予約番号が流出したと公表しました。決済情報は含まれません。Jet2（約 7.5 万人）や Virgin Atlantic（約 100 人）も影響を公表しています。Wizz Air も侵害を公表しましたが、APEXX との関係は確認されておらず、流出した項目について報道に食い違いがあります。予約番号を示して支払いを求めるフィッシングに注意が必要です。（[Security Affairs](https://securityaffairs.com/205313/data-breach/ryanair-confirms-500000-passengers-exposed-in-breach-at-payment-firm-apexx.html) / [Security Affairs（続報）](https://securityaffairs.com/205338/data-breach/ryanair-wasnt-alone-wizz-air-and-jet2-confirm-data-breaches.html)）
+- **米 Avant の侵害で約 1,099 万人分の情報が流出**: オンライン融資の Avant がオレゴン州司法省に届け出た件数は 10,986,148 人です。4 月に委託先から盗まれた認証情報で侵入され、SSN や口座情報などが流出しました。（[SecurityWeek](https://www.securityweek.com/avant-data-breach-impacts-close-to-11-million-people/)）
+- 国内の公表
+  - オリエンタルランドなど: eventos への不正アクセスにより、「ファンダフル・ディズニー」の一部サービスやホテルウエディングなどの利用者情報が漏えいした可能性があります。件数は調査中で、パークチケットとホテル予約の情報は対象外です（[東京ディズニーリゾート](https://www.tokyodisneyresort.jp/attention/20261212/)）。
+- 海外
+  - 米 Principal Financial: 12/2 に攻撃を検知して顧客向けシステムを止め、1 週間以上アカウントにアクセスできない状態が続いています（[The Record](https://therecord.media/principal-investments-cyberattack-disruption-for-customers)）。
+  - チェコ内務省: 攻撃を受けてネットワークをインターネットから切り離し、旅券や身分証の発行などを止めました（[The Record](https://therecord.media/cyberattack-hits-czech-interior-ministry)）。
