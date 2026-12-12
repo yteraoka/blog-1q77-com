@@ -109,7 +109,7 @@ KEV の追加日は米国時間で、Rejetto HFS と TYPO3 が 11/30、Acronis �
 ### 12/3（木）
 
 - **米国政府と主要 IT 企業が PQC 移行の加速を表明** → 上の「暗号」の節を参照してください。
-- **Perplexity が自律 AI エージェントによる攻撃の詳細を公開**: 10 月下旬から約 2 週間、使い捨てアカウントによる偵察、SSRF、API パスの総当たりなどを受けました。内部サービスや顧客データには到達されていないとしています。攻撃者のサーバーからは、ほかの 2 社が OAuth 認証情報や管理 API を奪われた形跡も見つかりました。攻撃者はオープンソースのエージェントフレームワーク Cairn を使っていたそうです。（[Perplexity](https://www.perplexity.ai/hub/blog/how-perplexity-defended-against-an-autonomous-ai-attacker) / [piyolog](https://piyolog.hatenadiary.jp/entry/2026/12/05/032943)）
+- **Perplexity が自律 AI エージェントによる攻撃の詳細を公開**: 10 月下旬から約 2 週間、使い捨てアカウントによる偵察、SSRF、API パスの総当たりなどを受けました。内部サービスや顧客データには到達されていないとしています。攻撃者のサーバーに残っていた記録からは、ほかの 2 社が OAuth 認証情報や管理 API を奪われたとみられることも分かりました（記録を読み違えている可能性もあると Perplexity は注記しています）。攻撃者はオープンソースのエージェントフレームワーク Cairn を使っていたそうです。（[Perplexity](https://www.perplexity.ai/hub/blog/how-perplexity-defended-against-an-autonomous-ai-attacker) / [piyolog](https://piyolog.hatenadiary.jp/entry/2026/12/05/032943)）
 - **TeamCity On-Premises の認証バイパス（CVE-2026-136858）**: 認証なしでビルドエージェントになりすませる脆弱性で、ビルドのシークレットが漏れるおそれがあります。修正版は 2026.1.7 / 2026.2.3 / 2026.3 で、再起動できない環境向けのパッチプラグインもあります。公開時点では悪用は確認されていませんでしたが、翌日、watchTowr が悪用の試みを観測しました（12/10 には CISA が KEV に追加しています）。（[JetBrains](https://blog.jetbrains.com/teamcity/2026/12/cve-2026-136858/) / [Help Net Security](https://www.helpnetsecurity.com/2026/12/03/teamcity-vulnerability-cve-2026-136858-fixed/)）
 - **英国が公的機関と重要インフラ事業者のランサムウェア身代金支払いを禁止へ**（[Help Net Security](https://www.helpnetsecurity.com/2026/12/03/uk-ransomware-payments-ban/)）
 - 国内の公表
