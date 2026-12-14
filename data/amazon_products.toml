@@ -20,13 +20,13 @@ categories = ["AWS"]
 title = "図解まるわかり セキュリティのしくみ"
 id = "B07FTN333K"
 imageUrl = "https://m.media-amazon.com/images/I/715IYGXNfyL._SY342_.jpg"
-categories = ["password", "security"]
+categories = ["password", "security", "セキュリティ"]
 
 [[products]]
 title = "マルチクラウドセキュリティの教科書 クラウド横断で実現する堅牢なセキュリティ基盤"
 id = "B0FHZTWBTG"
 imageUrl = "https://m.media-amazon.com/images/I/71LavocwoUL._SY342_.jpg"
-categories = ["password", "security"]
+categories = ["password", "security", "セキュリティ"]
 
 [[products]]
 title = "GitHub CI/CD実践ガイド――持続可能なソフトウェア開発を支えるGitHub Actionsの設計と運用 エンジニア選書"
@@ -200,25 +200,25 @@ categories = ["Go"]
 title = "SSL/TLS実践入門──Webの安全性を支える暗号化技術の設計思想 WEB+DB PRESS plus"
 id = "B0D1T41LWV"
 imageUrl = "https://m.media-amazon.com/images/I/81IKSxc0d1L._SY342_.jpg"
-categories = ["TLS"]
+categories = ["TLS", "security", "セキュリティ"]
 
 [[products]]
 title = "SSLをはじめよう ～「なんとなく」から「ちゃんとわかる！」へ～ はじめようシリーズ"
 id = "B086Z9JM2C"
 imageUrl = "https://m.media-amazon.com/images/I/71rWLcz+UCL._SY342_.jpg"
-categories = ["TLS"]
+categories = ["TLS", "security", "セキュリティ"]
 
 [[products]]
 title = "暗号技術入門 第3版　秘密の国のアリス"
 id = "B015643CPE"
 imageUrl = "https://m.media-amazon.com/images/I/91SA6QA8OxL._SY342_.jpg"
-categories = ["TLS"]
+categories = ["TLS", "security", "セキュリティ"]
 
 [[products]]
 title = "図解即戦力　暗号と認証のしくみと理論がこれ1冊でしっかりわかる教科書"
 id = "B09G2T3X1W"
 imageUrl = "https://m.media-amazon.com/images/I/81FZyjg+wkL._SY342_.jpg"
-categories = ["TLS"]
+categories = ["TLS", "security", "セキュリティ"]
 
 [[products]]
 title = "HTML&CSS Webデザイン 現場レベルのコーディング・スキルが身につく実践入門"
@@ -668,7 +668,7 @@ categories = ["Kubernetes"]
 title = "コンテナセキュリティ　コンテナ化されたアプリケーションを保護する要素技術"
 id = "B0C337PM5C"
 imageUrl = "https://m.media-amazon.com/images/I/91s5A41hmUL._SY342_.jpg"
-categories = ["Docker", "Kubernetes", "security", "GKE"]
+categories = ["Docker", "Kubernetes", "security", "セキュリティ", "GKE"]
 
 [[products]]
 title = "Fortinet FortiGate-30G ファイアウォール 小規模オフィス用 4ギガビットイーサネット RJ45ポート (FG-30G)"
@@ -692,7 +692,7 @@ categories = ["fluentd"]
 title = "セキュアAPI 設計・構築・実装を貫く原則"
 id = "4798196339"
 imageUrl = "https://m.media-amazon.com/images/I/81lLbsDxIXL._SL1500_.jpg"
-categories = ["Docker", "Kubernetes", "security", "GKE"]
+categories = ["Docker", "Kubernetes", "security", "セキュリティ", "GKE"]
 
 [[products]]
 title = "THULE(スーリー) リュック Thule Subterra 2 Backpack"
@@ -752,10 +752,154 @@ categories = ["生成AI", "未分類", "Uncategorized"]
 title = "OpenID Connect入門――アプリケーション開発者のための実践技術解説"
 id = "4297154560"
 imageUrl = "https://m.media-amazon.com/images/I/71sNFljzouL._SL1403_.jpg"
-categories = ["password", "security"]
+categories = ["password", "security", "セキュリティ"]
 
 [[products]]
 title = "アーキテクチャモダナイゼーション 組織とビジネスの未来を設計する"
 id = "4798194077"
 imageUrl = "https://m.media-amazon.com/images/I/91bCSkhz5LL._SL1500_.jpg"
 categories = ["未分類", "Uncategorized"]
+
+[[products]]
+title = "知識ゼロから試せる　21のハッキング体験で学ぶWebセキュリティ"
+id = "B0HN3LQ719"
+imageUrl = "https://m.media-amazon.com/images/I/81gMDYRRx4L._SL1500_.jpg"
+categories = ["security", "セキュリティ"]
+
+[[products]]
+title = "マルチクラウドセキュリティの教科書【リフロー型】 クラウド横断で実現する堅牢なセキュリティ基盤"
+id = "B0FJ13GC71"
+imageUrl = "https://m.media-amazon.com/images/I/71LavocwoUL._SL1500_.jpg"
+categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+
+[[products]]
+title = "Cloud Run コンテナ設計・構築［本格］入門 Google Cloudガイド＋ハンズオン"
+id = "B0HJTW9T5R"
+imageUrl = "https://m.media-amazon.com/images/I/81mzjK4rArL._SL1500_.jpg"
+categories = ["security", "セキュリティ", "Google Cloud"]
+
+[[products]]
+title = "AWSマルチアカウント実務入門　統合の進め方と運用方法［AWS深掘りガイド］"
+id = "B0HGKKW4WN"
+imageUrl = "https://m.media-amazon.com/images/I/817GV2XNuiL._SL1500_.jpg"
+categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+
+[[products]]
+title = "データ セキュリティ入門　―技術・法律・心理から考える　データ保護の設計と運用"
+id = "B0HNRXLYX8"
+imageUrl = "https://m.media-amazon.com/images/I/81MQ1x2yUPL._SL1500_.jpg"
+categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+
+[[products]]
+title = "1週間でサイバーセキュリティの基礎が学べる本"
+id = "B0HNJPXMV3"
+imageUrl = "https://m.media-amazon.com/images/I/71rc1VJ0FQL._SL1500_.jpg"
+categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+
+[[products]]
+title = "パスキーのすべて ── 導入・UX設計・実装 WEB+DB PRESS plus"
+id = "B0D7RNFQD2"
+imageUrl = "https://m.media-amazon.com/images/I/71qRBLvdB5L._SL1500_.jpg"
+categories = ["security", "セキュリティ"]
+
+[[products]]
+title = "認証と認可 Keycloak入門 第2版"
+id = "B0F3F6QW2T"
+imageUrl = "https://m.media-amazon.com/images/I/71ygvRfyjwL._SL1500_.jpg"
+categories = ["security", "セキュリティ"]
+
+[[products]]
+title = "実務で役立つ ログの教科書 基礎知識から収集方法・分析手法・トラブルシューティング・パフォーマンス最適化・機械学習での活用まで 実務で役立つ教科書"
+id = "B0FSHN6Q8K"
+imageUrl = "https://m.media-amazon.com/images/I/71g-He02vlL._SL1500_.jpg"
+categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+
+[[products]]
+title = "Yubico セキュリティキー YubiKey 5C NFC FIDO2/WebAuthn・U2F対応 USB-C/NFC 多要素認証 2段階認証 高耐久性 耐衝撃 防水"
+id = "B08DHL1YDL"
+imageUrl = "https://m.media-amazon.com/images/I/512I0WsO10L._AC_SL1500_.jpg"
+categories = ["security", "セキュリティ"]
+
+[[products]]
+title = "Yubico YubiKey 5C Nano USB-C FIDO2/WebAuthn・U2F対応 多要素認証 2要素認証 セキュリティキー 超小型サイズ"
+id = "B07HBTBJ5S"
+imageUrl = "https://m.media-amazon.com/images/I/317Q+irma9L._AC_SL1000_.jpg"
+categories = ["security", "セキュリティ"]
+
+[[products]]
+title = "アイリスオーヤマ 加湿器 スチーム式(加熱式) 加湿量 260ml タンク容量 2.4L 7畳 AHM-H26B-C アイボリー"
+id = "B0CGTF2NQT"
+imageUrl = "https://m.media-amazon.com/images/I/41JZhAUY6TL._AC_SL1000_.jpg"
+categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+
+[[products]]
+title = "【世界最小級掃除機】 SwitchBot ロボット掃除機 K11+ 超小型 高精度マッピング 6000pa強力吸引 水拭き 掃除シート付き 静音"
+id = "B0F7GGN94D"
+imageUrl = "https://m.media-amazon.com/images/I/61l5jpHZpEL._AC_SL1500_.jpg"
+categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+
+[[products]]
+title = "UGREEN FineTrack USB-C充電式 紛失防止タグ Appleの「探す」に対応 (iOSのみ) ミニ型 鍵/バッグなど用 4個セット"
+id = "B0FBWDZH2M"
+imageUrl = "https://m.media-amazon.com/images/I/61ELz69S6-L._AC_SL1500_.jpg"
+categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+
+[[products]]
+title = "ロジテックダイレクト スマートタグ 紛失防止 Android Find Hub 電池交換 amine 位置確認 屋外 LGT-LWBETG1BKG"
+id = "B0FM6S95G4"
+imageUrl = "https://m.media-amazon.com/images/I/61BPACfasBL._AC_SL1500_.jpg"
+categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+
+[[products]]
+title = "UGREEN MagFlow 25W Qi2 ワイヤレス充電器 MagSafe対応 マグネット式 超急速充電 過熱保護 薄型軽量マグセーフ充電器"
+id = "B0FWRRT3VF"
+imageUrl = "https://m.media-amazon.com/images/I/51Tjt0XABML._AC_SL1500_.jpg"
+categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+
+[[products]]
+title = "マルチクラウドデータベースの教科書 クラウドロックインを乗り越えるデータベースの構築ノウハウ"
+id = "B0CYBKFMKN"
+imageUrl = "https://m.media-amazon.com/images/I/81QZ8xcbTIL._SL1500_.jpg"
+categories = ["AWS", "Google Cloud"]
+
+[[products]]
+title = "リスクから学ぶ Kubernetesコンテナセキュリティ コンテナ開発者がおさえておくべき基礎知識"
+id = "B0D9PSNGPT"
+imageUrl = "https://m.media-amazon.com/images/I/81uBLls37xL._SL1500_.jpg"
+categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+
+[[products]]
+title = "ペーパータオル 400枚(200組) 6パック ソフトタイプ 2枚重ね EFハンドタオル 日本製紙クレシア (業務用)"
+id = "B0B2WG4HQG"
+imageUrl = "https://m.media-amazon.com/images/I/61AG8G5WlJL._AC_SL1500_.jpg"
+categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+
+[[products]]
+title = "3M クリンプロ 歯みがきペースト F1450 シトラスミントフレーバー 90g ×2本 フッ素濃度1450ppm"
+id = "B081CX9MHS"
+imageUrl = "https://m.media-amazon.com/images/I/61rZesl7AGL._AC_SL1416_.jpg"
+categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+
+[[products]]
+title = "ITO クレンジングタオル フェイシャルタオル 人気パック"
+id = "B08D5ZB5YM"
+imageUrl = "https://m.media-amazon.com/images/I/71zChm92JBL._AC_SL1500_.jpg"
+categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+
+[[products]]
+title = "レイテンシー　ソフトウェアシステムの応答性を高めるための設計・計測・最適化 (impress top gearシリーズ)"
+id = "B0HNK2LTFM"
+imageUrl = "https://m.media-amazon.com/images/I/81mDntQhFFL._SL1500_.jpg"
+categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+
+[[products]]
+title = "マルウエアの教科書 増補改訂版"
+id = "B0CF3XKGR4"
+imageUrl = "https://m.media-amazon.com/images/I/81e7bd0o3rL._SL1500_.jpg"
+categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+
+[[products]]
+title = "新版 プログラミングコンテスト攻略のためのアルゴリズムとデータ構造"
+id = "B0H3YS9R77"
+imageUrl = "https://m.media-amazon.com/images/I/813YpSyHFfL._SL1500_.jpg"
+categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
