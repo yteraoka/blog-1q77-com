@@ -1,0 +1,5 @@
+{{- $products := where hugo.Data.amazon_products.products "categories" "intersect" .Page.Params.tags | shuffle -}}
+{{- $requestedCount := int (.Get "count" | default "1") -}}
+{{- range first $requestedCount $products -}}
+{{ partial "amazon-widget.html" . }}
+{{- end -}}
