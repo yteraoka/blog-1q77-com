@@ -1,0 +1,22 @@
+{{- /* Amazon 商品ウィジェット。コンテキストは data/amazon_products.toml の product 1件 */ -}}
+{{- $product := . -}}
+{{- $tag := site.Params.amazonJpAffiliate -}}
+<link rel="stylesheet" href="/css/amazon.css">
+<div class="amazon-widget">
+    <a href="https://www.amazon.co.jp/gp/product/{{ $product.id }}/?tag={{ $tag }}"></a>
+    <div class="amazon-widget-img">
+      <img src="{{ $product.imageUrl }}" />
+    </div>
+    <div class="amazon-widget-info">
+        <span class="amazon-widget-title">
+            {{ $product.title }}
+        </span>
+        <span class="amazon-widget-synopsis">
+            {{ $product.synopsis }}
+        </span>
+        <span class="amazon-widget-via">
+            <img src="https://www.amazon.co.jp/favicon.ico" />
+            amazon.co.jp
+        </span>
+    </div>
+</div>

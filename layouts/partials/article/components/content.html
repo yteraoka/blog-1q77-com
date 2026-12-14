@@ -1,7 +1,26 @@
 <section class="article-content">
+{{- $products := where hugo.Data.amazon_products.products "categories" "intersect" .Params.tags | shuffle -}}
+{{- /* N 個目の h2 の前に Amazon ウィジェットを挿入する。front matter の amazonInsertBefore で記事ごとに変更でき、0 なら挿入しない */ -}}
+{{- $insertBefore := .Params.amazonInsertBefore | default 3 -}}
+{{- $content := .Content -}}
+{{- if and $products (gt $insertBefore 0) -}}
+  {{- $parts := split $content "<h2" -}}
+  {{- if gt (len $parts) $insertBefore -}}
+    {{- $out := index $parts 0 -}}
+    {{- range $i, $p := after 1 $parts -}}
+      {{- if eq (add $i 1) $insertBefore -}}
+        {{- $out = print $out (partial "amazon-widget.html" (index $products 0)) -}}
+      {{- end -}}
+      {{- $out = print $out "<h2" $p -}}
+    {{- end -}}
+    {{- $content = $out -}}
+    {{- /* 記事末尾には別の商品を出す */ -}}
+    {{- $products = after 1 $products -}}
+  {{- end -}}
+{{- end }}
     <!-- Refer to https://discourse.gohugo.io/t/responsive-tables-in-markdown/10639/5 -->
     {{ $wrappedTable := printf "<div class=\"table-wrapper\">${1}</div>" }}
-    {{ .Content | replaceRE "(<table>(?:.|\n)+?</table>)" $wrappedTable | safeHTML }}
+    {{ $content | replaceRE "(<table>(?:.|\n)+?</table>)" $wrappedTable | safeHTML }}
 
 <link rel="stylesheet" href="/css/3-shake.css">
 <div class="mobile-only-3-shake">
@@ -9,35 +28,9 @@
   <a href="https://hrmos.co/pages/threeshake/jobs?category=1905592875089539072"><img src="/3-shake.png" width="100%"></a>
 </div>
 
-{{ $page_tags := .Params.tags }}
-{{ $products := where hugo.Data.amazon_products.products "categories" "intersect" $page_tags }}
-{{ $products := shuffle $products }}
-{{ if $products }}
+{{ with $products }}
 <hr>
-{{ $requestedCount := 1 }}
-{{ $count := cond (le $requestedCount (len $products)) $requestedCount (len $products) }}
-{{- $tag := .Site.Params.amazonJpAffiliate -}}
-{{ range $i, $product := $products | first $count }}
-    <link rel="stylesheet" href="/css/amazon.css">
-    <div class="amazon-widget">
-        <a href="https://www.amazon.co.jp/gp/product/{{ $product.id }}/?tag={{ $tag }}"></a>
-        <div class="amazon-widget-img">
-          <img src="{{ $product.imageUrl }}" />
-        </div>
-        <div class="amazon-widget-info">
-            <span class="amazon-widget-title">
-                {{ $product.title }}
-            </span>
-            <span class="amazon-widget-synopsis">
-                {{ $product.synopsis }}
-            </span>
-            <span class="amazon-widget-via">
-                <img src="https://www.amazon.co.jp/favicon.ico" />
-                amazon.co.jp
-            </span>
-        </div>
-    </div>
-{{ end }}
+{{ partial "amazon-widget.html" (index . 0) }}
 {{ end }}
 
 </section>
