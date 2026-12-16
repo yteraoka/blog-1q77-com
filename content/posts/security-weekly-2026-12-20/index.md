@@ -1,16 +1,16 @@
 ---
 title: "セキュリティ週間まとめ (2026-12-14〜12-20)"
 date: 2026-12-15T19:59:00+09:00
-lastmod: 2026-12-16T04:53:00+09:00
+lastmod: 2026-12-17T04:48:00+09:00
 draft: false
-tags: ["セキュリティ", "不正アクセス", "ランサムウェア"]
+tags: ["セキュリティ", "不正アクセス", "ランサムウェア", "サプライチェーン"]
 image: cover.png
 author: "@yteraoka"
 categories:
   - IT
 description: |
   2026-12-14〜12-20 の IT セキュリティ情報のうち、一次情報で確認できたものをまとめました。
-  （作成中）週の初めは、レンタルサーバーや Web サービスへの不正アクセスによる停止と、Akira ランサムウェアの摘発が目立ちました。12/15 には Microsoft 365 を悪用したなりすましメールの手口と、Apple の 27.3 系の更新が公表されています。
+  （作成中）週の初めは、レンタルサーバーや Web サービスへの不正アクセスによる停止と、Akira ランサムウェアの摘発が目立ちました。12/15 には Microsoft 365 を悪用したなりすましメールの手口と、Apple の 27.3 系の更新が公表されています。12/16 は、vCenter の脆弱性の KEV 追加、SAP NetWeaver の SAML 認証回避の悪用、GitLab の緊急パッチ、Redis の GitHub アカウント乗っ取りと、企業の基盤や開発環境に関わる話題が続きました。
 ---
 
 対象期間: 2026-12-14（月）〜 2026-12-20（日）（日本時間）
@@ -31,13 +31,19 @@ description: |
 - **委託先や管理者の認証情報を足がかりにした侵入。** バロー HD は委託先から盗まれた管理者の認証情報でクラウドに入られ、従業員らの給与振込先などのべ約 14 万件が漏えいしました。コーセーも認証制御の不備で、肌解析の顔画像を含む情報が漏えいしています。
 - **メール認証をすり抜けるなりすまし（SoftSeal）。** Microsoft 365 の機能を組み合わせて、SPF・DMARC・ARC の検査を通る偽メールが 100 以上のブランド名で送られていました。Microsoft は修正済みで、利用者の対応は不要としていますが、自社ドメインの DKIM・DMARC の設定を見直すきっかけになります。
 - **Akira ランサムウェアのインフラを国際共同で摘発。** Europol や FBI などが 12/9 に実施した作戦の結果が 12/14 に公表されました。日本の警察庁も参加しています。
-- **前週の NemesIIS・Vite の悪用が続く。** Etherscan が NemesIIS などの悪用によるサーバーの侵害を公表し、Vite の開発サーバーからは AI コーディングツールの認証情報を盗むバックドアが見つかっています。
+- **企業の基盤・開発環境を狙う動き。** CISA が 12/15（米国時間）に VMware vCenter Server と ONLYOFFICE Workspace の脆弱性を KEV に追加し、SAP NetWeaver の SAML 認証回避（CVSS 10.0、11 月に修正済み）の悪用も報告されました。開発側では、Redis のエンジニア 2 人の GitHub アカウントが乗っ取られて CI のシークレットを狙うワークフローが push され、GitLab は同梱の ExifTool の脆弱性で緊急パッチを出しています。
+- **前週の NemesIIS・Vite の悪用が続く。** Etherscan が NemesIIS などの悪用によるサーバーの侵害を公表し、国内でもトレンドマイクロのパートナー向けサイトや千葉県立保健医療大学で被害が公表されました。Vite の開発サーバーからは AI コーディングツールの認証情報を盗むバックドアが見つかっています。
 
 ## ⚠️ 対応を確認したいもの
 
 （作成中）
 
 - **⚠️ SECOM が発行した TLS / S/MIME 証明書（JPRS、SECOM Passport for Web、NII UPKI など）**: 前週から続く件です。JPRS は、2026-11-05 23:00 より前に発行した有効な証明書を **12/19（土）0:00 までに** 再発行して入れ替えるよう求めています（実質的には 12/18 中が期限です）。ACME で ARI に対応したクライアントを使っている場合は自動で更新されるとしていますが、新しい証明書が実際に入っているかは確認しましょう。
+- **⚠️ VMware vCenter Server（CVE-2026-123903）**: KEV に追加され、米連邦機関の期限は 12/18 と報じられています。Broadcom の VMSA-2026-0011 の修正版（9.1.2、9.0.2.0300、8.0 U3m、5.2.5）に更新します。回避策はありません。未修正のまま外部から届く状態だった場合は、見覚えのない SSO 管理者アカウントが作られていないかも確認します。
+- **⚠️ ONLYOFFICE Workspace（Community Server、Mono 上で動かしている場合）**: 12.9.0 以降（Docker イメージは `onlyoffice/communityserver:12.9.0.1980` 以降）に更新し、Web シェルなどの痕跡を確認します。
+- **⚠️ SAP NetWeaver AS ABAP で SAML 2.0 のログオンを使っている場合（CVE-2026-120017）**: SAP Note 3849308 を適用します。使っていなければ `/sap/saml2/` をインターネットから遮断します。11/10 以降も未適用で外部から届く状態だった場合は、DDIC や SAP* でのログオン、新しいユーザーや権限の変更が無いかを確認します。
+- **⚠️ GitLab（Self-managed、18.7.0 以降）**: 19.6.4 / 19.5.11 / 19.4.13 に更新します。ソースからビルドしている場合は ExifTool も 13.68 以上にします。GitLab.com と GitLab Dedicated は対応済みです。
+- **⚠️ Redis の APT リポジトリ、Docker イメージ、Terraform プロバイダーなどを使っている場合**: Redis からの公式な説明はまだありません。12/14 より前のバージョンに固定し、パッケージの署名鍵の変更に注意します。
 - **⚠️ Mailbird Next（Windows 64 ビット版）**: 4.38.2 の公式インストーラーと自動更新にマルウェアが混入していました。4.39.1 以上へ更新し、ウイルス対策ソフトで全体をスキャンします。感染が見つかった場合は、別の端末からパスワードを変更し、セッションとアプリパスワードを無効にします。
 - **⚠️ Vite の開発サーバーをネットワークに公開していた場合**: `/_sw_rpc` などの侵害の痕跡を調べ、見つかれば開発サーバーを止めて、`authorized_keys` の不審な鍵の削除、AI コーディングツールのセッションの無効化、環境変数や設定ファイルにあるシークレットのローテーションを行います。
 - **⚠️ iPhone / iPad / Mac**: 12/14（米国時間）に iOS 27.3 などが公開され、100 件以上の脆弱性が修正されました。悪用は報告されていませんが、早めに更新します。旧系統の iOS 26.7.4 も出ています。
@@ -48,7 +54,16 @@ description: |
 
 ## 悪用が確認された脆弱性
 
-（作成中）12/15 時点で、今週 KEV に新たに追加された脆弱性はありません。前週に KEV に追加された .NET Framework の NemesIIS（CVE-2026-142748）と Vite（CVE-2026-140097）は、引き続き悪用の報告があります。
+（作成中）12/16 時点のまとめです。
+
+| 日付（JST） | 製品 | CVE | 概要 |
+| --- | --- | --- | --- |
+| 12/16 | VMware vCenter Server | CVE-2026-123903 | vmdir の認証回避（CVSS 9.8）。KEV 追加 |
+| 12/16 | ONLYOFFICE Workspace | CVE-2026-142119 | Mono 上で認証なしにコード実行。KEV 追加 |
+| 12/16 | SAP NetWeaver AS ABAP | CVE-2026-120017 | SAML 2.0 の署名検証の欠如による認証回避（CVSS 10.0）。Onapsis が悪用を観測（KEV 未登録） |
+
+- vCenter と ONLYOFFICE の KEV 追加日は 2026-12-15（米国時間）です。
+- 前週に KEV に追加された .NET Framework の NemesIIS（CVE-2026-142748）と Vite（CVE-2026-140097）は、引き続き悪用の報告があります。
 
 ## 日別の記録
 
@@ -85,3 +100,21 @@ description: |
   - クロスプラス: オンラインストアが 12/8〜9 に脆弱性を突かれ、顧客宛てのメールを読まれてパスワードの再発行に悪用されました。89,040 人分の情報（多くはメールアドレスのみ）が漏えいした可能性があります（[発表](https://www.crossplus.co.jp/wp/wp-content/uploads/2026/12/%E5%BD%93%E7%A4%BEEC%E3%82%B5%E3%82%A4%E3%83%88%E3%81%B8%E3%81%AE%E4%B8%8D%E6%AD%A3%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%81%AB%E3%82%88%E3%82%8B%E5%80%8B%E4%BA%BA%E6%83%85%E5%A0%B1%E6%BC%8F%E3%81%88%E3%81%84%E3%81%AB%E9%96%A2%E3%81%99%E3%82%8B%E3%81%8A%E8%A9%AB%E3%81%B3%E3%81%A8%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B.pdf)）。
 - 海外
   - Mitel: 悪用が続いている MiCollab と MiVoice Business SVI の脆弱性（CVE-2026-133275 など 5 件。KEV 登録済み）について、修正版はまだ無く、12/10 に改訂した設定強化スクリプトの適用を求めています（[Mitel](https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015) / [The Hacker News](https://thehackernews.com/2026/12/mitel-issues-revised-micollab-hardening.html)）。
+- 国内の公表（12/17 の更新で追加）
+  - トレンドマイクロ: パートナー企業向けのサイト（パートナーポータル）を動かす IIS サーバー 1 台が NemesIIS（CVE-2026-142748）を悪用した攻撃を受け、利用者の氏名、会社名、メールアドレス、ユーザー名、ログイン用のパスワードが漏えいしました。パスワードはすべてリセット済みで、同じパスワードを他のサービスで使っている場合は変更するよう求めています（[発表](https://www.trendmicro.com/ja_jp/about/announce/announces-20261215-01.html) / [ITmedia NEWS](https://www.itmedia.co.jp/news/article/2612/16/2000004061/)）。
+  - 千葉県立保健医療大学: 12/14 に教務システムのサーバーでマルウェアが見つかり、システムを止めました。IIS への攻撃による不正アクセスとしており、2001 年度以降に入学した卒業生と保護者の個人情報が漏えいした可能性があります。NemesIIS との関係は公表されていません（[発表](https://www.pref.chiba.lg.jp/hoidai/sotsugyose/system-sotsugyose-information.html)）。
+  - コロプラ: SaaS 管理サービス「ジョーシス」への不正アクセス（12/4 公表）で盗まれた認証情報が悪用され、一部の業務端末で不正なプログラムが動きました。社員名を含む社内ファイルの名前 146 件が漏れましたが、ファイルの中身やゲームの顧客情報は含まれないとしています（[発表](https://colopl.co.jp/news/other/2026121502.php) / [ITmedia NEWS](https://www.itmedia.co.jp/news/article/2612/16/2000004065/)）。
+- 海外（12/17 の更新で追加）
+  - iOS のサンドボックス回避「hotd0g」: 研究者が、iOS 15.0〜27.3 RC でアプリが他のアプリのデータを読み書きできるようになる未修正の脆弱性の PoC を GitHub で公開しました。7 月に Apple に報告したものの修正されないままだったとしています。端末上でアプリを動かす必要があり、遠隔から悪用できるものではありません。悪用の報告は無く、Apple からの修正も 12/16 時点で出ていません。信頼できないアプリを入れないことが当面の対策です（[CyberInsider](https://cyberinsider.com/hotd0g-ios-sandbox-escape-zero-day-exploit/)）。
+
+### 12/16（水）
+
+- **⚠️ CISA が VMware vCenter Server と ONLYOFFICE Workspace の脆弱性を KEV に追加**: 米国時間 12/15 の追加です。vCenter の CVE-2026-123903（CVSS 9.8）は、SSO の土台になっている VMware Directory Service（vmdir）の認証回避で、ネットワークから vCenter に届けば悪用できます。Broadcom は 11/24 に VMSA-2026-0011 で修正版（9.1.2、9.0.2.0300、8.0 U3m、VCF 5.x 向けの 5.2.5）を出しており、回避策はありません。BleepingComputer によると、11 月末に不正な SSO 管理者アカウントを作り、SAML や Kerberos の鍵などを盗んだ攻撃が報告されています。ONLYOFFICE Workspace（Community Server）の CVE-2026-142119 は、Mono 上で動く 12.9.0 より前の版で、認証なしにコードを実行される問題です。10 月には悪用が始まっていたとされます。12.9.0 以降に更新します。米連邦機関の対応期限は 12/18 と報じられています。（[CISA](https://www.cisa.gov/news-events/alerts/2026/12/15/cisa-adds-two-known-exploited-vulnerabilities-catalog) / [BleepingComputer](https://bleepingcomputer.com/news/security/cisa-warns-of-critical-vmware-vcenter-server-flaw-exploited-in-attacks)）
+- **⚠️ SAP NetWeaver の SAML 認証回避（CVE-2026-120017、CVSS 10.0）の悪用を Onapsis が確認**: SAP NetWeaver AS ABAP / ABAP Platform の SAML 2.0 サービスプロバイダーが、受け取った SAML 応答の署名を確かめない問題です。存在するユーザー名さえ分かれば、そのユーザーとしてログオンできます。SAP は 11/10 の Patch Day に SAP Note 3849308 で修正していますが、Onapsis は 12 月の第 2 週から、署名の無い偽の SAML 応答で DDIC や SAP* になりすまそうとする自動化された攻撃を観測しました。公開されたエクスプロイトは無く、攻撃者は専用のツールを用意しているとみられます。回避策は無いので Note を適用し、SAML を使っていないシステムでは `/sap/saml2/` を外部から遮断します。未適用のまま外部から届く状態だった場合は、特権アカウントでのログオンや、ユーザー・権限の変更を調べます。（[Onapsis](https://onapsis.com/blog/cve-2026-120017-sap-netweaver-saml-auth-bypass/) / [The Hacker News](https://thehackernews.com/2026/12/hackers-exploit-cvss-100-sap-netweaver.html)）
+- **⚠️ GitLab が緊急パッチ 19.6.4 / 19.5.11 / 19.4.13 を公開（同梱の ExifTool の脆弱性）**: 米国時間 12/15 の公開です。GitLab に同梱されている ExifTool 13.20〜13.67 に、細工した画像のメタデータに含まれる Perl コードを実行してしまう脆弱性（CVE-2026-151084、GitLab の評価は Critical）があり、条件によっては GitLab 上でコードを実行されるおそれがあります。影響を受けるのは 18.7.0 以降の CE / EE です。公式のパッケージとコンテナイメージには修正版の ExifTool が入っています。ソースからビルドしている場合は ExifTool も 13.68 以上にします。GitLab.com と GitLab Dedicated は対応済みで、悪用は報告されていません。GitLab は攻撃の試みを見つけるための検知ルールも公開しています。（[GitLab](https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-6-4-released/) / [窓の杜](https://forest.watch.impress.co.jp/docs/news/2165126.html)）
+- **⚠️ Redis のエンジニア 2 人の GitHub アカウントが乗っ取られ、シークレットを抜き出すワークフローが push される**: 12/14 18:45〜19:00（UTC）に、RediSearch、RedisJSON、memtier_benchmark など 9 つのリポジトリに、動作確認用の 1 件に続いて、CI のシークレットをログやブランチに書き出すワークフロー 26 件が push されました。12/16 に Aikido が公表し、StepSecurity が経緯を整理しています。memtier_benchmark のビルド環境には、packages.redis.io の APT リポジトリに署名する鍵が読み込まれていました。ほかにも AWS のアップロード用の鍵、GitHub App の秘密鍵、PyPI や crates.io、Docker Hub の認証情報などが読める状態だったとされます。改ざんされたパッケージやイメージは見つかっていませんが、Redis からの公式な説明はまだありません。アカウントが乗っ取られた経路も分かっていません。両社は、Redis のパッケージやイメージ、Terraform プロバイダーを 12/14 より前の版に固定し、署名鍵の変更に注意するよう勧めています。自分のリポジトリでも、公開用の環境にブランチの制限やレビューを設定し、公開用の認証情報を environment か OIDC に移すと、同じような被害を防げます。（[Aikido](https://www.aikido.dev/blog/redis-github-accounts-compromised) / [StepSecurity](https://www.stepsecurity.io/blog/redis-ci-account-compromise-timeline) / [The Hacker News](https://thehackernews.com/2026/12/two-redis-engineers-github-accounts.html)）
+- 国内の公表
+  - 伊藤忠テクノソリューションズ（CTC）: クラウドサービス「StageCrew」の環境に 12/12 早朝、不審な IP アドレスから不正アクセスがあり、サービス内に保存していた認証情報の一部が漏えいしました。同じ IP アドレスから顧客の別のシステムへのアクセスもありました。サービスは全面停止しており、顧客に認証情報の変更を求めています。侵入経路は調査中です（[発表](https://www.ctc-g.co.jp/news/release/20261216-02206.html)）。
+  - 東洋大学: 委託先が運営する「高校教員マイページ」のサーバーに不正アクセスがあり、約 1,700 校の高校教員約 4,500 人のメールアドレス、パスワード、氏名などと、高校ごとの入試結果の情報が漏えいした可能性があります。受験生や生徒の個人情報は含まれないとしています。同じパスワードを他のサービスで使っている場合は変更するよう求めています（[発表](https://www.toyo.ac.jp/news/20261216-20828.html)）。
+- 海外
+  - 米 Allstate: 11 月から続いたシステム障害の原因を「AI を使ったサイバー攻撃」と判断したと SEC に届け出ました（12/15 付）。顧客対応や新規契約に影響が出ましたが、保険金の請求とロードサービスは続けられたとしています。データが盗まれたかどうかは明らかにしていません（[SEC への届出](https://www.sec.gov/Archives/edgar/data/0000899051/000089905126000166/all-20261215.htm)）。
