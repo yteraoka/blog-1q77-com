@@ -29,6 +29,10 @@
     {
       "matchPackageNames": ["hugo", "gohugoio/hugo"],
       "groupName": "hugo dependencies"
+    },
+    {
+      "matchPackageNames": ["sass/dart-sass", "github:sass/dart-sass"],
+      "groupName": "dart-sass dependencies"
     }
   ]
 }
