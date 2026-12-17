@@ -1,7 +1,7 @@
 ---
 title: "セキュリティ週間まとめ (2026-12-14〜12-20)"
 date: 2026-12-15T19:59:00+09:00
-lastmod: 2026-12-17T04:48:00+09:00
+lastmod: 2026-12-18T04:50:00+09:00
 draft: false
 tags: ["セキュリティ", "不正アクセス", "ランサムウェア", "サプライチェーン"]
 image: cover.png
@@ -10,7 +10,7 @@ categories:
   - IT
 description: |
   2026-12-14〜12-20 の IT セキュリティ情報のうち、一次情報で確認できたものをまとめました。
-  （作成中）週の初めは、レンタルサーバーや Web サービスへの不正アクセスによる停止と、Akira ランサムウェアの摘発が目立ちました。12/15 には Microsoft 365 を悪用したなりすましメールの手口と、Apple の 27.3 系の更新が公表されています。12/16 は、vCenter の脆弱性の KEV 追加、SAP NetWeaver の SAML 認証回避の悪用、GitLab の緊急パッチ、Redis の GitHub アカウント乗っ取りと、企業の基盤や開発環境に関わる話題が続きました。
+  （作成中）週の初めは、レンタルサーバーや Web サービスへの不正アクセスによる停止と、Akira ランサムウェアの摘発が目立ちました。12/15 には Microsoft 365 を悪用したなりすましメールの手口と、Apple の 27.3 系の更新が公表されています。12/16 は、vCenter の脆弱性の KEV 追加、SAP NetWeaver の SAML 認証回避の悪用、GitLab の緊急パッチ、Redis の GitHub アカウント乗っ取りと、企業の基盤や開発環境に関わる話題が続きました。12/17 には CISA が Cisco ASA / FTD や IIS2Bleed を含む 22 件を KEV に追加し、Drupal と Barracuda ESG の悪用、Oracle Database の認証前 RCE も公表されています。
 ---
 
 対象期間: 2026-12-14（月）〜 2026-12-20（日）（日本時間）
@@ -27,43 +27,61 @@ description: |
 
 （作成中。日々の追記をもとに、週の終わりにまとめ直します）
 
-- **国内の Web サービスで停止が相次ぐ。** 週の初めから、GMO インターネットのレンタルサーバー（お名前.com レンタルサーバー、ConoHa WING）と Wantedly が不正アクセスで全面停止しました。GMO は 12/15 夕方から新しいサーバーにバックアップを戻して順次再開し、ANA の会員サービスも 12/14 夜から再開しています。ヨドバシカメラはメールアドレス約 1,043 万件の流出を公表しました。
+- **国内の Web サービスで停止が相次ぐ。** 週の初めから、GMO インターネットのレンタルサーバー（お名前.com レンタルサーバー、ConoHa WING）と Wantedly が不正アクセスで全面停止しました。GMO は新しいサーバーにバックアップを戻して順次再開していますが、予定より遅れており、一部の利用者のサーバーではデータが見られたおそれがあるとしています。ANA の会員サービスは 12/14 夜から再開しました。ヨドバシカメラはメールアドレス約 1,043 万件、ゴールドウインは最大約 744 万件の顧客情報の漏えいを公表しています。
 - **委託先や管理者の認証情報を足がかりにした侵入。** バロー HD は委託先から盗まれた管理者の認証情報でクラウドに入られ、従業員らの給与振込先などのべ約 14 万件が漏えいしました。コーセーも認証制御の不備で、肌解析の顔画像を含む情報が漏えいしています。
 - **メール認証をすり抜けるなりすまし（SoftSeal）。** Microsoft 365 の機能を組み合わせて、SPF・DMARC・ARC の検査を通る偽メールが 100 以上のブランド名で送られていました。Microsoft は修正済みで、利用者の対応は不要としていますが、自社ドメインの DKIM・DMARC の設定を見直すきっかけになります。
 - **Akira ランサムウェアのインフラを国際共同で摘発。** Europol や FBI などが 12/9 に実施した作戦の結果が 12/14 に公表されました。日本の警察庁も参加しています。
-- **企業の基盤・開発環境を狙う動き。** CISA が 12/15（米国時間）に VMware vCenter Server と ONLYOFFICE Workspace の脆弱性を KEV に追加し、SAP NetWeaver の SAML 認証回避（CVSS 10.0、11 月に修正済み）の悪用も報告されました。開発側では、Redis のエンジニア 2 人の GitHub アカウントが乗っ取られて CI のシークレットを狙うワークフローが push され、GitLab は同梱の ExifTool の脆弱性で緊急パッチを出しています。
+- **企業の基盤・開発環境を狙う動き。** CISA が 12/15（米国時間）に VMware vCenter Server と ONLYOFFICE Workspace の脆弱性を KEV に追加し、SAP NetWeaver の SAML 認証回避（CVSS 10.0、11 月に修正済み）の悪用も報告されました。開発側では、Redis のエンジニア 2 人の GitHub アカウントが乗っ取られて CI のシークレットを狙うワークフローが push され、GitLab は同梱の ExifTool の脆弱性で緊急パッチを出しています。Redis は 12/17 に公式に発表し、顧客の 26 データベースのバックアップが盗まれたことと、APT の署名鍵を入れ替えたことを明らかにしました。
+- **境界の機器とサーバーで悪用が一気に増える（12/17）。** CISA が米国時間 12/16 に KEV へ 22 件を一度に追加しました。CVSS 10.0 の Cisco ASA / FTD の VPN の脆弱性、前週に修正された IIS2Bleed、FortiWeb、Veeam、F5 BIG-IP などです。同じ日に Drupal コアの JSON:API と Barracuda Email Security Gateway の悪用も公表されました。Oracle Database の認証前 RCE（Oracle24Shell）や PHP の mod_php の脆弱性など、悪用はまだでも急いで直したいものも重なっています。
 - **前週の NemesIIS・Vite の悪用が続く。** Etherscan が NemesIIS などの悪用によるサーバーの侵害を公表し、国内でもトレンドマイクロのパートナー向けサイトや千葉県立保健医療大学で被害が公表されました。Vite の開発サーバーからは AI コーディングツールの認証情報を盗むバックドアが見つかっています。
 
 ## ⚠️ 対応を確認したいもの
 
 （作成中）
 
-- **⚠️ SECOM が発行した TLS / S/MIME 証明書（JPRS、SECOM Passport for Web、NII UPKI など）**: 前週から続く件です。JPRS は、2026-11-05 23:00 より前に発行した有効な証明書を **12/19（土）0:00 までに** 再発行して入れ替えるよう求めています（実質的には 12/18 中が期限です）。ACME で ARI に対応したクライアントを使っている場合は自動で更新されるとしていますが、新しい証明書が実際に入っているかは確認しましょう。
+- **⚠️ SECOM が発行した TLS / S/MIME 証明書（JPRS、SECOM Passport for Web、NII UPKI など）**: 前週から続く件です。JPRS は、2026-11-05 23:00 より前に発行した有効な証明書を **12/19（土）0:00 までに** 再発行して入れ替えるよう求めています。**期限は今日（12/18）中です。** ACME で ARI に対応したクライアントを使っている場合は自動で更新されるとしていますが、新しい証明書が実際に入っているかは確認しましょう。
+- **⚠️ Cisco Secure Firewall ASA / FTD で VPN を有効にしている場合（CVE-2026-131524）**: 悪用されています。9 月以降の修正版（ASA 9.16.4.103 / 9.18.4.94 / 9.20.4.49 / 9.22.3.26 / 9.23.1.47 / 9.24.1.26、FTD 7.0.10 / 7.2.12 / 7.4.8 / 7.6.6 / 7.7.13 / 10.0.2 / 10.1.0 以降）になっているかを確かめます。回避策はありません。SSL VPN の認証回避 4 件の修正も別に確認します。
+- **⚠️ IIS を動かしている Windows Server**: IIS2Bleed（CVE-2026-145705）の悪用が始まりました。12 月の月例更新、.NET Framework の NemesIIS の更新、12/10 の定例外の更新の 3 つがすべて当たっているかを確認します。更新前に外部から届く状態だった場合は machineKey を入れ替えます。
+- **⚠️ Drupal で JSON:API モジュールを有効にしている場合**: 12.0.1 / 11.5.1 / 11.4.15 / 10.6.24 に更新します。JSON:API Resources などの拡張モジュールも更新します。
+- **⚠️ Barracuda Email Security Gateway**: パッチ BNSF-40690（9.1 系以前は 9.4.0.033 への更新）が当たっているかを確認し、管理画面への接続元を絞って、侵害の痕跡を調べます。
+- **⚠️ Oracle Database（Oracle24Shell、CVE-2026-127507）**: 12 月の CSPU を当てます（19.33 / 23.26.4 以降）。すぐに当てられなければ、1521 番ポートに接続できる相手を絞ります。
+- **⚠️ PHP を mod_php で動かしている場合**: 8.2.37 / 8.3.38 / 8.4.29 / 8.5.14 / 8.6.1 に更新します。PHP-FPM でも、ほかの修正のために更新しておきます。
+- **⚠️ KEV に入った他の製品（FortiWeb、Veeam Service Provider Console、F5 BIG-IP の iControl REST、Claris FileMaker Server、Next.js、Grafana、Argo CD など）**: 米連邦機関の期限は大半が 12/19 です。古い版のまま外部に公開しているものが無いか確認します。
+- **⚠️ Linux サーバー（Dirty Wrap、CVE-2026-145930）**: エクスプロイトが公開されている権限昇格です。ディストリビューションの修正版が出たらカーネルを更新して再起動し、それまでは使っていなければ `tls` モジュールの読み込みを止めます。
 - **⚠️ VMware vCenter Server（CVE-2026-123903）**: KEV に追加され、米連邦機関の期限は 12/18 と報じられています。Broadcom の VMSA-2026-0011 の修正版（9.1.2、9.0.2.0300、8.0 U3m、5.2.5）に更新します。回避策はありません。未修正のまま外部から届く状態だった場合は、見覚えのない SSO 管理者アカウントが作られていないかも確認します。
 - **⚠️ ONLYOFFICE Workspace（Community Server、Mono 上で動かしている場合）**: 12.9.0 以降（Docker イメージは `onlyoffice/communityserver:12.9.0.1980` 以降）に更新し、Web シェルなどの痕跡を確認します。
 - **⚠️ SAP NetWeaver AS ABAP で SAML 2.0 のログオンを使っている場合（CVE-2026-120017）**: SAP Note 3849308 を適用します。使っていなければ `/sap/saml2/` をインターネットから遮断します。11/10 以降も未適用で外部から届く状態だった場合は、DDIC や SAP* でのログオン、新しいユーザーや権限の変更が無いかを確認します。
 - **⚠️ GitLab（Self-managed、18.7.0 以降）**: 19.6.4 / 19.5.11 / 19.4.13 に更新します。ソースからビルドしている場合は ExifTool も 13.68 以上にします。GitLab.com と GitLab Dedicated は対応済みです。
-- **⚠️ Redis の APT リポジトリ、Docker イメージ、Terraform プロバイダーなどを使っている場合**: Redis からの公式な説明はまだありません。12/14 より前のバージョンに固定し、パッケージの署名鍵の変更に注意します。
+- **⚠️ Redis の APT / RPM リポジトリ、Docker イメージ、Terraform プロバイダーなどを使っている場合**: Redis は APT の署名鍵を入れ替えました。古い鍵を削除して新しい鍵を設定し直します（署名の検査を `trusted=yes` などで無効にしてはいけません）。パッケージやイメージの改ざんは見つかっていませんが、12/14 以降にリポジトリからインストール・更新した場合は Redis の案内を確認します。
 - **⚠️ Mailbird Next（Windows 64 ビット版）**: 4.38.2 の公式インストーラーと自動更新にマルウェアが混入していました。4.39.1 以上へ更新し、ウイルス対策ソフトで全体をスキャンします。感染が見つかった場合は、別の端末からパスワードを変更し、セッションとアプリパスワードを無効にします。
 - **⚠️ Vite の開発サーバーをネットワークに公開していた場合**: `/_sw_rpc` などの侵害の痕跡を調べ、見つかれば開発サーバーを止めて、`authorized_keys` の不審な鍵の削除、AI コーディングツールのセッションの無効化、環境変数や設定ファイルにあるシークレットのローテーションを行います。
 - **⚠️ iPhone / iPad / Mac**: 12/14（米国時間）に iOS 27.3 などが公開され、100 件以上の脆弱性が修正されました。悪用は報告されていませんが、早めに更新します。旧系統の iOS 26.7.4 も出ています。
 - **⚠️ MinIO などの S3 互換ストレージを自前で運用している場合（PickBucket）**: 署名付きアップロード URL を悪用して、バケット内の非公開ファイルを複製される問題です。修正版のある製品は更新し、修正の無い製品（アーカイブ済みのオープンソース版 MinIO など）は、URL に署名するキーの権限をアップロード先のフォルダーだけに絞ります。
-- **お名前.com レンタルサーバー、ConoHa WING の利用者**: 12/15 夕方から順次再開しています。再開後のサーバーには 12/12 19:50 より前のバックアップが戻されるので、それ以降に更新した内容は反映し直します。顧客データへのアクセスの有無は調査中です。
+- **お名前.com レンタルサーバー、ConoHa WING の利用者**: 準備ができた利用者から順次再開しています（予定より遅れています）。再開後のサーバーには 12/12 19:50 より前のバックアップが戻されるので、それ以降に更新した内容は反映し直します。一部のサーバーでは保存データが見られたおそれがあるとされているので、サーバー上に置いていた DB のパスワードや API キーなどは変更を検討します。
 - **自社ドメインのメール認証**: SoftSeal は Microsoft 側で修正済みですが、Microsoft はすべての送信ドメインでの DKIM 署名と、DMARC を quarantine / reject まで進めることを勧めています。
-- **ヨドバシカメラ、Wantedly、ANA、コーセーなどの利用者**: 各社を名乗るフィッシングメールに注意します。
+- **ヨドバシカメラ、ゴールドウイン、Wantedly、ANA、コーセーなどの利用者**: 各社を名乗るフィッシングメールに注意します。
 
 ## 悪用が確認された脆弱性
 
-（作成中）12/16 時点のまとめです。
+（作成中）12/17 時点のまとめです。
 
 | 日付（JST） | 製品 | CVE | 概要 |
 | --- | --- | --- | --- |
 | 12/16 | VMware vCenter Server | CVE-2026-123903 | vmdir の認証回避（CVSS 9.8）。KEV 追加 |
 | 12/16 | ONLYOFFICE Workspace | CVE-2026-142119 | Mono 上で認証なしにコード実行。KEV 追加 |
-| 12/16 | SAP NetWeaver AS ABAP | CVE-2026-120017 | SAML 2.0 の署名検証の欠如による認証回避（CVSS 10.0）。Onapsis が悪用を観測（KEV 未登録） |
+| 12/16 | SAP NetWeaver AS ABAP | CVE-2026-120017 | SAML 2.0 の署名検証の欠如による認証回避（CVSS 10.0）。Onapsis が悪用を観測し、12/17 に KEV 追加 |
+| 12/17 | Cisco Secure Firewall ASA / FTD | CVE-2026-131524 | VPN のヒープオーバーフローで認証なしに root でコード実行（CVSS 10.0）。KEV 追加 |
+| 12/17 | Windows HTTP.sys（IIS2Bleed） | CVE-2026-145705 | 範囲外読み取りで machineKey などが漏れる。Microsoft が悪用を確認。KEV 追加 |
+| 12/17 | Drupal コア（JSON:API） | CVE-2026-154269 | 認証なしで制限されたデータを読める |
+| 12/17 | Barracuda Email Security Gateway | CVE-2026-151754 | 認証なしのコマンドインジェクション（KEV 未登録） |
+| 12/17 | Fortinet FortiWeb | CVE-2026-142383 | GUI のパストラバーサルで管理者として操作（CVSS 9.8）。KEV 追加 |
+| 12/17 | Veeam Service Provider Console | CVE-2026-58072 / CVE-2026-58073 | パストラバーサルと認証回避。KEV 追加 |
+| 12/17 | F5 BIG-IP | CVE-2026-41225 | iControl REST の脆弱性。KEV 追加 |
+| 12/17 | Claris FileMaker Server | CVE-2026-86934 | 認可回避。KEV 追加 |
 
-- vCenter と ONLYOFFICE の KEV 追加日は 2026-12-15（米国時間）です。
+- KEV の追加日は、vCenter と ONLYOFFICE が 2026-12-15、12/17 欄の KEV 追加分（SAP を含む）が 2026-12-16 です（いずれも米国時間）。12/16 には表のほか、Next.js（CVE-2025-29927）、Grafana、Argo CD、Apache HTTP Server、Apache Tomcat、Chrome、Apple、Zyxel、Liferay、ADOdb、Adobe Experience Manager の 2022〜2025 年の脆弱性も追加されています。
 - 前週に KEV に追加された .NET Framework の NemesIIS（CVE-2026-142748）と Vite（CVE-2026-140097）は、引き続き悪用の報告があります。
+- Oracle Database の Oracle24Shell（CVE-2026-127507）と Linux カーネルの Dirty Wrap（CVE-2026-145930）は、12/17 時点で悪用の報告はありませんが、エクスプロイトが示されています。
 
 ## 日別の記録
 
@@ -118,3 +136,22 @@ description: |
   - 東洋大学: 委託先が運営する「高校教員マイページ」のサーバーに不正アクセスがあり、約 1,700 校の高校教員約 4,500 人のメールアドレス、パスワード、氏名などと、高校ごとの入試結果の情報が漏えいした可能性があります。受験生や生徒の個人情報は含まれないとしています。同じパスワードを他のサービスで使っている場合は変更するよう求めています（[発表](https://www.toyo.ac.jp/news/20261216-20828.html)）。
 - 海外
   - 米 Allstate: 11 月から続いたシステム障害の原因を「AI を使ったサイバー攻撃」と判断したと SEC に届け出ました（12/15 付）。顧客対応や新規契約に影響が出ましたが、保険金の請求とロードサービスは続けられたとしています。データが盗まれたかどうかは明らかにしていません（[SEC への届出](https://www.sec.gov/Archives/edgar/data/0000899051/000089905126000166/all-20261215.htm)）。
+- 国内の公表（12/18 の更新で追加）
+  - GMO インターネット（お名前.com レンタルサーバー）: 12/16 5:45 時点の案内で、一部の利用者のサーバーに不正アクセスがあり、保存されていたデータが見られたおそれがあると説明しました。12/15 夕方からとしていた再開は、新しい環境の構築と設定の確認に時間がかかって遅れており、準備ができた利用者から順次再開しています（[お名前.com](https://www.onamae.com/news/article/11713)）。
+  - ゴールドウイン: 公式通販「Goldwin Online Store」の EC システムと外部システムをつなぐデータ連携用のシステムが 12/4 に不正アクセスを受けた件の第 3 報です。最大 7,443,198 件（人数ではなくデータの件数）の氏名、住所、電話番号、メールアドレス、生年月日、ハッシュ化されたパスワード、注文履歴などが漏えいしたおそれがあります。一部の顧客はカード番号の下 4 桁も含みますが、カード番号そのものや有効期限、セキュリティコードは含まれません（[発表](https://about.goldwin.co.jp/news/page-41201)）。
+
+### 12/17（木）
+
+- **⚠️ CISA が KEV に 22 件を一度に追加、Cisco ASA / FTD や IIS2Bleed など**: 米国時間 12/16 の追加です。今年の製品では、Cisco Secure Firewall ASA / FTD（CVE-2026-131524）、Windows の HTTP.sys（IIS2Bleed、CVE-2026-145705）、Fortinet FortiWeb のパストラバーサル（CVE-2026-142383、12/9 に修正版が公開）、Veeam Service Provider Console の 2 件（CVE-2026-58072、CVE-2026-58073）、F5 BIG-IP の iControl REST（CVE-2026-41225）、Claris FileMaker Server の認可回避（CVE-2026-86934）、前日に悪用が報告された SAP NetWeaver（CVE-2026-120017）が入りました。ほかは 2022〜2025 年の脆弱性で、Next.js のミドルウェアの認可回避（CVE-2025-29927）、Grafana（CVE-2025-4123）、Argo CD（CVE-2024-37152）、Apache HTTP Server の mod_rewrite（CVE-2024-38474）、Apache Tomcat（CVE-2023-45648）、Chrome（CVE-2024-3157）、Apple 製品の 2 件、Zyxel のファイアウォール、Liferay、ADOdb、Adobe Experience Manager です。米連邦機関の対応期限は、大半が 12/19、Chrome や Grafana など 4 件が 12/30 と報じられています。古い脆弱性でも、修正を見送ったまま外部に公開している製品があれば、この機会に確認しましょう。（[CISA](https://www.cisa.gov/news-events/alerts/2026/12/16/cisa-adds-22-known-exploited-vulnerabilities-catalog) / [Cyber Security News](https://cybersecuritynews.com/cisa-warns-exploiting-22-security-flaws/) / [SecurityOnline](https://securityonline.info/cisa-kev-catalog-22-exploited-flaws-cisco-sap-fortiweb/)）
+- **⚠️ Cisco Secure Firewall ASA / FTD の VPN の脆弱性（CVE-2026-131524、CVSS 10.0）が悪用**: IKEv2 のリモートアクセス VPN（クライアントサービスあり）か SSL VPN を有効にしている機器で、細工した HTTP リクエストにより、認証なしで root 権限のコードを実行されたり、機器を停止させられたりします。Cisco は 11 月に悪用を把握し、12/16 付のアドバイザリで公表しました。修正版は 9 月に出ていた ASA 9.16.4.103、9.18.4.94、9.20.4.49、9.22.3.26、9.23.1.47、9.24.1.26 と、FTD 7.0.10、7.2.12、7.4.8、7.6.6、7.7.13、10.0.2、10.1.0 以降です。回避策はありません。Secure Firewall Management Center（FMC）は影響を受けません。同時に、SSL VPN の対話型認証に関わる認証回避 4 件（CVE-2026-131525 など）も別のアドバイザリで修正されています。こちらは 9 月の修正版では直っていないので、あわせて確認します。（[Cisco](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV) / [Cisco（認証回避）](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x) / [SecurityWeek](https://www.securityweek.com/code-execution-flaw-in-cisco-firewalls-exploited-in-attacks/)）
+- **⚠️ IIS2Bleed（CVE-2026-145705）も悪用が始まる**: 12 月の月例更新で直った HTTP.sys の範囲外読み取りで、メモリから web.config や ASP.NET の machineKey が漏れるおそれがあります。Microsoft は 12/16 にアドバイザリを更新し、悪用の確かな証拠があるとしました。公開時は「悪用される可能性は低い」と評価していたものです。月例更新を当てていない IIS サーバーは直ちに更新し、更新前に外部から届く状態だった場合は machineKey の入れ替えも検討します。NemesIIS（CVE-2026-142748）と 12/10 の定例外の更新（CVE-2026-105519）は別の修正なので、それぞれ当たっているかを確認します。（[SecurityWeek](https://www.securityweek.com/microsoft-flags-in-the-wild-exploitation-of-iis2bleed-vulnerability/) / [BleepingComputer](https://www.bleepingcomputer.com/news/microsoft/microsoft-flags-windows-iis2bleed-flaw-as-actively-exploited/)）
+- **⚠️ Drupal コアの JSON:API の脆弱性（SA-CORE-2026-020、CVE-2026-154269）が悪用**: JSON:API モジュールのアクセス制御が不十分で、認証なしで、閲覧が制限されたデータを読まれます。Drupal は「悪用されている」としています。修正版は 12.0.1、11.5.1、11.4.15 と、12/11 にサポートが終わった Drupal 10 向けに特別に出した 10.6.24 です。JSON:API モジュールを有効にしていないサイトは対象外です。同じ日に、JSON:API Resources（Critical）、Key Auth、GraphQL などの拡張モジュールのアドバイザリも出ています。（[Drupal](https://www.drupal.org/sa-core-2026-020) / [The DropTimes](https://www.thedroptimes.com/129300/drupal-jsonapi-security-emergency-drupal-10-patch)）
+- **⚠️ Barracuda Email Security Gateway のコマンドインジェクション（CVE-2026-151754）が悪用**: 管理画面にネットワークから届けば、認証なしでログに細工した内容を書き込み、任意のコマンドを実行できます。CVSS 4.0 で 9.2 です。Barracuda は一部の機器で悪用を確認しており、攻撃者は root を取り、永続化のためのファイルを置き、ログを消していました。9.2〜9.4 系はパッチ BNSF-40690（自動パッチを有効にしている機器には配信済み）、9.1 系以前はファームウェア 9.4.0.033 への更新が必要です。11 月の 2 件の修正では直りません。パッチは侵害の跡を消さないので、見覚えのないファイルやスケジュールされたタスク、ログの欠落も確認します。（[Barracuda](https://trust.barracuda.com/security/cve-2026-151754) / [CSA](https://labs.cloudsecurityalliance.org/research/csa-research-note-barracuda-esg-cve-2026-151754-log-injectio/)）
+- **⚠️ Oracle Database に 24 年前からの認証前 RCE「Oracle24Shell」（CVE-2026-127507）**: Xint が米国時間 12/16 に詳細を公開しました。Oracle XML DB（XDB）の認証処理の範囲外書き込みで、データベースの認証情報がなくても、`oracle` ユーザーとして OS コマンドを実行されます。9.2 から続く問題で、現在の版でも既定のリスナー（TCP/1521）経由で XDB に届くとしています。Oracle は 12/15（UTC）の 12 月の Critical Security Patch Update で修正しました（19.33 以降、23.26.4 以降、21 系は 12 月の CSPU）。悪用の報告はありませんが、Xint は動作するエクスプロイトを示しています。すぐに当てられない場合は、1521 番ポートに接続できる相手を絞ります。（[Xint](https://xint.io/blog/oracle24shell-remote-code-execution) / [Tenable](https://www.tenable.com/blog/oracle24shell-cve-2026-127507-frequently-asked-questions-about-remote-code-execution)）
+- **⚠️ PHP 8.2〜8.6 のセキュリティ更新、mod_php に CVSS 9.2 の 2 件**: PHP を Apache のモジュール（mod_php）として動かしていて、エラーページを PHP で出していたり、`virtual()` や SSI で別の PHP スクリプトを呼んでいたりすると、認証なしでメモリ破壊からコード実行につながるおそれがあります（CVE-2026-151113、CVE-2026-150630）。PHP-FPM や PHP-CGI は影響を受けません。ほかに SQL インジェクションやコマンドインジェクションなども直っており、8.2.37、8.3.38、8.4.29、8.5.14、8.6.1 に更新します。（[PHP](https://www.php.net/archive/2026.php#2026-12-17-1) / [BleepingComputer](https://www.bleepingcomputer.com/news/security/php-fixes-two-critical-rce-flaws-in-apache-mod-php/)）
+- **⚠️ Redis が侵害を公式に発表、顧客の 26 データベースのバックアップが盗まれ、APT の署名鍵を入れ替え**: 12/16 の項目の続報です。Redis の発表（最終更新は 12/16 18:00 UTC）によると、12/13 にテスト結果を管理するサービスに侵入され、12/14 には盗まれたアクセスキーと GitHub のトークンで 9 つのリポジトリにワークフローが仕込まれました。攻撃者はソフトウェアの配布に使うストレージにも届きましたが、削除や改ざんは無かったとしています。一方で、限られた数の認証情報が漏れ、他社のサービス経由で買われたエントリー向けのデータベース 26 個のバックアップ（計 8.4 MB）が持ち出されました。パッケージやコンテナイメージの改ざんは見つかっておらず、公式のクライアントライブラリも影響を受けていません。Redis はトークンを無効にし、署名鍵を入れ替えて AWS KMS に移しました。APT / RPM のリポジトリを使っている場合は、古い鍵を削除し、Redis の案内に従って新しい鍵を設定し直す必要があります。（[Redis](https://redis.io/blog/security-incident-redis-development-systems-122026/) / [BleepingComputer](https://www.bleepingcomputer.com/news/security/redis-suffers-security-breach-exposing-customer-database-backups/) / [SC Media](https://www.scworld.com/brief/redis-reports-security-breach-involving-github-repositories-and-backup-data)）
+- **Linux カーネルの kTLS に権限昇格の脆弱性「Dirty Wrap」（CVE-2026-145930）**: 12/16 に CVE が公開されました。`tls` モジュールが読み込める環境で、一般ユーザーが書き込めないファイルのページキャッシュを書き換えられ、root を取れます。カーネル 4.20 以降が対象で、発見者は動作するエクスプロイトを公開しています。修正版は 6.1.195、6.6.165、6.12.122、6.18.68、7.3.9 です。Debian、Fedora、Alpine は更新済みですが、12/17 時点で Ubuntu、Red Hat、SUSE、Amazon Linux などはまだです。それまでは `tls` モジュールを読み込ませない設定で防げますが、kTLS や NFS over TLS を使うホストでは使えません。共用サーバーやコンテナのホストで優先して対応します。（[NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-145930) / [ThreatDefence](https://threatdefence.com/article/dirty-wrap-cve-2026-145930-linux-kernel-tls-patching-hunting)）
+- 国内の公表
+  - ソニー銀行: 顧客情報を照会する Web サイトの一部の機能が 12/15 に不正アクセスを受け、121 人の氏名、住所、店番、口座番号が漏えいしました。パスワードやデビットカード番号は含まれず、不正な取引も確認されていません。問題のあった機能は修正済みです（[発表](https://sonybank.jp/info/2026/1217-02.html)）。
+  - サッポロビール: 12/11 から緊急メンテナンスで止めていたサッポロビール、ブルーシールなどグループの 4 つの Web サイトについて、関連するサーバーが外部から不正アクセスを受けた可能性があると公表しました。個人情報への影響は示されていません。商品の受注や供給は続いています（[発表](https://www.sapporobreweries.com/notice/detail/20261217000020.html)）。
+  - 愛媛銀行: アプリに関わる業務を委託している会社が不正アクセスを受け、顧客のメールアドレスや振込先などが漏えいしました。件数は調査中で、アプリの利用を止めています（[NHK](https://news.web.nhk/newsweb/na/nd-20261217de93033)）。
