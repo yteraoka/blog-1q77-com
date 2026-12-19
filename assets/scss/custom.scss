@@ -33,3 +33,35 @@
         }
     }
 }
+
+/**
+*   Code block background (light mode)
+*/
+[data-scheme="light"] {
+    --pre-background-color: rgb(240, 240, 240);
+
+    .chroma {
+        background-color: var(--pre-background-color);
+    }
+}
+
+/**
+*   Code block padding (half the vertical padding)
+*/
+.article-content {
+    .highlight,
+    pre:not(.chroma) {
+        padding: calc(var(--card-padding) / 2) var(--card-padding);
+    }
+
+    .copyCodeButton {
+        top: calc(var(--card-padding) / 2);
+    }
+}
+
+/**
+*   Table of contents list item spacing
+*/
+.widget--toc #TableOfContents li {
+    margin: 0.3em 0;
+}
