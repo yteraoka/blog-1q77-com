@@ -1,0 +1,2 @@
+[list]
+    page = "{{ .Count }} 件"
