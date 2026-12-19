@@ -6,7 +6,7 @@ tags: ["security", "Microsoft", "HashiCorp", "証明書"]
 image: cover.png
 author: "@yteraoka"
 categories:
-  - IT
+  - "セキュリティまとめ"
 description: |
   2026-12-07〜12-13 の IT セキュリティ情報のうち、一次情報で確認できたものをまとめました。
   Exchange・.NET Framework（NemesIIS）・IIS と Microsoft のサーバー製品で悪用が相次ぎ、HashiCorp の CI と HCP Terraform の侵害や、SECOM が発行した証明書の一斉失効など、開発基盤や PKI にも影響が広がった週でした。

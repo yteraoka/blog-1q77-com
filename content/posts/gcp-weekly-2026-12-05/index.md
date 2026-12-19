@@ -6,7 +6,7 @@ tags: ["Google Cloud", "GKE", "Compute Engine", "Spark"]
 image: cover.png
 author: "@yteraoka"
 categories:
-  - IT
+  - "Google Cloud 更新まとめ"
 description: |
   Google Cloud の 2026-11-29〜12-05 のアップデートまとめ。大型発表は少なめでしたが、
   Spark ランタイムの既定 TTL 変更や Workbench イメージの整理など、既存環境に影響する変更が多めの週でした。
