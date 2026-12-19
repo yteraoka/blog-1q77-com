@@ -4,7 +4,7 @@ description: |
   Google の Anthos Service Mesh はデフォルトでアクセスログが Inbound しか出力されないが、Outbound も出力する方法を紹介
 date: 2022-10-22T00:33:40+09:00
 draft: false
-tags: ['Istio', 'GCP', 'Anthos']
+tags: ['Istio', 'Google Cloud', 'Anthos']
 image: cover.png
 author: "@yteraoka"
 categories:

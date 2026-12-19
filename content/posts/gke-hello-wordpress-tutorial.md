@@ -2,7 +2,7 @@
 title: 'GKE Hello Wordpress チュートリアルを試す'
 date: Sun, 12 Jul 2015 16:10:56 +0000
 draft: false
-tags: ['Docker', 'GCP', 'GKE', 'Kubernetes']
+tags: ['Docker', 'Google Cloud', 'GKE', 'Kubernetes']
 ---
 
 [Hello WordPress - Container Engine — Google Cloud Platform](https://cloud.google.com/container-engine/docs/tutorials/hello-wordpress) をなぞってみます。
