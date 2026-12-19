@@ -2,7 +2,7 @@
 title: 'nodejs がサポートしてなかった結合 gzip ファイル'
 date: Mon, 23 Jan 2017 15:15:53 +0000
 draft: false
-tags: ['AWS', 'Lambda', 'AWS', 'gzip', 'nodejs']
+tags: ['AWS', 'Lambda', 'gzip', 'nodejs']
 ---
 
 [AWS Lambda](https://aws.amazon.com/jp/lambda/) で [Application Load Balancer (ALB)](https://aws.amazon.com/jp/elasticloadbalancing/applicationloadbalancer/) のログを [Elasticsearch](https://aws.amazon.com/jp/elasticsearch-service/) へ投入して Kibana でビジュアライズしようと思い nodejs で Lambda Function を書いてみました。 [https://github.com/awslabs/amazon-elasticsearch-lambda-samples/blob/master/src/s3\_lambda\_es.js](https://github.com/awslabs/amazon-elasticsearch-lambda-samples/blob/master/src/s3_lambda_es.js) ここにサンプルがあって、おっ？これはほぼこのまま使えるのか？って思ってやってみたら
