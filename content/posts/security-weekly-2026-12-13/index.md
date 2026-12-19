@@ -2,7 +2,7 @@
 title: "セキュリティ週間まとめ (2026-12-07〜12-13): Exchange・.NET・IIS のゼロデイ、HashiCorp の侵害、SECOM 証明書の一斉失効ほか"
 date: 2026-12-14T06:00:00+09:00
 draft: false
-tags: ["セキュリティ", "Microsoft", "HashiCorp", "証明書"]
+tags: ["security", "Microsoft", "HashiCorp", "証明書"]
 image: cover.png
 author: "@yteraoka"
 categories:

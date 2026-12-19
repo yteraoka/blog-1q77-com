@@ -3,7 +3,7 @@ title: "SESAME 5 のモーターを DIY で交換しました"
 date: 2026-07-25T22:47:10+09:00
 description: |
   カチカチと音がするだけで機能しなくなった SESAME 5 をモーター交換で修理しました
-tags: ["DIY", "スマートホーム"]
+tags: ["DIY", "CANDYHOUSE", "スマートホーム"]
 draft: false
 image: cover.png
 author: "@yteraoka"

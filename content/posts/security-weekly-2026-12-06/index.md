@@ -2,7 +2,7 @@
 title: "セキュリティ週間まとめ (2026-11-30〜12-06): 暗号移行の前倒しと Chrome の P-256 CA 不信任、Azure APIM の悪用ほか"
 date: 2026-12-07T06:00:00+09:00
 draft: false
-tags: ["セキュリティ", "PQC", "Azure", "Movable Type"]
+tags: ["security", "PQC", "Azure", "Movable Type"]
 image: cover.png
 author: "@yteraoka"
 categories:
