@@ -903,3 +903,57 @@ title = "新版 プログラミングコンテスト攻略のためのアルゴ�
 id = "B0H3YS9R77"
 imageUrl = "https://m.media-amazon.com/images/I/813YpSyHFfL._SL1500_.jpg"
 categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+
+[[products]]
+title = "詳解Go言語Webアプリケーション開発"
+id = "B0B62K55SL"
+imageUrl = "https://m.media-amazon.com/images/I/71pSquQkiUL._SL1500_.jpg"
+categories = ["Go"]
+
+[[products]]
+title = "現場のGoプログラミング　実プロジェクトで役立つイディオムとテスト (impress top gearシリーズ)"
+id = "B0HDL1N38Y"
+imageUrl = "https://m.media-amazon.com/images/I/81qa1ZpYf5L._SL1500_.jpg"
+categories = ["Go"]
+
+[[products]]
+title = "実践理解！Webアプリケーション セキュリティ［リフロー版］"
+id = "B0GCMS5CSH"
+imageUrl = "https://m.media-amazon.com/images/I/91So2AX8SKL._SL1500_.jpg"
+categories = ["security", "セキュリティ"]
+
+[[products]]
+title = "SwitchBot スイッチボット スマートプラグ プラグミニ 2個入り"
+id = "B0DT6X8963"
+imageUrl = "https://m.media-amazon.com/images/I/61ojHWVWnaL._SL1500_.jpg"
+categories = ["SwitchBot"]
+
+[[products]]
+title = "SwitchBot ボットCharge スイッチボット 充電式 スイッチ"
+id = "B0G4WJC4RW"
+imageUrl = "https://m.media-amazon.com/images/I/71Eo4uF-N5L._SL1500_.jpg"
+categories = ["SwitchBot"]
+
+[[products]]
+title = "SwitchBot スイッチボット スイッチ ボタンに適用 指ロボット スマートホーム ワイヤレス タイマー スマホで遠隔操作 ホワイト 工事不要"
+id = "B07B7NXV4R"
+imageUrl = "https://m.media-amazon.com/images/I/51eWoP8zBRL._SL1500_.jpg"
+categories = ["SwitchBot"]
+
+[[products]]
+title = "SwitchBot CO2センサー 二酸化炭素濃度計 温湿度計 CO2濃度計"
+id = "B0DBLKNYPY"
+imageUrl = "https://m.media-amazon.com/images/I/71czGp0EbiL._AC_SL1500_.jpg"
+categories = ["SwitchBot"]
+
+[[products]]
+title = "キャンディハウス(Candy House) セサミ6 Pro"
+id = "B0C22VNG6M"
+imageUrl = "https://m.media-amazon.com/images/I/516PlG0Tu2L._AC_SL1500_.jpg"
+categories = ["CANDYHOUSE"]
+
+[[products]]
+title = "キャンディハウス(Candy House) セサミフェイス スマートロック 生体認証 顔 静脈 電池4本 指紋 ICカード"
+id = "B0FJR4N3QY"
+imageUrl = "https://m.media-amazon.com/images/I/61Ne+rL6QnL._AC_SL1500_.jpg"
+categories = ["CANDYHOUSE"]
