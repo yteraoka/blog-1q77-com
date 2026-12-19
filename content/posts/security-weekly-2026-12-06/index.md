@@ -6,7 +6,7 @@ tags: ["security", "PQC", "Azure", "Movable Type"]
 image: cover.png
 author: "@yteraoka"
 categories:
-  - IT
+  - "セキュリティまとめ"
 description: |
   2026-11-30〜12-06 の IT セキュリティ情報のうち、一次情報で確認できたものをまとめました。
   AI による暗号解析の進展を受けた耐量子暗号 (PQC) 移行の前倒しと、Movable Type や Azure API Management など悪用中の脆弱性が中心の週でした。

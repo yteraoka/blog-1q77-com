@@ -6,7 +6,7 @@ tags: ["AWS", "Bedrock", "Aurora DSQL", "S3"]
 image: cover.png
 author: "@yteraoka"
 categories:
-  - IT
+  - "AWS 更新まとめ"
 description: |
   re:Invent 翌週の AWS アップデートまとめ。Aurora DSQL のポイントインタイムリカバリや PostgreSQL 18 ベースの新メジャーバージョン（プレビュー）、
   Bedrock の GPT-6.3 Astra GA と新コンソールなど、実運用寄りの地道な改善が中心の週でした。

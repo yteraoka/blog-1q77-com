@@ -6,7 +6,7 @@ tags: ["AWS", "re:Invent", "EBS", "Bedrock"]
 image: cover.png
 author: "@yteraoka"
 categories:
-  - IT
+  - "AWS 更新まとめ"
 description: |
   re:Invent 2026 の週の AWS アップデートまとめ。エージェント運用のための ID・コスト・ガードレール機能と、
   使用量課金の EBS Adaptive Volumes や Graviton5 インスタンスなど基盤側の発表が目立つ週でした。

@@ -7,7 +7,7 @@ tags: ["security", "不正アクセス", "ランサムウェア", "サプライ�
 image: cover.png
 author: "@yteraoka"
 categories:
-  - IT
+  - "セキュリティまとめ"
 description: |
   2026-12-14〜12-20 の IT セキュリティ情報のうち、一次情報で確認できたものをまとめました。
   （作成中）週の初めは、レンタルサーバーや Web サービスへの不正アクセスによる停止と、Akira ランサムウェアの摘発が目立ちました。12/15 には Microsoft 365 を悪用したなりすましメールの手口と、Apple の 27.3 系の更新が公表されています。12/16 は、vCenter の脆弱性の KEV 追加、SAP NetWeaver の SAML 認証回避の悪用、GitLab の緊急パッチ、Redis の GitHub アカウント乗っ取りと、企業の基盤や開発環境に関わる話題が続きました。12/17 には CISA が Cisco ASA / FTD や IIS2Bleed を含む 22 件を KEV に追加し、Drupal と Barracuda ESG の悪用、Oracle Database の認証前 RCE も公表されています。同じ日、SBI ネオバンキングシステムへの不正アクセスで 5 つの地方銀行のアプリが止まりました。12/18 は、Barracuda ESG・Drupal・PingAM の KEV 追加と、Node.js 26 の JSON.parse の重大な脆弱性の修正が中心です。

@@ -6,7 +6,7 @@ tags: ["Google Cloud", "GKE", "Cloud Load Balancing", "Gemini"]
 image: cover.png
 author: "@yteraoka"
 categories:
-  - IT
+  - "Google Cloud 更新まとめ"
 description: |
   Google Cloud の 2026-12-06〜12-12 のアップデートまとめ。GKE のコントロールプレーンに関わるセキュリティ情報が 3 件続き、
   リージョナル ALB の HTTP/2 Cookie ヘッダー上限や IAM ロールの権限削除など、既存環境の確認が必要な変更が多い週でした。
