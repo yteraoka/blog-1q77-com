@@ -26,7 +26,7 @@ https://github.com/yteraoka/sbot-ble
 実は以前にも SwitchBot の API Key を使ってクラウド API 経由でデバイスを操作するコマンドラインツールを作っていました。
 
 - [yteraoka/sbot](https://github.com/yteraoka/sbot)
-- [yteraoka/sbottui](https://github.com/yteraoka/sbottui)
+- [yteraoka/sbottui](https://github.com/yteraoka/sbottui) (TUI ツール)
 
 今回の sbot-ble はこれらとは違い、SwitchBot のクラウド API やトークンは使わずに、近くにある SwitchBot デバイスに BLE で直接つないで操作するコマンドです。
 Go で書かれていて、BLE ライブラリには [tinygo.org/x/bluetooth](https://github.com/tinygo-org/bluetooth) を使っています。
