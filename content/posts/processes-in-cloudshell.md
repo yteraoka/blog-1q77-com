@@ -2,7 +2,7 @@
 title: 'CloudShell のプロセス'
 date: Tue, 31 Dec 2019 14:55:12 +0000
 draft: false
-tags: ['GCP']
+tags: ['Google Cloud']
 ---
 
 GCP の Cloud Shell を触ってみて、ふとどんな環境で動いてるんだろう？と気になったのでちょっと調べてみた。

@@ -2,7 +2,7 @@
 title: 'GKE Tutorials (2)'
 date: Mon, 06 Jan 2020 16:04:18 +0000
 draft: false
-tags: ['GCP']
+tags: ['Google Cloud']
 ---
 
 続 [Tutorials](https://cloud.google.com/kubernetes-engine/docs/tutorials/?hl=en) を順に試す。（[前回](/2020/01/gke-tutorials-part1/)）

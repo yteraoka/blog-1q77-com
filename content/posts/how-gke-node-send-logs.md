@@ -2,7 +2,7 @@
 title: 'GKE の node はどのようにログを転送しているのか'
 date: Fri, 13 Mar 2020 15:40:41 +0000
 draft: false
-tags: ['GCP', 'Kubernetes', 'fluentd']
+tags: ['Google Cloud', 'Kubernetes', 'fluentd']
 ---
 
 GKE は何もしなくてもログを Cloud Logging (旧 Stackdriver Logging) に送ってくれて便利なんだけどどうやって送ってるのかな？と思って調べたメモ。なかなか興味深かった。

@@ -2,7 +2,7 @@
 title: 'gcloud でアカウントやプロジェクトを切り替える'
 date: Sat, 25 Jan 2020 08:46:59 +0000
 draft: false
-tags: ['GCP', 'GCP', 'gcloud']
+tags: ['Google Cloud', 'gcloud']
 ---
 
 Google Cloud SDK の [gcloud](https://cloud.google.com/sdk/docs/) で複数のプロジェクトを切り替えたり、さらには複数アカウントを切り替えながら使う方法を調べた。
