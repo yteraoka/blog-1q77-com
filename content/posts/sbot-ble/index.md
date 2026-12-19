@@ -21,13 +21,37 @@ SwitchBot のデバイスの一部は Bluetooth (BLE) 経由だと認証なし�
 
 https://github.com/yteraoka/sbot-ble
 
+## 以前作った SwitchBot API 用のツール
+
+実は以前にも SwitchBot の API Key を使ってクラウド API 経由でデバイスを操作するツールを作っていました。
+
+### sbot
+
+[yteraoka/sbot](https://github.com/yteraoka/sbot) は SwitchBot API を叩くコマンドラインツールです。
+SwitchBot アプリで取得したトークンとシークレットを環境変数 `SWITCHBOT_TOKEN`, `SWITCHBOT_CLIENT_SECRET` にセットして使います。
+デバイスは ID だけでなくアプリで付けた名前でも指定できます。
+
+```sh
+sbot list                                             # 登録済みデバイスの一覧
+sbot on "Bedroom Bot"                                 # ON にする
+sbot bulb set brightness "My Bulb" 75                 # 電球の明るさ
+sbot ac on "Bedroom AC" -t 25 --mode cool --fan-speed medium  # エアコン (赤外線リモコン)
+sbot tv volume-up "Living Room TV"                    # テレビ (赤外線リモコン)
+sbot scene run "Movie Time"                           # シーンの実行
+```
+
+ほかにも赤外線リモコンのカスタムボタンの実行 (`run-customize`) や Webhook の登録・更新・削除、シェル補完にも対応しています。
+
+### sbottui
+
+[yteraoka/sbottui](https://github.com/yteraoka/sbottui) は同じく SwitchBot API を使う TUI ツールです。
+[Bubble Tea](https://github.com/charmbracelet/bubbletea) で作っていて、ターミナルでデバイスとシーンの一覧から選んで `Enter` で操作できます。
+デバイスを選ぶと種類に応じた操作画面が開き、電球なら電源・明るさ・色温度、プラグミニなら電源、赤外線リモコンのエアコンなら温度・モード・風量といった具合にカーソルキーで値を変えて送信します。
+シーンは選ぶだけで即実行です。
+
 ## sbot-ble とは
 
-実は以前にも SwitchBot の API Key を使ってクラウド API 経由でデバイスを操作するコマンドラインツールを作っていました。
-
-- [yteraoka/sbot](https://github.com/yteraoka/sbot)
-- [yteraoka/sbottui](https://github.com/yteraoka/sbottui) (TUI ツール)
-
+これらはどちらも API トークンとシークレットがないと何もできません。
 今回の sbot-ble はこれらとは違い、SwitchBot のクラウド API やトークンは使わずに、近くにある SwitchBot デバイスに BLE で直接つないで操作するコマンドです。
 Go で書かれていて、BLE ライブラリには [tinygo.org/x/bluetooth](https://github.com/tinygo-org/bluetooth) を使っています。
 Windows, Linux (BlueZ, Raspberry Pi でも可), macOS で動きます。
