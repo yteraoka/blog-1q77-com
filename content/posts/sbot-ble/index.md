@@ -23,16 +23,22 @@ https://github.com/yteraoka/sbot-ble
 
 ## sbot-ble とは
 
-SwitchBot のクラウド API やトークンは使わずに、近くにある SwitchBot デバイスに BLE で直接つないで操作するコマンドです。
+実は以前にも SwitchBot の API Key を使ってクラウド API 経由でデバイスを操作するコマンドラインツールを作っていました。
+
+- [yteraoka/sbot](https://github.com/yteraoka/sbot)
+- [yteraoka/sbottui](https://github.com/yteraoka/sbottui)
+
+今回の sbot-ble はこれらとは違い、SwitchBot のクラウド API やトークンは使わずに、近くにある SwitchBot デバイスに BLE で直接つないで操作するコマンドです。
 Go で書かれていて、BLE ライブラリには [tinygo.org/x/bluetooth](https://github.com/tinygo-org/bluetooth) を使っています。
 Windows, Linux (BlueZ, Raspberry Pi でも可), macOS で動きます。
 
-最初は電球と Bot だけでしたが、その後プラグミニと温湿度計、CO2 センサーにも対応させました。
+対応しているデバイスは次のとおりです。
 
 - スマート電球 (Color Bulb): `sbot-ble bulb`
 - ボタンを押す Bot: `sbot-ble bot`
 - プラグミニ: `sbot-ble plug`
 - 温湿度計、CO2 センサー (Meter Pro CO2 など): `sbot-ble meter`
+- 人感センサー: `sbot-ble motion`
 
 プロトコルは SwitchBot 自身が [OpenWonderLabs/SwitchBotAPI-BLE](https://github.com/OpenWonderLabs/SwitchBotAPI-BLE) で公開しています。
 公式ドキュメントに書かれていない部分 (色温度の値の表し方や Bot のパスワード付きコマンドの形式) は [pySwitchbot](https://github.com/sblibs/pySwitchbot) の実装に合わせてもらいました。
@@ -120,6 +126,22 @@ AA:BB:CC:DD:EE:FF  rssi=-61  model="Meter Pro CO2"  temp=23.5°C humidity=45% co
 こちらは操作ではなく値が読めるだけですが、誰でも受信できる情報です。
 CO2 濃度は人がいるかどうかで変わるので、外から在宅かどうかの推測に使えなくもないかもしれません。
 
+### 人感センサー
+
+```sh
+sbot-ble motion scan                    # 状態を一覧表示
+sbot-ble motion status AA:BB:CC:DD:EE:FF
+sbot-ble motion watch                   # 動きの有無・明るさが変わるたびに表示 (Ctrl+C で終了)
+sbot-ble motion -json watch             # JSON で出力
+```
+
+```text
+AA:BB:CC:DD:EE:FF  rssi=-70  motion=yes last_motion=3s ago light=bright battery=90%
+```
+
+人感センサーも温湿度計と同様にアドバタイズから値を読み取ります。
+動きを検知したかどうかや明るさが誰でも受信できるので、こちらは CO2 濃度よりもさらに直接的に在室状況がわかってしまいますね。
+
 ## Bot にはパスワードを設定できる
 
 SwitchBot アプリで Bot にはパスワードを設定することができるようになっていました。
@@ -154,7 +176,7 @@ CANDYHOUSE のデバイスはスイッチを押すボット (SESAME Bot) も含�
 
 - SwitchBot の電球、プラグミニ、パスワードを設定していない Bot は BLE で認証なしに操作できた
 - プラグミニで Raspberry Pi などの電源を管理している場合は、誰かに勝手に電源を落とされる可能性がある
-- 温湿度計や CO2 センサーの値は接続しなくても誰でも読める
+- 温湿度計、CO2 センサー、人感センサーの値は接続しなくても誰でも読める
 - スマートロックなどは認証なしでは操作できない
 - Bot にはアプリからパスワードを設定できるので設定しておくのが良い (ただし強固な認証ではない)
 - CANDYHOUSE のデバイスは SESAME Bot も含めて操作に秘密鍵が必要
