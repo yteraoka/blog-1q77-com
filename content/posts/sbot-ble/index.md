@@ -3,7 +3,7 @@ title: "SwitchBot の一部デバイスは BLE で認証なしに操作できた
 date: 2026-12-19T12:00:00+09:00
 description: |
   X のポストを見て驚いたので、SwitchBot デバイスを BLE で直接操作する sbot-ble というツールを Claude に作ってもらって試してみました。
-  電球とパスワード未設定の Bot は認証なしで操作できました。
+  電球、プラグミニ、パスワード未設定の Bot は認証なしで操作できました。
 tags: ["SwitchBot", "CANDYHOUSE", "Bluetooth", "BLE", "スマートホーム", "Claude Code", "Go"]
 draft: false
 image: cover.png
@@ -27,10 +27,12 @@ SwitchBot のクラウド API やトークンは使わずに、近くにある S
 Go で書かれていて、BLE ライブラリには [tinygo.org/x/bluetooth](https://github.com/tinygo-org/bluetooth) を使っています。
 Windows, Linux (BlueZ, Raspberry Pi でも可), macOS で動きます。
 
-現在対応しているのは次の 2 種類です。
+最初は電球と Bot だけでしたが、その後プラグミニと温湿度計、CO2 センサーにも対応させました。
 
 - スマート電球 (Color Bulb): `sbot-ble bulb`
 - ボタンを押す Bot: `sbot-ble bot`
+- プラグミニ: `sbot-ble plug`
+- 温湿度計、CO2 センサー (Meter Pro CO2 など): `sbot-ble meter`
 
 プロトコルは SwitchBot 自身が [OpenWonderLabs/SwitchBotAPI-BLE](https://github.com/OpenWonderLabs/SwitchBotAPI-BLE) で公開しています。
 公式ドキュメントに書かれていない部分 (色温度の値の表し方や Bot のパスワード付きコマンドの形式) は [pySwitchbot](https://github.com/sblibs/pySwitchbot) の実装に合わせてもらいました。
@@ -84,6 +86,40 @@ sbot-ble bot off AA:BB:CC:DD:EE:FF      # OFF にする (スイッチモード)
 
 Bot もパスワードを設定していなければ認証なしで押せました。
 
+### プラグミニ
+
+```sh
+sbot-ble plug scan                      # 一覧表示 (ON/OFF・消費電力)
+sbot-ble plug status all                # ON/OFF と消費電力を取得
+sbot-ble plug on  AA:BB:CC:DD:EE:FF     # ON にする
+sbot-ble plug off AA:BB:CC:DD:EE:FF     # OFF にする
+sbot-ble plug toggle AA:BB:CC:DD:EE:FF  # ON/OFF を切り替える
+```
+
+プラグミニも認証なしで ON/OFF できてしまいました。消費電力も読めます。
+
+我が家では Raspberry Pi がハングアップしたときに電源を入れ直せるように、Raspberry Pi の電源をプラグミニ経由にしています。
+外出先からでもアプリで OFF → ON すれば再起動できて便利なのですが、これは裏を返すと、電波の届く範囲にいる人なら誰でも Raspberry Pi の電源を落とせるということです。
+Raspberry Pi で何かを監視したり制御したりしている場合、それを止められてしまうことになるので危険ですね。
+何をつないでいるか、勝手に OFF にされたら何が起きるかは考えておいた方が良さそうです。
+
+### 温湿度計、CO2 センサー
+
+```sh
+sbot-ble meter scan                     # 測定値を一覧表示
+sbot-ble meter status AA:BB:CC:DD:EE:FF # 1 台の測定値を表示
+sbot-ble meter watch                    # 測定値が変わるたびに表示 (Ctrl+C で終了)
+sbot-ble meter -json scan               # 1 台 1 行の JSON で出力
+```
+
+```text
+AA:BB:CC:DD:EE:FF  rssi=-61  model="Meter Pro CO2"  temp=23.5°C humidity=45% co2=850ppm battery=90%
+```
+
+温湿度計と CO2 センサーは接続すらせず、デバイスが定期的に発信しているアドバタイズから値を読み取ります。
+こちらは操作ではなく値が読めるだけですが、誰でも受信できる情報です。
+CO2 濃度は人がいるかどうかで変わるので、外から在宅かどうかの推測に使えなくもないかもしれません。
+
 ## Bot にはパスワードを設定できる
 
 SwitchBot アプリで Bot にはパスワードを設定することができるようになっていました。
@@ -110,13 +146,15 @@ SwitchBot でもスマートロックなど鍵に関わるデバイスはこの�
 
 ## CANDYHOUSE はどうか
 
-我が家ではスマートロックに CANDYHOUSE の SESAME を使っています ([SESAME 5 のモーターを DIY で交換しました](/2026/07/replace-sesame5-moter/))。
+スマートロックの SESAME などで知られる CANDYHOUSE のデバイスはどうでしょうか。
 CANDYHOUSE のデバイスはスイッチを押すボット (SESAME Bot) も含めて、操作には秘密鍵が必要になっているようです。
 デバイスを登録したときに得られる鍵を持っていないと操作できないため、SwitchBot の電球や Bot のように近くにいるだけで誰でも操作できるということはなさそうです。
 
 ## まとめ
 
-- SwitchBot の電球と、パスワードを設定していない Bot は BLE で認証なしに操作できた
+- SwitchBot の電球、プラグミニ、パスワードを設定していない Bot は BLE で認証なしに操作できた
+- プラグミニで Raspberry Pi などの電源を管理している場合は、誰かに勝手に電源を落とされる可能性がある
+- 温湿度計や CO2 センサーの値は接続しなくても誰でも読める
 - スマートロックなどは認証なしでは操作できない
 - Bot にはアプリからパスワードを設定できるので設定しておくのが良い (ただし強固な認証ではない)
 - CANDYHOUSE のデバイスは SESAME Bot も含めて操作に秘密鍵が必要
