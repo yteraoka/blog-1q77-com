@@ -21,38 +21,9 @@ SwitchBot のデバイスの一部は Bluetooth (BLE) 経由だと認証なし�
 
 https://github.com/yteraoka/sbot-ble
 
-## 以前作った SwitchBot API 用のツール
-
-実は以前にも SwitchBot の API Key を使ってクラウド API 経由でデバイスを操作するツールを作っていました。
-
-### sbot
-
-[yteraoka/sbot](https://github.com/yteraoka/sbot) は SwitchBot API を叩くコマンドラインツールです。
-SwitchBot アプリで取得したトークンとシークレットを環境変数 `SWITCHBOT_TOKEN`, `SWITCHBOT_CLIENT_SECRET` にセットして使います。
-デバイスは ID だけでなくアプリで付けた名前でも指定できます。
-
-```sh
-sbot list                                             # 登録済みデバイスの一覧
-sbot on "Bedroom Bot"                                 # ON にする
-sbot bulb set brightness "My Bulb" 75                 # 電球の明るさ
-sbot ac on "Bedroom AC" -t 25 --mode cool --fan-speed medium  # エアコン (赤外線リモコン)
-sbot tv volume-up "Living Room TV"                    # テレビ (赤外線リモコン)
-sbot scene run "Movie Time"                           # シーンの実行
-```
-
-ほかにも赤外線リモコンのカスタムボタンの実行 (`run-customize`) や Webhook の登録・更新・削除、シェル補完にも対応しています。
-
-### sbottui
-
-[yteraoka/sbottui](https://github.com/yteraoka/sbottui) は同じく SwitchBot API を使う TUI ツールです。
-[Bubble Tea](https://github.com/charmbracelet/bubbletea) で作っていて、ターミナルでデバイスとシーンの一覧から選んで `Enter` で操作できます。
-デバイスを選ぶと種類に応じた操作画面が開き、電球なら電源・明るさ・色温度、プラグミニなら電源、赤外線リモコンのエアコンなら温度・モード・風量といった具合にカーソルキーで値を変えて送信します。
-シーンは選ぶだけで即実行です。
-
 ## sbot-ble とは
 
-これらはどちらも API トークンとシークレットがないと何もできません。
-今回の sbot-ble はこれらとは違い、SwitchBot のクラウド API やトークンは使わずに、近くにある SwitchBot デバイスに BLE で直接つないで操作するコマンドです。
+SwitchBot のクラウド API やトークンは使わずに、近くにある SwitchBot デバイスに BLE で直接つないで操作するコマンドです。
 Go で書かれていて、BLE ライブラリには [tinygo.org/x/bluetooth](https://github.com/tinygo-org/bluetooth) を使っています。
 Windows, Linux (BlueZ, Raspberry Pi でも可), macOS で動きます。
 
@@ -208,3 +179,17 @@ CANDYHOUSE のデバイスはスイッチを押すボット (SESAME Bot) も含�
 電波の届く範囲は思っているよりも広いので、使っているスマートホームデバイスがどんな仕組みで操作されているのかは一度確認しておくと良さそうです。
 
 ツールのほうは Claude に頼んだら、仕様の調査から実装、Windows 対応のハマりどころの回避、GoReleaser でのリリース設定までほぼお任せでできてしまいました。こういう「ちょっと試してみたい」ことのハードルがすごく下がりましたね。
+
+## おまけ: SwitchBot API を使うツール
+
+実は以前にも SwitchBot の API Key (トークンとシークレット) を使って、クラウド API 経由でデバイスを操作するツールを作っていました。
+こちらは BLE の電波が届かない外出先からでも使えます。
+
+- [yteraoka/sbot](https://github.com/yteraoka/sbot): コマンドラインツール。デバイスをアプリで付けた名前で指定して ON/OFF したり、赤外線リモコンのエアコンやテレビの操作、シーンの実行、Webhook の設定などができます
+- [yteraoka/sbottui](https://github.com/yteraoka/sbottui): [Bubble Tea](https://github.com/charmbracelet/bubbletea) で作った TUI ツール。デバイスやシーンの一覧から選んで、電球の明るさや色温度、エアコンの温度やモードなどをカーソルキーで操作できます
+
+```sh
+sbot list                    # 登録済みデバイスの一覧
+sbot on "Bedroom Bot"        # 名前で指定して ON
+sbot scene run "Movie Time"  # シーンの実行
+```
