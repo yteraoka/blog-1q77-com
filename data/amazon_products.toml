@@ -957,3 +957,27 @@ title = "キャンディハウス(Candy House) セサミフェイス スマー�
 id = "B0FJR4N3QY"
 imageUrl = "https://m.media-amazon.com/images/I/61Ne+rL6QnL._AC_SL1500_.jpg"
 categories = ["CANDYHOUSE"]
+
+[[products]]
+title = "エレコム 指紋認証リーダー Bluetooth接続タイプ 2台マルチペアリング パスキー対応 指紋登録10件迄 CR-FI50BBK"
+id = "B0HQHLJJTP"
+imageUrl = "https://m.media-amazon.com/images/I/61bAkbyqVhL._AC_SL1500_.jpg"
+categories = ["Windows"]
+
+[[products]]
+title = "エレコム 指紋認証リーダー ドングルタイプ Windows対応 MoC方式 USB-Aプラグ ブラック CR-FI01UBK"
+id = "B0H3ZTXLQ5"
+imageUrl = "https://m.media-amazon.com/images/I/51wOp+Usm+L._AC_SL1500_.jpg"
+categories = ["Windows"]
+
+[[products]]
+title = "アルカナイト(ARCANITE) USB指紋認証リーダー Windows Hello機能対応 0.05秒 指紋認証でセキュリティ対策 AKFSD-07"
+id = "B07VK71TST"
+imageUrl = "https://m.media-amazon.com/images/I/512xzKPNICL._AC_SL1000_.jpg"
+categories = ["Windows"]
+
+[[products]]
+title = "サンワサプライ USB指紋認証リーダー Windows Hello・パスキー対応 MoC方式 USB-A接続 FP-RD5"
+id = "B0F74948S2"
+imageUrl = "https://m.media-amazon.com/images/I/61C2xkXZLrL._AC_SL1500_.jpg"
+categories = ["Windows"]
