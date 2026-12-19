@@ -2,7 +2,7 @@
 title: "PowerShell のキーバインドを Bash (Emacs) 風にする"
 date: 2026-12-19T20:00:00+09:00
 draft: false
-tags: ['Windows', 'PowerShell', 'PSReadLine']
+tags: ['Windows', 'PowerShell']
 image: cover.png
 author: "@yteraoka"
 categories:

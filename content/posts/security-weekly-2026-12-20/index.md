@@ -3,7 +3,7 @@ title: "セキュリティ週間まとめ (2026-12-14〜12-20)"
 date: 2026-12-15T19:59:00+09:00
 lastmod: 2026-12-19T04:51:00+09:00
 draft: false
-tags: ["セキュリティ", "不正アクセス", "ランサムウェア", "サプライチェーン"]
+tags: ["security", "不正アクセス", "ランサムウェア", "サプライチェーン"]
 image: cover.png
 author: "@yteraoka"
 categories:

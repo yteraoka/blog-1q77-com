@@ -4,7 +4,7 @@ date: 2026-12-19T12:00:00+09:00
 description: |
   X のポストを見て驚いたので、SwitchBot デバイスを BLE で直接操作する sbot-ble というツールを Claude に作ってもらって試してみました。
   電球、プラグミニ、パスワード未設定の Bot は認証なしで操作できました。
-tags: ["SwitchBot", "CANDYHOUSE", "Bluetooth", "BLE", "スマートホーム", "Claude Code", "Go"]
+tags: ["SwitchBot", "CANDYHOUSE", "Bluetooth", "スマートホーム", "Go"]
 draft: false
 image: cover.png
 author: "@yteraoka"
