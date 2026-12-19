@@ -1,7 +1,7 @@
 ---
 title: "セキュリティ週間まとめ (2026-12-14〜12-20)"
 date: 2026-12-15T19:59:00+09:00
-lastmod: 2026-12-19T04:51:00+09:00
+lastmod: 2026-12-20T05:01:00+09:00
 draft: false
 tags: ["security", "不正アクセス", "ランサムウェア", "サプライチェーン"]
 image: cover.png
@@ -10,7 +10,7 @@ categories:
   - "セキュリティまとめ"
 description: |
   2026-12-14〜12-20 の IT セキュリティ情報のうち、一次情報で確認できたものをまとめました。
-  （作成中）週の初めは、レンタルサーバーや Web サービスへの不正アクセスによる停止と、Akira ランサムウェアの摘発が目立ちました。12/15 には Microsoft 365 を悪用したなりすましメールの手口と、Apple の 27.3 系の更新が公表されています。12/16 は、vCenter の脆弱性の KEV 追加、SAP NetWeaver の SAML 認証回避の悪用、GitLab の緊急パッチ、Redis の GitHub アカウント乗っ取りと、企業の基盤や開発環境に関わる話題が続きました。12/17 には CISA が Cisco ASA / FTD や IIS2Bleed を含む 22 件を KEV に追加し、Drupal と Barracuda ESG の悪用、Oracle Database の認証前 RCE も公表されています。同じ日、SBI ネオバンキングシステムへの不正アクセスで 5 つの地方銀行のアプリが止まりました。12/18 は、Barracuda ESG・Drupal・PingAM の KEV 追加と、Node.js 26 の JSON.parse の重大な脆弱性の修正が中心です。
+  （作成中）週の初めは、レンタルサーバーや Web サービスへの不正アクセスによる停止と、Akira ランサムウェアの摘発が目立ちました。12/15 には Microsoft 365 を悪用したなりすましメールの手口と、Apple の 27.3 系の更新が公表されています。12/16 は、vCenter の脆弱性の KEV 追加、SAP NetWeaver の SAML 認証回避の悪用、GitLab の緊急パッチ、Redis の GitHub アカウント乗っ取りと、企業の基盤や開発環境に関わる話題が続きました。12/17 には CISA が Cisco ASA / FTD や IIS2Bleed を含む 22 件を KEV に追加し、Drupal と Barracuda ESG の悪用、Oracle Database の認証前 RCE も公表されています。同じ日、SBI ネオバンキングシステムへの不正アクセスで 5 つの地方銀行のアプリが止まりました。12/18 は、Barracuda ESG・Drupal・PingAM の KEV 追加、Node.js 26 の JSON.parse の重大な脆弱性の修正、JPRS による証明書の失効の一部延期に加え、ノジマ（最大約 1,848 万件）や majica、えきねっとの漏えいが公表されました。12/19 は、Mitel MiCollab などの KEV 追加と ServiceNow の悪用が中心です。
 ---
 
 対象期間: 2026-12-14（月）〜 2026-12-20（日）（日本時間）
@@ -35,13 +35,19 @@ description: |
 - **境界の機器とサーバーで悪用が一気に増える（12/17）。** CISA が米国時間 12/16 に KEV へ 22 件を一度に追加しました。CVSS 10.0 の Cisco ASA / FTD の VPN の脆弱性、前週に修正された IIS2Bleed、FortiWeb、Veeam、F5 BIG-IP などです。同じ日に Drupal コアの JSON:API と Barracuda Email Security Gateway の悪用も公表されました。Oracle Database の認証前 RCE（Oracle24Shell）や PHP の mod_php の脆弱性など、悪用はまだでも急いで直したいものも重なっています。
 - **委託先のシステムから地方銀行のアプリ利用者の情報が流出（12/17）。** SBI ネオバンキングシステムが提供する銀行アプリの基盤に不正アクセスがあり、修正を当て終えていなかった愛媛銀行、宮崎銀行、山口銀行、もみじ銀行、北九州銀行の 5 行がアプリを止めました。盗まれたトークンを使ったアクセスの試みも確認されています。
 - **KEV の追加は 12/18 も続き、Node.js 26 に重大な脆弱性（12/18）。** CISA は Barracuda ESG と Drupal の JSON:API に加え、PingAM のセルフ登録の脆弱性を KEV に入れました。米連邦機関の期限は 12/20 です。Node.js は 26 系の `JSON.parse()` のメモリ破壊（CVE-2026-143945）を 26.15.1 で直しました。JSON を受け取るだけで落とされるおそれがあり、回避策はありません。
+- **証明書の失効は一部だけ延期、国内の大規模な漏えいも続く（12/18）。** JPRS は、新しい証明書をまだ発行していない従来版の証明書の失効を 12/22・12/26 に延ばしましたが、ACME 対応版と発行済みのものは予定どおり 12/19 に失効させています。同じ日、ノジマが最大約 1,848 万件、ドン・キホーテの majica が約 75 万人分、JR 東日本のえきねっとが 13,336 人分の漏えいを公表し、SBI ネオバンキングシステムは提供先 13 行すべてのアプリを止めました。海外では、1Password が偽の採用面接を発端とする 11 月の侵害の詳細を明らかにしています。
+- **KEV の追加は週末前も続く（12/19）。** CISA が Mitel MiCollab などの 8 件と、cPanel 向けの Acronis Backup プラグインの 2 件を KEV に入れました。MiCollab は修正版が出ています。ServiceNow AI Platform のサンドボックス回避も、修正前に限定的に悪用されていました。ポーランドではエネルギー大手 Orlen がランサムウェアの被害を受けています。
 - **前週の NemesIIS・Vite の悪用が続く。** Etherscan が NemesIIS などの悪用によるサーバーの侵害を公表し、国内でもトレンドマイクロのパートナー向けサイトや千葉県立保健医療大学で被害が公表されました。米司法省も、廃止予定だった古いシステムへのサイバー攻撃を認めています（報道では NemesIIS が侵入口とされます）。Vite の開発サーバーからは AI コーディングツールの認証情報を盗むバックドアが見つかっています。
 
 ## ⚠️ 対応を確認したいもの
 
 （作成中）
 
-- **⚠️ SECOM が発行した TLS / S/MIME 証明書（JPRS、SECOM Passport for Web、NII UPKI など）**: 前週から続く件です。JPRS は、2026-11-05 23:00 より前に発行した有効な証明書を **12/19（土）0:00 までに** 再発行して入れ替えるよう求めていました。**この期限は過ぎました。** まだ古い証明書を使っているサーバーが無いかをすぐに確認し、残っていれば再発行して入れ替えます。ACME で ARI に対応したクライアントを使っている場合も、新しい証明書が実際に入っているかを確かめましょう。
+- **⚠️ SECOM が発行した TLS / S/MIME 証明書（JPRS、SECOM Passport for Web、NII UPKI など）**: 前週から続く件です。12/19（土）に、ACME 対応版の対象証明書すべてと、新しい証明書を発行済みの従来版の証明書から失効が始まりました。JPRS の従来版で新しい証明書をまだ発行していないものは **12/22（火）**、人命や重要インフラへの重大な影響が確認されたものは 12/26（土）に失効します。セコムトラストシステムズは大半を 12/19 に失効させ、個別に申し出があったものだけを 12/26 までに失効させます。延期は一部だけなので、古い証明書を使っているサーバーが残っていないかをすぐに確認し、新しい証明書に入れ替えます。発行済みでもサーバーに入れていなければ、すでに失効しているおそれがあります。ACME で ARI に対応したクライアントを使っている場合も、新しい証明書が実際に入っているかを確かめましょう。
+- **⚠️ Mitel MiCollab / MiVoice Business SVI**: 8 件が KEV に追加されました（12/19）。MiCollab 10.3 HF1（10.3.0.105）以降、MiVB SVI R2.1.0.9-6 以降に更新します。すぐに更新できなければ、Mitel の設定強化スクリプト（KB000129466）を適用して外部からの接続を絞り、侵害の痕跡を調べます。報道では米連邦機関の期限は 12/21 です。
+- **⚠️ ServiceNow AI Platform を自前またはパートナーの管理で運用している場合（CVE-2026-138442）**: 修正前に限定的な悪用がありました。各系統の修正版を当てます。ServiceNow がホストするインスタンスは対応済みです。
+- **⚠️ SonicWall SMA 1000（12.4 系、CVE-2026-152654）**: 12.4.3-04052（platform-hotfix）以降に更新し、管理画面と SSH への接続元を絞ります。
+- **⚠️ cPanel / WHM で Acronis Backup プラグインを使っている場合**: KEV に追加された権限昇格 2 件の修正のため、ビルド 1.9.3.1039 以降にします。
 - **⚠️ Cisco Secure Firewall ASA / FTD で VPN を有効にしている場合（CVE-2026-131524）**: 悪用されています。9 月以降の修正版（ASA 9.16.4.103 / 9.18.4.94 / 9.20.4.49 / 9.22.3.26 / 9.23.1.47 / 9.24.1.26、FTD 7.0.10 / 7.2.12 / 7.4.8 / 7.6.6 / 7.7.13 / 10.0.2 / 10.1.0 以降）になっているかを確かめます。回避策はありません。SSL VPN の認証回避 4 件の修正も別に確認します。
 - **⚠️ IIS を動かしている Windows Server**: IIS2Bleed（CVE-2026-145705）の悪用が始まりました。12 月の月例更新、.NET Framework の NemesIIS の更新、12/10 の定例外の更新の 3 つがすべて当たっているかを確認します。更新前に外部から届く状態だった場合は machineKey を入れ替えます。
 - **⚠️ Node.js 26 を使っている場合（CVE-2026-143945）**: 26.15.1 に更新し、すべての Node.js のプロセスを再起動します。古いベースイメージから作ったコンテナも作り直します。回避策はありません。22 系と 24 系は影響を受けません。
@@ -50,7 +56,7 @@ description: |
 - **⚠️ PingAM（自前で運用していて、トップレベルのレルムでセルフ登録を公開している場合、CVE-2026-133146）**: KEV に追加されました。Ping Identity のアドバイザリ SECADV202609 の修正を当てます。すぐに当てられなければ、トップレベルのレルムのセルフ登録を止めるか制限し、管理者のような名前のアカウントが登録されていないかを確認します。
 - **⚠️ Oracle Database（Oracle24Shell、CVE-2026-127507）**: 12 月の CSPU を当てます（19.33 / 23.26.4 以降）。すぐに当てられなければ、1521 番ポートに接続できる相手を絞ります。
 - **⚠️ PHP を mod_php で動かしている場合**: 8.2.37 / 8.3.38 / 8.4.29 / 8.5.14 / 8.6.1 に更新します。PHP-FPM でも、ほかの修正のために更新しておきます。
-- **⚠️ KEV に入った他の製品（FortiWeb、Veeam Service Provider Console、F5 BIG-IP の iControl REST、Claris FileMaker Server、Next.js、Grafana、Argo CD など）**: 米連邦機関の期限は大半が 12/19 です。古い版のまま外部に公開しているものが無いか確認します。
+- **⚠️ KEV に入った他の製品（FortiWeb、Veeam Service Provider Console、F5 BIG-IP の iControl REST、Claris FileMaker Server、Next.js、Grafana、Argo CD など）**: 米連邦機関の期限は大半が 12/19 です。古い版のまま外部に公開しているものが無いか確認します。FortiWeb は、パッチを当てても攻撃者が作った管理者アカウントが残るので、見覚えのないアカウントが無いかも確認します。
 - **⚠️ Linux サーバー（Dirty Wrap、CVE-2026-145930）**: エクスプロイトが公開されている権限昇格です。ディストリビューションの修正版が出たらカーネルを更新して再起動し、それまでは使っていなければ `tls` モジュールの読み込みを止めます。
 - **⚠️ VMware vCenter Server（CVE-2026-123903）**: KEV に追加され、米連邦機関の期限は 12/18 と報じられています。Broadcom の VMSA-2026-0011 の修正版（9.1.2、9.0.2.0300、8.0 U3m、5.2.5）に更新します。回避策はありません。未修正のまま外部から届く状態だった場合は、見覚えのない SSO 管理者アカウントが作られていないかも確認します。
 - **⚠️ ONLYOFFICE Workspace（Community Server、Mono 上で動かしている場合）**: 12.9.0 以降（Docker イメージは `onlyoffice/communityserver:12.9.0.1980` 以降）に更新し、Web シェルなどの痕跡を確認します。
@@ -67,7 +73,7 @@ description: |
 
 ## 悪用が確認された脆弱性
 
-（作成中）12/18 時点のまとめです。
+（作成中）12/19 時点のまとめです。
 
 | 日付（JST） | 製品 | CVE | 概要 |
 | --- | --- | --- | --- |
@@ -83,8 +89,11 @@ description: |
 | 12/17 | F5 BIG-IP | CVE-2026-41225 | iControl REST の脆弱性。KEV 追加 |
 | 12/17 | Claris FileMaker Server | CVE-2026-86934 | 認可回避。KEV 追加 |
 | 12/18 | Ping Identity PingAM | CVE-2026-133146 | セルフ登録で予約済みの名前を登録し、一時的に高い権限を得られる（CVSS 4.0 で 9.5）。KEV 追加 |
+| 12/19 | Mitel MiCollab / MiVoice Business SVI ほか | CVE-2026-146857 / -146859 / -146868 / -146879 / -146888 / -155111 / -155112 / -155117 | SQL インジェクション、コマンドインジェクション、ファイルアップロードの不備など 8 件。KEV 追加 |
+| 12/19 | Acronis Backup プラグイン（cPanel / WHM、Linux） | CVE-2026-152070 / CVE-2026-152079 | ローカル権限昇格 2 件。KEV 追加 |
+| 12/19 | ServiceNow AI Platform | CVE-2026-138442 | 認証なしでサンドボックスを抜けてコードを実行（CVSS 9.3）。ServiceNow が修正前の限定的な悪用を公表（KEV には未追加） |
 
-- KEV の追加日は、vCenter と ONLYOFFICE が 2026-12-15、12/17 欄の KEV 追加分（SAP を含む）が 2026-12-16、Drupal・Barracuda・PingAM が 2026-12-17 です（いずれも米国時間）。12/16 には表のほか、Next.js（CVE-2025-29927）、Grafana、Argo CD、Apache HTTP Server、Apache Tomcat、Chrome、Apple、Zyxel、Liferay、ADOdb、Adobe Experience Manager の 2022〜2025 年の脆弱性も追加されています。
+- KEV の追加日は、vCenter と ONLYOFFICE が 2026-12-15、12/17 欄の KEV 追加分（SAP を含む）が 2026-12-16、Drupal・Barracuda・PingAM が 2026-12-17、Mitel と Acronis が 2026-12-18 です（いずれも米国時間）。12/16 には表のほか、Next.js（CVE-2025-29927）、Grafana、Argo CD、Apache HTTP Server、Apache Tomcat、Chrome、Apple、Zyxel、Liferay、ADOdb、Adobe Experience Manager の 2022〜2025 年の脆弱性も追加されています。
 - 前週に KEV に追加された .NET Framework の NemesIIS（CVE-2026-142748）と Vite（CVE-2026-140097）は、引き続き悪用の報告があります。
 - Oracle Database の Oracle24Shell（CVE-2026-127507）と Linux カーネルの Dirty Wrap（CVE-2026-145930）は、12/18 時点で悪用の報告はありませんが、エクスプロイトが示されています。Node.js 26 の JSON.parse の脆弱性（CVE-2026-143945）も、条件付きでコード実行に至るエクスプロイトが非公開で報告されています。
 
@@ -168,6 +177,8 @@ description: |
 - 海外（12/19 の更新で追加）
   - 米司法省: 廃止に向けて移行中だった古いシステムがサイバー攻撃を受け、オフラインにしたと認めました。報道によると、AWS GovCloud 上の緊急連絡用のプラットフォームが NemesIIS（CVE-2026-142748）で侵入され、データベースのバックアップが盗まれたとされますが、司法省は侵入経路やデータの窃取を認めていません（[SecurityWeek](https://www.securityweek.com/us-justice-department-reportedly-hacked-via-nemesiis-vulnerability/)）。
   - カナダ・アルバータ州: 州政府の IT システムへのサイバー攻撃で、州民の個人情報の一部にアクセスされたと技術担当相が認めました。件数や原因は明らかにしていません。週末には「Azur」を名乗るグループがデータを盗んだと主張していました（[Global News（Canadian Press）](https://globalnews.ca/news/12195530/alberta-government-cyberattack/)）。
+- 国内の公表（12/20 の更新で追加）
+  - NCO・IPA: 「年末年始におけるセキュリティ対策について」を公開しました。休みに入る前に、ネットワークに機器をつなぐときのルール、外部に公開しているシステムや機器の扱い（対策が間に合わなければ一時的に止めることも選択肢）、委託先を含む緊急時の連絡体制の 3 点を確認するよう求めています（[NCO・IPA](https://www.cyber.go.jp/pdf/press/261217_nenmatsunenshi.pdf) / [@IT](https://atmarkit.itmedia.co.jp/ait/articles/2612/19/news004.html)）。
 
 ### 12/18（金）
 
@@ -178,3 +189,27 @@ description: |
   - アクル: EC の不正検知サービス「ASUKA」を提供している同社が、12/3 に公表した不正アクセスの続報を出しました。社内で使っていたデータ分析ツール Metabase の SQL インジェクションの脆弱性（CVE-2026-72898）を 8 月に突かれ、管理者の権限で設定を変えられたり API キーを作られたりしていました。ASUKA の環境に届いた形跡は無いとしていますが、端末やブラウザーの識別情報、アクセスログ、一部の取引の情報などが漏えいしたおそれがあります。人数は示していません（[発表](https://akuru-inc.com/news/2026-12-18/)）。
 - 海外
   - Booking.com: 本人確認に使っている外部の事業者が侵害され、一部の利用者の身分証明書の情報と画像、確認の結果が漏れたと利用者に通知しました。事業者の名前や人数、時期は明らかにしていません。4 月の予約情報の漏えいに続き、今年 2 回目です（[Help Net Security](https://www.helpnetsecurity.com/2026/12/18/booking-com-identity-verification-data-breach/)）。
+- **⚠️ SECOM 由来の証明書の失効、JPRS が一部を 12/22・12/26 に延期**（12/20 の更新で追加）: JPRS は 12/18 に失効の予定を見直しました。12/19（土）に失効させるのは、ACME 対応版の対象証明書すべてと、従来版のうち 12/19 9:00 の時点で新しい証明書の発行が終わっているものです。従来版でまだ新しい証明書を発行していないものは、人命や重要インフラなどへの重大な影響を確かめたうえで、影響が確認できなければ 12/22（火）に、確認できたものは 12/26（土）に失効させます（12/26 は 12/18 23:30 の追記）。判定は「発行したかどうか」で、サーバーに入れ替えたかどうかではありません。セコムトラストシステムズも Mozilla への 12/18 の報告で、大半は 12/19 に一括で失効させ、重要な公共サービスなどで使われていると個別に申し出があったものだけを外して 12/26 までに失効させるとしています。延期は一部だけなので、対象の証明書が残っていれば入れ替えを急ぎます。（[JPRS](https://jprs.jp/pubcert/info/notice/20261213-certificate-reissue.html) / [Mozilla Bugzilla](https://bugzilla.mozilla.org/show_bug.cgi?id=2104473) / [ITmedia NEWS](https://www.itmedia.co.jp/news/article/2612/18/2000004197/) / [innovaTopia](https://innovatopia.jp/cyber-security/cyber-security-news/123266/)）
+- **⚠️ SonicWall SMA 1000 の認証回避（CVE-2026-152654、CVSS 9.8）、攻撃の試みの疑い**（12/20 の更新で追加）: 管理コンソールの REST API の脆弱性で、SMA 6210 / 7210 / 8200v の 12.4.3-03670（platform-hotfix）以前の 12.4 系が対象です。SonicWall は米国時間 12/17 に修正版 12.4.3-04052（platform-hotfix）を出し、悪用の試みとみられる動きを把握しているものの、顧客の機器での悪用は確認していないとしています。12.5 系、SMA 100 シリーズ、ファイアウォールの SSL VPN は対象外です。すぐに更新できない場合は、管理画面への接続元を絞り、外部からの SSH を遮断します。（[SonicWall SNWLID-2026-0024](https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024) / [BleepingComputer](https://www.bleepingcomputer.com/news/security/sonicwall-warns-of-critical-sma1000-flaw-targeted-in-attacks/) / [SecurityWeek](https://www.securityweek.com/sonicwall-fixes-sma-1000-flaw-after-suspected-attacks/)）
+- **⚠️ FortiWeb の悪用で作られた管理者アカウントは、パッチを当てても残る**（12/20 の更新で追加）: KEV に入った FortiWeb の CVE-2026-142383 について、Lava Security が 12/15 から攻撃者がバックドア用の管理者アカウントを作っているのを観測しました。あるケースでは、翌日そのアカウントでログインし、約 2 時間で設定の取得、保存されたパスワードの復元、WAF の背後の社内アプリへの侵入まで進んでいます。修正版（8.0.6 / 7.6.10 / 7.4.14 / 7.2.13 以降）にしても作られたアカウントは消えないので、見覚えのない管理者アカウントが無いかを確認し、管理画面をインターネットから外し、侵害が疑われる場合はシークレットを入れ替えます。（[Lava Security](https://lava.security/blog/fortiweb-cve-2026-142383-exploited-in-the-wild) / [The Hacker News](https://thehackernews.com/2026/12/hackers-exploit-critical-fortiweb-flaw.html)）
+- **1Password が 11 月の侵害の原因を公表、偽の採用面接から GitHub のトークンを盗まれる**（12/20 の更新で追加）: 米国時間 12/17 の公表です。採用担当者を装った攻撃者が開発者に「ライブコーディングの課題」を渡し、私用の PC で実行させてマルウェアを入れました。そこから SSH で社内の Linux 端末に入り、GitHub CLI の OAuth トークンを盗んでいます。11/17〜19 に GitHub の組織に入られ、ソースコードを持ち出されたうえ、リリースのタグを付けた不正なコードが自動で本番のバックエンドに配備されました（24 分後に戻しています）。米国環境（1Password.com）の一部の利用者の氏名、メールアドレス、SRP の検証子、招待や復旧用のトークンなどが持ち出されましたが、保管庫のデータが読まれた証拠は無いとしています。対策として、リリースのタグを承認済みの自動化だけが作れるようにし、公開用の認証情報をジョブごとに発行する形に改め、Linux の社用端末の利用もやめていきます。開発者を狙った偽の採用面接は、自社の端末の管理や CI の権限を見直すうえで参考になる事例です。（[1Password（原因と対策）](https://1password.com/blog/security-incident-root-cause-remediation-nov-2026) / [1Password（技術的な分析）](https://1password.com/blog/security-incident-technical-analysis-nov-2026) / [SecurityWeek](https://www.securityweek.com/fake-job-interview-led-to-1password-data-breach/) / [ITmedia NEWS](https://www.itmedia.co.jp/news/article/2612/19/2000004207/)）
+- 国内の公表（12/20 の更新で追加）
+  - ノジマ: データ分析用の社内システムの一部が不正アクセスを受け、顧客最大約 1,848 万件のメールアドレス、生年月日、性別、郵便番号、町域までの住所、ノジマモバイル会員のポイントカード番号と、従業員 398 人分の情報が漏えいしました。氏名、電話番号、番地以降の住所、カード情報、ログインパスワードは含まれないとしています。12/16 に検知して遮断し、原因は調査中です。11 月にも 6 サイトへの不正アクセスで約 718 万件の漏えいを公表していました（[発表](https://www.nojima.co.jp/wp-content/uploads/2026/12/f18edc97d7e138b81e170d5d83077e63.pdf) / [ITmedia NEWS](https://www.itmedia.co.jp/news/article/2612/19/2000004205/)）。
+  - パン・パシフィック・インターナショナル HD（ドン・キホーテの電子マネー「majica」）: サーバーの脆弱性を突かれて問い合わせの記録などが漏えいし、顧客 748,515 人が影響を受けました。電話番号約 57 万件、氏名約 26 万件、majica 番号約 26 万件のほか、銀行口座番号 582 件、クレジットカード番号 547 件、パスポート番号 169 件も含まれます（セキュリティコードや有効期限は含まれません）。取引先 645 社の担当者の連絡先も漏れています。12/16 に検知してサーバーを止めました（[発表](https://www.majica-net.com/info_management_pdf/20261218183514_notice.pdf) / [ITmedia NEWS](https://www.itmedia.co.jp/news/article/2612/19/2000004204/)）。
+  - JR 東日本: 「えきねっと」が 12/17 に不正アクセスを受け、JRE ID（メールアドレスまたは任意の文字列）13,336 人分が漏えいしました。コインロッカーの予約サイト「マルチエキューブ WEB」でも 1,694 人分が漏えいしています。ほかの個人情報の漏えいは無いとしています。JRE ID でのログインを一時止め、12/18 中に再開しました（[えきねっと](https://www.jreast.co.jp/press/2026/20261218_ho01.pdf) / [マルチエキューブ WEB](https://www.jreast.co.jp/press/2026/20261218_ho02.pdf) / [ITmedia NEWS](https://www.itmedia.co.jp/news/article/2612/19/2000004203/)）。
+  - SBI ネオバンキングシステム（第 2 報）: 原因はアプリの基盤「Volt MX Development Platform」の脆弱性としました。12/18 8:00 ごろから、提供している 13 の金融機関すべてのアプリを止めています（[SBI ネオバンキングシステム](https://www.sbineobanking.co.jp/news/20261218) / [innovaTopia](https://innovatopia.jp/cyber-security/cyber-security-news/123268/)）。
+  - カバヤ食品: 12/17 8:00 ごろサーバーへの不正アクセスを確認し、基幹システムとネットワークを遮断しました。オンラインの受注、製品の出荷、原材料の発注、請求書の発行などに支障が出ています。情報流出の有無と復旧の時期は調査中です（[発表](https://files.microcms-assets.io/assets/b859a00b107244d0aac35738e3dda393/80fc7f13650646cba0884b5f85b47a68/%E3%80%90%E3%82%AB%E3%83%90%E3%83%A4%E9%A3%9F%E5%93%81%E3%80%91261218_%E4%B8%8D%E6%AD%A3%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%81%AB%E3%82%88%E3%82%8B%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E9%9A%9C%E5%AE%B3.pdf) / [セキュリティ対策 Lab](https://rocket-boys.co.jp/security-measures-lab/kabaya-foods-cyberattack-all-products-shipment-suspension-20261218/)）。
+- 海外（12/20 の更新で追加）
+  - Microsoft Azure: 12/13〜14 の大規模な障害について、予備的な報告を出しました。社内のセキュリティスキャンをきっかけに、サーバーの状態を管理する Host Agent の潜在的な不具合が表に出て、Azure Storage のサーバーが自動で切り離されたのが原因です。Key Vault、AKS、Azure DevOps、VM など 20 以上のサービスに影響し、約 18.5 時間で解消しました。攻撃や不正アクセスの証拠は無いとしています（[Azure の障害履歴](https://azure.status.microsoft/en-us/status/history/?trackingId=YG6T-SK8) / [SecurityWeek](https://www.securityweek.com/microsoft-security-scan-triggered-major-azure-outage/)）。
+  - Deloitte: 12/14 の項目の続報です。テキサス州司法長官への届け出で、影響を受けた人は 389,450 人とされました（[BleepingComputer](https://bleepingcomputer.com/news/security/deloitte-breach-exposed-payroll-data-of-nearly-390-000-employees)）。
+  - 米国務省: ロイターによると、「潜在的なセキュリティ侵害」を受けて一部のシステムを予防的に止めました。国務省は侵害を認めていませんが、IIS の脆弱性の修正を当てたと説明しています（[Gulf News（Reuters）](https://gulfnews.com/world/americas/us-state-department-takes-systems-offline-after-security-incident-1.500787931)）。
+
+### 12/19（土）
+
+- **⚠️ CISA が Mitel MiCollab などの 8 件と Acronis Backup の 2 件を KEV に追加、Mitel は修正版を公開**: 米国時間 12/18 の追加です。Mitel の 8 件（CVE-2026-146857、CVE-2026-146859、CVE-2026-146868、CVE-2026-146879、CVE-2026-146888、CVE-2026-155111、CVE-2026-155112、CVE-2026-155117）は、MiCollab の Audio, Web and Video Conferencing（AWV）の SQL インジェクションやコマンドインジェクション、MiCollab と MiVoice Business SVI のファイルアップロードの不備（CVSS 9.9）などです。12/15 の項目の時点では修正版がありませんでしたが、Mitel は 12/17 にアドバイザリを改訂し、MiCollab 10.3 HF1（10.3.0.105）以降と MiVB SVI R2.1.0.9-6 以降で修正しました。同じアドバイザリには、悪用は確認されていないものの CVSS 10.0 の脆弱性も含まれています。Acronis の 2 件（CVE-2026-152070、CVE-2026-152079）は、cPanel / WHM 向けの Acronis Backup プラグイン（Linux）のローカル権限昇格で、ビルド 1.9.3.1039 で修正されています。報道によると、米連邦機関の対応期限は 12/21 です。（[CISA](https://www.cisa.gov/news-events/alerts/2026/12/18/cisa-adds-10-known-exploited-vulnerabilities-catalog) / [Mitel MISA-2026-0015](https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015) / [Acronis SEC-12765](https://security-advisory.acronis.com/advisories/SEC-12765) / [Brandefense](https://brandefense.io/security-news/mitel-micollab-misa-2026-0015-cisa-kev-alert/) / [Threadlinqs](https://intel.threadlinqs.com/threat/TL-2026-8815)）
+- **⚠️ ServiceNow AI Platform のサンドボックス回避（CVE-2026-138442、CVSS 9.3）、修正前に限定的な悪用**: 認証なしでスクリプトのサンドボックスの制限を抜け、任意のコードを実行できる脆弱性です。ServiceNow は、修正前に限定的な悪用があったとして、影響を受けた顧客に個別に連絡しました。攻撃の時期や件数は明らかにしていません。同時に、認証なしでインスタンスのデータを作成・変更・削除できるアクセス制御の不備（CVE-2026-133518）と XSS（CVE-2026-129922）も修正されています。ServiceNow がホストしているインスタンスは対応済みで、自前で運用している場合やパートナーが管理している場合は、Zurich、Australia、Brazil の各系統の修正版（W46 以降のパッチなど）を当てます。7 月の CVE-2026-6875 に続く、サンドボックスの回避です。（[The Hacker News](https://thehackernews.com/2026/12/critical-servicenow-ai-platform-bug.html) / [CVE-2026-138442](https://www.cve.org/CVERecord?id=CVE-2026-138442)）
+- **ポーランドのエネルギー大手 Orlen がランサムウェアの被害、Tauron も顧客データの流出のおそれ**: 現地時間 12/17 の攻撃で、Orlen はガソリンスタンドのカード決済が乱れ、電力取引所でのガスの取引を止めました。ポーランドのほか、リトアニア、スロバキア、チェコでも影響が出ています。製油所と発電所は動き続けています。デジタル担当相は、ランサムウェアが使われたことを認めました。また、電力大手 Tauron も、小売り子会社 2 社の IT システムから多くの顧客の個人データが持ち出されたおそれがあると発表しています。政府は 2 つの事案を結びつける情報は無いとしており、攻撃者は特定されていません。（[The Record](https://therecord.media/poland-orlen-tauron-cyber-incidents-disruptions) / [Security Affairs](https://securityaffairs.com/205799/security/polands-energy-sector-faces-another-cyberattack-one-year-after-dynowiper.html)）
+- 海外
+  - Quest Diagnostics: 10 月に公表した侵害の続報です。医療機関が検査の依頼や結果の確認に使う「Quanum Lab Services Manager」に不正アクセスがあり、約 245 万人の氏名、生年月日、社会保障番号、検査の内容と結果、診断コード、保険の情報などが影響を受けたと SEC に届け出ました（[SEC への届出](https://www.sec.gov/Archives/edgar/data/1022079/000094787126001111/ss7181133_8k.htm) / [BleepingComputer](https://www.bleepingcomputer.com/news/security/quest-diagnostics-breach-exposes-health-data-of-245-million-patients/)）。
+- 国内の公表
+  - 12/19 に新たに公表された大きな事案は確認できませんでした。12/18 に公表されたノジマ、majica、えきねっとなどの漏えいは、12/18 の節にまとめています。
