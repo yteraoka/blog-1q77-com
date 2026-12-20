@@ -651,26 +651,30 @@ macOS や Linux では `~/.azure/` の下にリフレッシュトークンが平
 
 GitHub は 2026 年 12 月 16 日に、gh CLI で新しくログインしたときは期限付きのトークンを既定で使うようになったと発表しました。
 
-- [GitHub CLI: expiring tokens by default for new logins (GA)](https://blog.github.com/changelog/2026-12-16-github-cli-expiring-tokens-by-default-for-new-logins-ga/)
+- [GitHub CLI: Expiring tokens by default for new sign-ins](https://blog.github.com/changelog/2026-12-16-github-cli-expiring-tokens-by-default-for-new-logins-ga/)
 
-changelog のページはこの記事を書いた環境から開けなかったので、以下は gh のソースコードとリリースの履歴から確認した内容です。
+changelog の要点は次のとおりです。
 
-- **v2.103.0 (2026-10-21)**: `gh auth login --expiring` で期限付きのトークンを要求できるようになった (オプトイン)。設定の `expiring_credentials` を有効にすれば、毎回フラグを付けなくてもよい
-- **v2.108.0 (2026-12-16)**: changelog と同じ日のリリース。`gh auth login` のヘルプが「既定で期限付きの認証情報を要求し、自動でリフレッシュする」に変わった。従来の期限のないトークンが必要なら `--no-expiring` を付けるか、`expiring_credentials` を `disabled` にする
+- GitHub CLI 2.108 から、`gh auth login` でブラウザを使った OAuth のデバイスフローでサインインすると、**有効期間の短い OAuth アクセストークン** を既定で要求する。gh が必要に応じて自動でリフレッシュするので、サインインしたままでいられる。目的は、漏れたアクセストークンを使える期間を限ること
+- 2026 年 10 月から `--expiring` でオプトインできていた ([changelog](https://blog.github.com/changelog/2026-10-21-github-cli-opt-in-to-expiring-auto-refreshing-oauth-tokens/))。`--expiring` フラグはもう不要で、非推奨 (deprecated) になった
+- **既存の認証情報は自動では切り替わらない**。`gh auth logout` でサインアウトしてから `gh auth login` でサインインし直すことが強く推奨されている
+- Git over HTTPS を使う場合は、`gh auth setup-git` で gh を credential helper に設定すると、gh が Git 用のトークンもリフレッシュできる。git 2.46 以降が推奨されていて、その場合 gh はキャッシュ用の credential helper に期限付きトークンを保存しないよう伝えられる
+- スクリプトや gh の拡張機能でトークンが必要なときは、保存しておかずに、使うたびに `gh auth token` で取得する。gh は自分が管理するトークンはリフレッシュできるが、スクリプトが保存したコピーは更新できない
+- 使えるのは github.com、ghe.com、GitHub Enterprise Server 3.23 以降。それより古い GitHub Enterprise Server では、期限のないトークンにフォールバックする
+- 新しい既定が適用されるのは、新しく OAuth でサインインした場合だけ。PAT など自分で渡したトークンには影響しない
+- 期限のないトークンが必要なら、`gh auth login --no-expiring` を使うか、設定の `expiring_credentials` を `disabled` にする
 
-`gh auth login` のヘルプ (v2.108.0) には次のように書かれています。
+gh のソースコードとリリースの履歴を見ると、次のように対応しています。
 
-> By default, `gh` requests expiring credentials and refreshes them automatically.
-> Use `--no-expiring` to prefer a non-expiring token, or set the `expiring_credentials` configuration to `disabled`.
-> ...
-> This is a preference, not a guarantee: whether expiring tokens are issued depends on the host and the OAuth app configuration. GitHub Enterprise Server requires version 3.23 or later; earlier versions receive a non-expiring token instead.
+- **v2.103.0 (2026-10-21)**: `gh auth login --expiring` で期限付きのトークンを要求できるようになった (オプトイン)
+- **v2.108.0 (2026-12-16)**: changelog と同じ日のリリース。`gh auth login` のヘルプが「既定で期限付きの認証情報を要求し、自動でリフレッシュする」に変わった
 
 仕組みを見ると、OAuth 2.0 の標準的なリフレッシュトークンの使い方です。
 
 - ログイン時に `offline_access` スコープを付けて要求し、アクセストークンとリフレッシュトークン (`ghr_` で始まる) を受け取る
 - 期限付きの認証情報は、従来の `oauth_token` とは別の `refreshable_oauth_token` という項目に、それぞれの有効期限 (`expires_in`, `refresh_token_expires_in`) と一緒に保存する
 - アクセストークンの期限が近づくと、gh が自動でリフレッシュする。**リフレッシュのたびにリフレッシュトークンも新しいものに入れ替わる** (ローテーション)
-- gh のテストコードは、アクセストークンの有効期限を 8 時間 (`expires_in=28800`) として書かれている。実際の有効期限はサーバーが返す値で決まる
+- 有効期限の長さは changelog には書かれていない。gh のテストコードは、アクセストークンの有効期限を 8 時間 (`expires_in=28800`) として書かれている。実際の有効期限はサーバーが返す値で決まる
 
 git の credential helper にも工夫があります。
 期限付きのトークンは、リフレッシュされた時点で古いものが使えなくなります。
@@ -697,8 +701,9 @@ gh は git 2.46 以降で使える `authtype` capability を使い、トーク�
 では、期限付きトークンで何が守られるのでしょうか。
 これまでの gh のトークン (`gho_`) には有効期限がなく、ユーザーが取り消すまで使えました。
 盗まれたトークンも、気付いて取り消すまで何か月でも使えたことになります。
-期限付きトークンなら、盗まれたアクセストークンは数時間で使えなくなります。
+期限付きトークンなら、盗まれたアクセストークンは短時間で使えなくなります。
 これは大きな改善です。
+ただし、既存のログインは自動では切り替わらないので、恩恵を受けるには `gh auth logout` と `gh auth login` でサインインし直す必要があります。
 
 ただし、**期限付きトークンは DPoP の代わりにはなりません**。
 守る軸が違うからです。
@@ -796,6 +801,8 @@ DPoP は何を守るのか、を改めて整理します。
 - [Azure/azure-cli](https://github.com/Azure/azure-cli) (`src/azure-cli-core/azure/cli/core/_profile.py`, `auth/`)
 - [Sign in with Web Account Manager (WAM) using Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli-web-account-manager)
 - [Proof-of-Possession (PoP) tokens (MSAL.NET)](https://learn.microsoft.com/entra/msal/dotnet/advanced/proof-of-possession-tokens)
-- [GitHub CLI: expiring tokens by default for new logins (GA)](https://blog.github.com/changelog/2026-12-16-github-cli-expiring-tokens-by-default-for-new-logins-ga/)
+- [GitHub CLI: Expiring tokens by default for new sign-ins](https://blog.github.com/changelog/2026-12-16-github-cli-expiring-tokens-by-default-for-new-logins-ga/)
+- [GitHub CLI: Opt in to expiring, auto-refreshing OAuth tokens](https://blog.github.com/changelog/2026-10-21-github-cli-opt-in-to-expiring-auto-refreshing-oauth-tokens/)
+- [Using expiring tokens with Git (GitHub Docs)](https://docs.github.com/github-cli/github-cli/authenticating-with-github-cli#using-expiring-tokens-with-git)
 - [cli/cli](https://github.com/cli/cli) (`pkg/cmd/auth/login/`, `pkg/cmd/auth/gitcredential/`, `internal/authflow/`), [cli/oauth](https://github.com/cli/oauth)
 - [git-credential: authtype / ephemeral (git 2.46)](https://git-scm.com/docs/git-credential/2.46.0#IOFMT)
