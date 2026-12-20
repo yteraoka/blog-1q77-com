@@ -3,7 +3,8 @@
 {{- $tag := site.Params.amazonJpAffiliate -}}
 <link rel="stylesheet" href="/css/amazon.css">
 <div class="amazon-widget">
-    <a href="https://www.amazon.co.jp/gp/product/{{ $product.id }}/?tag={{ $tag }}"></a>
+    <div class="amazon-widget-label">PR · Amazon アフィリエイトリンク</div>
+    <a href="https://www.amazon.co.jp/gp/product/{{ $product.id }}/?tag={{ $tag }}" rel="sponsored noopener" target="_blank" aria-label="{{ $product.title }} (Amazon アフィリエイトリンク)"></a>
     <div class="amazon-widget-img">
       <img src="{{ $product.imageUrl }}" />
     </div>
