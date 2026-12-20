@@ -263,6 +263,9 @@ DPoP-Nonce: eyJ7S_zG.eyJH0-Z.HX4w-7v
 
 クライアントは受け取った nonce を `nonce` クレームに入れて proof を作り直し、リクエストを再送します。
 サーバーは nonce を定期的に変えられるので、作り置きされた proof は使えなくなります。
+新しい nonce は、エラーのときだけでなく、成功したレスポンスの `DPoP-Nonce` ヘッダーで渡すこともできます。
+クライアントは次のリクエストでその nonce を使えば、エラーと再送の往復を省けます。
+認可サーバーとリソースサーバーの nonce はそれぞれ独立していて、別々に管理されます。
 つまり nonce は、**攻撃者がマシンから追い出されたあと** の悪用を防ぐ仕組みです。
 
 ### メタデータ: DPoP なしへのダウングレードを防ぐ
@@ -274,8 +277,10 @@ DPoP なしのトークンリクエストは拒否されるので、攻撃者が
 ### 全体の流れ
 
 ここまでの流れをまとめると、次のようなシーケンスになります。
+サーバーが nonce を要求する場合のやり取りはオレンジで示しています。
+最初のリクエストで nonce を要求されて再送し、成功したレスポンスで次回用の nonce を受け取る流れです。
 
-{{< figure src="dpop-sequence.svg" alt="DPoP のシーケンス: Client は鍵ペアを生成し、PKCE と dpop_jkt を付けて認可リクエストを送る。POST /token に DPoP proof を付けてトークンを取得し、Authorization Server は proof を検証して jkt を記録し cnf.jkt 付きのアクセストークンと jkt に紐づくリフレッシュトークンを返す。Resource Server へのアクセスでは Authorization: DPoP と ath を含む proof を送り、Resource Server は proof を検証して cnf.jkt と照合する。リフレッシュ時も同じ鍵の proof を付ける" >}}
+{{< figure src="dpop-sequence.svg" alt="DPoP のシーケンス: Client は鍵ペアを生成し、PKCE と dpop_jkt を付けて認可リクエストを送る。POST /token に DPoP proof を付けると、nonce を要求する Authorization Server は 400 use_dpop_nonce と DPoP-Nonce ヘッダーを返す。Client は nonce を含めた proof で再送し、Authorization Server は proof と nonce を検証して jkt を記録し、cnf.jkt 付きのアクセストークン、jkt に紐づくリフレッシュトークン、次回用の DPoP-Nonce を返す。Resource Server へのアクセスでも、401 と WWW-Authenticate: DPoP error=use_dpop_nonce と DPoP-Nonce で nonce を要求され、ath と nonce を含む proof で再送すると、proof と nonce を検証し cnf.jkt と照合して 200 OK を返す。リフレッシュ時は同じ鍵で、前回受け取った nonce を含めた proof を付け、新しいアクセストークンと次回用の nonce を受け取る。" >}}
 
 サーバーが proof を受け取ったときに確認すべき内容は、RFC 9449 の Section 4.3 で決められています。
 署名、`typ`、`alg`、`htm`、`htu`、`iat`、`nonce`、`ath`、`cnf.jkt` との一致を確認し、さらに `jti` を一定時間覚えておいてリプレイを拒否します。
