@@ -477,6 +477,7 @@ DPoP の効果は秘密鍵の保存場所で大きく変わるので、「鍵を
 ポストが「DPoP **and hardware-bound tokens**」と書いているのは、2 番目の問題を解決するためだと思います。
 TPM、macOS の Secure Enclave、YubiKey などのハードウェアの中で鍵を作れば、秘密鍵を外に取り出せません (non-exportable)。
 マルウェアが盗んだトークンは別のマシンでは使えなくなり、悪用できるのは「そのマシン上で動いている間だけ」に限られます。
+macOS の Secure Enclave で鍵を作って使う方法は、[こちらの Qiita の記事](https://qiita.com/GeneLab_999/items/92f1b8457b838f52a0f5) で説明とサンプルコード付きで紹介されています。
 ブラウザでも、WebCrypto で `extractable: false` の鍵を作り IndexedDB に保存すれば、JavaScript から鍵の中身を読み出せなくなります。
 
 ### 有効期限との違い: 「期間」と「場所」
