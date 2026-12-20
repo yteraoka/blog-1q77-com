@@ -3,6 +3,13 @@
     max-width: 480px;
     position: relative;
 }
+.amazon-widget-label {
+    font-size: 1.1rem;
+    line-height: 1;
+    color: #999;
+    letter-spacing: 0.05em;
+    margin: 0 0 6px 4px;
+}
 .amazon-widget a {
     position: absolute;
     top:0;
