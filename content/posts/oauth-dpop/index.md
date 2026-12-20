@@ -274,30 +274,7 @@ DPoP なしのトークンリクエストは拒否されるので、攻撃者が
 
 ここまでの流れをまとめると、次のようなシーケンスになります。
 
-```text
-Client                         Authorization Server            Resource Server
-  |                                    |                              |
-  | generate key pair (never exported) |                              |
-  |                                    |                              |
-  |-- /authorize (PKCE, dpop_jkt) ---->|                              |
-  |<------------ code -----------------|                              |
-  |                                    |                              |
-  |-- POST /token -------------------->|                              |
-  |   DPoP: proof(htm=POST,htu=/token) |                              |
-  |                                    | verify proof, record jkt     |
-  |<-- access_token (cnf.jkt) ---------|                              |
-  |    refresh_token (bound to jkt)    |                              |
-  |                                    |                              |
-  |-- GET /resource ------------------------------------------------->|
-  |   Authorization: DPoP <access_token>                              |
-  |   DPoP: proof(htm=GET,htu=/resource,ath=hash(token))              |
-  |                                    |  verify proof, match cnf.jkt |
-  |<----------------------------------------------------- 200 OK -----|
-  |                                    |                              |
-  |-- POST /token (refresh) ---------->|                              |
-  |   DPoP: proof (same key)           |                              |
-  |<-- new access_token ---------------|                              |
-```
+{{< figure src="dpop-sequence.svg" alt="DPoP のシーケンス: Client は鍵ペアを生成し、PKCE と dpop_jkt を付けて認可リクエストを送る。POST /token に DPoP proof を付けてトークンを取得し、Authorization Server は proof を検証して jkt を記録し cnf.jkt 付きのアクセストークンと jkt に紐づくリフレッシュトークンを返す。Resource Server へのアクセスでは Authorization: DPoP と ath を含む proof を送り、Resource Server は proof を検証して cnf.jkt と照合する。リフレッシュ時も同じ鍵の proof を付ける" >}}
 
 サーバーが proof を受け取ったときに確認すべき内容は、RFC 9449 の Section 4.3 で決められています。
 署名、`typ`、`alg`、`htm`、`htu`、`iat`、`nonce`、`ath`、`cnf.jkt` との一致を確認し、さらに `jti` を一定時間覚えておいてリプレイを拒否します。
