@@ -10,6 +10,7 @@ categories:
 description: |
   GitHub に gh CLI への DPoP 導入を求める X のポストを見かけたので、OAuth 2.0 の DPoP (RFC 9449) が何を守り、何を守らないのかを整理した。
   AWS CLI、Azure CLI、gh CLI が実際に何を守っているのかも、それぞれのソースコードを読んで確認した。
+  2026 年 12 月に gh CLI で既定になった期限付きトークンとの違いも整理した。
 ---
 
 X でこんなポストを見かけました。
@@ -478,6 +479,24 @@ TPM、macOS の Secure Enclave、YubiKey などのハードウェアの中で鍵
 マルウェアが盗んだトークンは別のマシンでは使えなくなり、悪用できるのは「そのマシン上で動いている間だけ」に限られます。
 ブラウザでも、WebCrypto で `extractable: false` の鍵を作り IndexedDB に保存すれば、JavaScript から鍵の中身を読み出せなくなります。
 
+### 有効期限との違い: 「期間」と「場所」
+
+盗まれたトークンへの対策としては、トークンの有効期限を短くする方法もよく使われます。
+後で紹介するように、gh CLI も 2026 年 12 月から期限付きのトークンを既定にしました。
+有効期限と DPoP は、守る軸が違います。
+
+| | 有効期限を短くする | DPoP |
+|---|---|---|
+| 制限するもの | 盗まれたトークンを **使える期間** | 盗まれたトークンを **使える場所** (鍵を持つクライアント) |
+| 盗まれた直後 | 期限までは悪用される | 鍵がなければ使えない |
+| リフレッシュトークンを盗まれたとき | 攻撃者が自分でリフレッシュし続けられる | 鍵がなければリフレッシュできない |
+| 導入の手間 | サーバーとクライアントのリフレッシュ対応だけ | proof の作成と検証が必要 |
+
+この 2 つは対立するものではなく、組み合わせて使うものです。
+DPoP を使っていても、鍵ごと盗まれる可能性はあります。
+その場合に被害の期間を限るのは有効期限です。
+逆に、有効期限だけでは、期限内の悪用とリフレッシュトークンの悪用は防げません。
+
 ### mTLS (RFC 8705) との比較
 
 同じ「送信者に紐づいたトークン」でも、mTLS とは向き不向きが違います。
@@ -627,32 +646,93 @@ def should_encrypt_token_cache(cli_ctx):
 
 macOS や Linux では `~/.azure/` の下にリフレッシュトークンが平文で保存されるので、ファイルを盗まれると何も守れません。
 
-### gh CLI: 有効期限で被害を小さくする
+### gh CLI: 期限付きトークンで「使える期間」を短くする
 
-比較のために gh CLI (v2.108.0 と main ブランチ) も確認しました。
+GitHub は 2026 年 12 月 16 日に、gh CLI で新しくログインしたときは期限付きのトークンを既定で使うようになったと発表しました。
+
+- [GitHub CLI: expiring tokens by default for new logins (GA)](https://blog.github.com/changelog/2026-12-16-github-cli-expiring-tokens-by-default-for-new-logins-ga/)
+
+changelog のページはこの記事を書いた環境から開けなかったので、以下は gh のソースコードとリリースの履歴から確認した内容です。
+
+- **v2.103.0 (2026-10-21)**: `gh auth login --expiring` で期限付きのトークンを要求できるようになった (オプトイン)。設定の `expiring_credentials` を有効にすれば、毎回フラグを付けなくてもよい
+- **v2.108.0 (2026-12-16)**: changelog と同じ日のリリース。`gh auth login` のヘルプが「既定で期限付きの認証情報を要求し、自動でリフレッシュする」に変わった。従来の期限のないトークンが必要なら `--no-expiring` を付けるか、`expiring_credentials` を `disabled` にする
+
+`gh auth login` のヘルプ (v2.108.0) には次のように書かれています。
+
+> By default, `gh` requests expiring credentials and refreshes them automatically.
+> Use `--no-expiring` to prefer a non-expiring token, or set the `expiring_credentials` configuration to `disabled`.
+> ...
+> This is a preference, not a guarantee: whether expiring tokens are issued depends on the host and the OAuth app configuration. GitHub Enterprise Server requires version 3.23 or later; earlier versions receive a non-expiring token instead.
+
+仕組みを見ると、OAuth 2.0 の標準的なリフレッシュトークンの使い方です。
+
+- ログイン時に `offline_access` スコープを付けて要求し、アクセストークンとリフレッシュトークン (`ghr_` で始まる) を受け取る
+- 期限付きの認証情報は、従来の `oauth_token` とは別の `refreshable_oauth_token` という項目に、それぞれの有効期限 (`expires_in`, `refresh_token_expires_in`) と一緒に保存する
+- アクセストークンの期限が近づくと、gh が自動でリフレッシュする。**リフレッシュのたびにリフレッシュトークンも新しいものに入れ替わる** (ローテーション)
+- gh のテストコードは、アクセストークンの有効期限を 8 時間 (`expires_in=28800`) として書かれている。実際の有効期限はサーバーが返す値で決まる
+
+git の credential helper にも工夫があります。
+期限付きのトークンは、リフレッシュされた時点で古いものが使えなくなります。
+そのため、`git-credential-cache` のようなキャッシュ用の helper に保存されると、期限切れのトークンが使い回されてしまいます。
+gh は git 2.46 以降で使える `authtype` capability を使い、トークンに `ephemeral=1` を付けて渡します。
+こうすると、キャッシュ用の helper はそのトークンを保存しません。
+
+```go
+	if authtypeCapability && cred.IsRefreshable() {
+		// Express the credential through the opaque credential field so we can also mark it
+		// ephemeral. authtype=Basic with base64(user:token) produces the same Authorization header
+		// as the username/password form, so this is byte-identical Basic auth on the wire.
+		encoded := base64.StdEncoding.EncodeToString([]byte(gotUser + ":" + gotToken))
+		...
+		fmt.Fprint(opts.IO.Out, "authtype=Basic\n")
+		fmt.Fprintf(opts.IO.Out, "credential=%s\n", encoded)
+		fmt.Fprint(opts.IO.Out, "ephemeral=1\n")
+		return nil
+	}
+```
+
+コメントにあるとおり、ネットワーク上を流れるのは従来と同じ Basic 認証のヘッダーです。
+
+では、期限付きトークンで何が守られるのでしょうか。
+これまでの gh のトークン (`gho_`) には有効期限がなく、ユーザーが取り消すまで使えました。
+盗まれたトークンも、気付いて取り消すまで何か月でも使えたことになります。
+期限付きトークンなら、盗まれたアクセストークンは数時間で使えなくなります。
+これは大きな改善です。
+
+ただし、**期限付きトークンは DPoP の代わりにはなりません**。
+守る軸が違うからです。
+
+- 期限付きトークンは、盗まれたトークンを **使える期間** を短くする
+- DPoP は、盗まれたトークンを **使える場所** を、鍵を持つクライアントに限定する
+
+期限付きになっても、トークンは Bearer トークンのままです。
+期限が切れるまでの間は、盗んだトークンを別のマシンから使えます。
+さらに、リフレッシュトークンも Bearer です。
+キーチェーンや `hosts.yml` からリフレッシュトークンごと盗まれると、攻撃者は自分でリフレッシュして新しいアクセストークンを手に入れ続けられます。
+ローテーションのおかげで、正規の gh と攻撃者が同じリフレッシュトークンを使うと、どちらかのリフレッシュが失敗します。
+そのため「ユーザーが再ログインを求められて異変に気付く」きっかけにはなりますが、それで攻撃者を締め出せるわけではありません。
+
+そのほかの点は次のとおりです。
 
 - `gh auth login` は、既定で OAuth の **デバイスフロー** を使う。ホストがデバイスフローに対応していない場合だけ Web フローに切り替える (`cli/oauth` の `DetectFlow`)
 - `cli/oauth` には PKCE の実装も DPoP の実装もない
 - トークンは OS のキーチェーン (macOS Keychain、Windows Credential Manager、Linux の Secret Service) に保存される。キーチェーンを使えない場合や `--insecure-storage` を指定した場合は、平文のファイル (`hosts.yml`) に保存される
-- 最近のバージョンでは、**有効期限付きのトークン** をリフレッシュしながら使うのが既定になった。リフレッシュのたびにトークンがローテーションされる。GitHub Enterprise Server は 3.23 以降が必要
 - 要求するスコープは最低でも `repo`、`read:org`、`gist`
 
 キーチェーンに保存していても、同じユーザーで動くプロセスなら `gh auth token` でトークンを取り出せます。
 2025 年に Nx の悪意あるバージョンが配布された事件 (s1ngularity) では、マルウェアが `gh auth token` を実行して GitHub トークンを集めていました。
-
-有効期限付きのトークンは、盗まれたトークンが **使える期間** を短くします。
-しかし、トークンを **使える場所** は制限しません。
-盗まれたトークンは、期限が切れるまで別のマシンから使えます。
-先ほどの表に当てはめると、すべての行で「Bearer」の列のままです。
+期限付きトークンになっても、この攻撃でトークンを盗まれること自体は防げません。
+防げるのは、盗まれたトークンが何か月も使われ続けることです。
 
 ### 3 つの CLI の比較
 
 | 何が漏れたら / 何を盗まれたら | AWS CLI (`aws login`) | Azure CLI (Windows) | gh CLI |
 |---|---|---|---|
-| リフレッシュトークンだけが漏れる | **守れる** (DPoP) | **守れる** (CLI は持っていない) | 悪用される (ローテーションで期間は限られる) |
-| API 用の認証情報が漏れる | 期限まで悪用される (SigV4 の一時的な認証情報) | 期限まで悪用される (Bearer) | 期限まで悪用される (Bearer) |
+| リフレッシュトークンだけが漏れる | **守れる** (DPoP) | **守れる** (CLI は持っていない) | 悪用される (攻撃者が自分でリフレッシュできる) |
+| API 用の認証情報が漏れる | 期限まで悪用される (SigV4 の一時的な認証情報) | 期限まで悪用される (Bearer) | 期限まで悪用される (Bearer)。v2.108.0 からは新規ログインで期限付き |
 | トークンのキャッシュを丸ごと盗まれる | 悪用される (鍵もファイルにある) | リフレッシュトークンは **守れる** (TPM / PRT) | 悪用される |
 | ログインのフロー | Authorization Code + PKCE | ブローカー (WAM) | デバイスフロー (既定) |
+| 守っている軸 | 場所 (リフレッシュトークン) | 場所 (リフレッシュトークン) | 期間 |
 
 AWS CLI も Azure CLI も、主に守っているのは **長く使えるリフレッシュトークン** です。
 API の呼び出しに使う短命な認証情報は、どちらも盗まれれば期限までは使われます。
@@ -660,9 +740,13 @@ API の呼び出しに使う短命な認証情報は、どちらも盗まれれ�
 
 ## GitHub に DPoP が入ると何が守られるか
 
-gh CLI に DPoP が入った場合に守れるようになるものは、次のとおりです。
+gh CLI は期限付きトークンになったことで、盗まれたトークンを使える **期間** はすでに短くなりました。
+DPoP が入ると、これに加えて使える **場所** も制限できます。
 
-- ログ、CI の出力、誤ったコミットなどで **トークンだけが漏れた場合** の悪用
+gh CLI に DPoP が入った場合に新たに守れるようになるものは、次のとおりです。
+
+- ログ、CI の出力、誤ったコミットなどで **トークンだけが漏れた場合** の、期限が切れるまでの悪用
+- 漏れたリフレッシュトークンを使って、攻撃者が新しいアクセストークンを手に入れ続けること
 - 鍵をハードウェアで作れば、マルウェアが `gh auth token` やキーチェーンから **トークンを盗み出して別のマシンで使うこと**
 
 一方で、DPoP が入っても守れないものもあります。
@@ -675,7 +759,7 @@ gh CLI に DPoP が入った場合に守れるようになるものは、次の�
 
 1. **認可サーバー (github.com/login/oauth)** が proof を検証し、DPoP に紐づいたトークンを発行する
 2. **リソースサーバー (api.github.com、GraphQL API)** が `Authorization: DPoP` と proof を検証する。リクエストのたびに署名の検証と `jti` の記録が必要になり、GitHub の規模ではかなりの負荷になる
-3. **Git over HTTPS** への対応。gh は Git の credential helper としてトークンを渡しているが、Git は HTTP Basic 認証でトークンを送る。DPoP では、リクエストごとに `Authorization` と `DPoP` の 2 つのヘッダーを作る必要があり、今の credential helper の仕組みではそのまま扱えない。ここが対応しないと、git の操作に使うトークンは守れない
+3. **Git over HTTPS** への対応。gh は Git の credential helper としてトークンを渡し、Git はそれを HTTP Basic 認証で送る。git 2.46 で入った `authtype` capability を使えば、helper が `Authorization` ヘッダーのスキームと値を指定できる (gh も期限付きトークンで使っている)。しかし DPoP では、それに加えてリクエストごとに URL とメソッドを含めた proof を作り、`DPoP` ヘッダーで送る必要がある。今の credential helper の仕組みでは、これはそのまま扱えない。ここが対応しないと、git の操作に使うトークンは守れない
 4. **既存のトークンの扱い**。Bearer トークンを前提にした仕組みが大量にあるので、DPoP を必須にしていくには長い移行期間が必要になる
 
 まずは gh CLI の OAuth App 経由のトークンだけに絞って、オプトインで始めるのが現実的だと思います。
@@ -691,13 +775,14 @@ DPoP は何を守るのか、を改めて整理します。
 
 - **守るもの**: 漏れたアクセストークンやリフレッシュトークンを、別の場所で使われること。proof の流用やリプレイ、DPoP なしへのダウングレード、(nonce を使えば) 攻撃が終わったあとの悪用も防げる
 - **守らないもの**: 秘密鍵そのものを盗まれること。攻撃者がクライアントのマシン上で動いている間の悪用
+- **有効期限との違い**: 有効期限は盗まれたトークンを使える **期間** を、DPoP は使える **場所** を制限する。2 つは組み合わせて使うもの
 - **守れる範囲を決めるもの**: 秘密鍵の保存場所。トークンと同じファイルに保存すると、ファイルごと盗まれたときに守れない。ハードウェアで作った取り出せない鍵と組み合わせて、初めて「盗まれても別のマシンでは使えない」トークンになる
 
 実際の CLI では、次のようになっていました。
 
 - AWS CLI の `aws login` は、DPoP でリフレッシュトークンを守っている。ただし鍵はファイルに保存されている
 - Azure CLI は、Windows では WAM ブローカーでリフレッシュトークンをデバイスに紐づけている。アクセストークンは Bearer のまま
-- gh CLI は、有効期限付きトークンで盗まれたときの期間を短くしているが、使える場所は制限していない。DPoP を入れるには、GitHub のサーバー側と Git の対応が必要になる
+- gh CLI は、v2.108.0 (2026-12-16) から新規ログインで期限付きトークンが既定になり、盗まれたトークンを使える **期間** は短くなった。しかし、使える **場所** は制限していない。DPoP を入れるには、GitHub のサーバー側と Git の対応が必要になる
 
 ## 参考
 
@@ -710,4 +795,6 @@ DPoP は何を守るのか、を改めて整理します。
 - [Azure/azure-cli](https://github.com/Azure/azure-cli) (`src/azure-cli-core/azure/cli/core/_profile.py`, `auth/`)
 - [Sign in with Web Account Manager (WAM) using Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli-web-account-manager)
 - [Proof-of-Possession (PoP) tokens (MSAL.NET)](https://learn.microsoft.com/entra/msal/dotnet/advanced/proof-of-possession-tokens)
-- [cli/cli](https://github.com/cli/cli), [cli/oauth](https://github.com/cli/oauth)
+- [GitHub CLI: expiring tokens by default for new logins (GA)](https://blog.github.com/changelog/2026-12-16-github-cli-expiring-tokens-by-default-for-new-logins-ga/)
+- [cli/cli](https://github.com/cli/cli) (`pkg/cmd/auth/login/`, `pkg/cmd/auth/gitcredential/`, `internal/authflow/`), [cli/oauth](https://github.com/cli/oauth)
+- [git-credential: authtype / ephemeral (git 2.46)](https://git-scm.com/docs/git-credential/2.46.0#IOFMT)
