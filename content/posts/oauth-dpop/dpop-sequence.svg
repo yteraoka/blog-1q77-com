@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="1390" viewBox="0 0 980 1390" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP','Yu Gothic',Meiryo,sans-serif">
+<rect x="0" y="0" width="980" height="1390" rx="12" fill="#ffffff"/>
+<line x1="150" y1="70" x2="150" y2="1340" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="50" y="24" width="200" height="44" rx="8" fill="#ffffff" stroke="#2b5aa8" stroke-width="2"/>
+<text x="150" y="52" font-size="16" font-weight="bold" text-anchor="middle" fill="#1d3f7a">Client</text>
+<line x1="510" y1="70" x2="510" y2="1340" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="410" y="24" width="200" height="44" rx="8" fill="#ffffff" stroke="#2b5aa8" stroke-width="2"/>
+<text x="510" y="52" font-size="16" font-weight="bold" text-anchor="middle" fill="#1d3f7a">Authorization Server</text>
+<line x1="840" y1="70" x2="840" y2="1340" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="740" y="24" width="200" height="44" rx="8" fill="#ffffff" stroke="#2b5aa8" stroke-width="2"/>
+<text x="840" y="52" font-size="16" font-weight="bold" text-anchor="middle" fill="#1d3f7a">Resource Server</text>
+<rect x="45.0" y="110" width="210" height="54" rx="6" fill="#fff8dc" stroke="#d4b106"/>
+<text x="150" y="132" font-size="14" text-anchor="middle" fill="#333">鍵ペアを生成</text>
+<text x="150" y="152" font-size="14" text-anchor="middle" fill="#333">(秘密鍵は外に出さない)</text>
+<rect x="20" y="180" width="940" height="24" rx="4" fill="#eef3fb"/>
+<text x="32" y="197" font-size="14" font-weight="bold" fill="#2b5aa8">1. 認可リクエスト</text>
+<rect x="254.0" y="210" width="152.0" height="44" fill="#ffffff"/>
+<text x="330.0" y="226" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="bold" text-anchor="middle" fill="#222">GET /authorize</text>
+<text x="330.0" y="246" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="normal" text-anchor="middle" fill="#222">(PKCE, dpop_jkt)</text>
+<line x1="150" y1="258" x2="502" y2="258" stroke="#2b5aa8" stroke-width="2"/>
+<polygon points="510,258 498,252 498,264" fill="#2b5aa8"/>
+<rect x="287.0" y="276" width="86" height="24" fill="#ffffff"/>
+<text x="330.0" y="292" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="bold" text-anchor="middle" fill="#222">認可コード</text>
+<line x1="510" y1="304" x2="158" y2="304" stroke="#2e8b57" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="150,304 162,298 162,310" fill="#2e8b57"/>
+<rect x="20" y="336" width="940" height="24" rx="4" fill="#eef3fb"/>
+<text x="32" y="353" font-size="14" font-weight="bold" fill="#2b5aa8">2. トークン取得</text>
+<rect x="177.5" y="366" width="305.0" height="44" fill="#ffffff"/>
+<text x="330.0" y="382" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="bold" text-anchor="middle" fill="#222">POST /token</text>
+<text x="330.0" y="402" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="normal" text-anchor="middle" fill="#222">DPoP: proof (htm=POST, htu=/token)</text>
+<line x1="150" y1="414" x2="502" y2="414" stroke="#2b5aa8" stroke-width="2"/>
+<polygon points="510,414 498,408 498,420" fill="#2b5aa8"/>
+<rect x="232.75" y="432" width="194.5" height="64" fill="#ffffff"/>
+<text x="330.0" y="448" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="bold" text-anchor="middle" fill="#d9480f">400 Bad Request</text>
+<text x="330.0" y="468" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="normal" text-anchor="middle" fill="#d9480f">error: use_dpop_nonce</text>
+<text x="330.0" y="488" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="normal" text-anchor="middle" fill="#d9480f">DPoP-Nonce: n1</text>
+<line x1="510" y1="500" x2="158" y2="500" stroke="#d9480f" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="150,500 162,494 162,506" fill="#d9480f"/>
+<rect x="207.25" y="518" width="245.5" height="44" fill="#ffffff"/>
+<text x="330.0" y="534" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="bold" text-anchor="middle" fill="#222">POST /token (再送)</text>
+<text x="330.0" y="554" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="normal" text-anchor="middle" fill="#d9480f">DPoP: proof (..., nonce=n1)</text>
+<line x1="150" y1="566" x2="502" y2="566" stroke="#2b5aa8" stroke-width="2"/>
+<polygon points="510,566 498,560 498,572" fill="#2b5aa8"/>
+<rect x="405.0" y="600" width="210" height="54" rx="6" fill="#fff8dc" stroke="#d4b106"/>
+<text x="510" y="622" font-size="14" text-anchor="middle" fill="#333">proof と nonce を検証</text>
+<text x="510" y="642" font-size="14" text-anchor="middle" fill="#333">jkt を記録</text>
+<rect x="209.0" y="656" width="242.0" height="64" fill="#ffffff"/>
+<text x="330.0" y="672" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="bold" text-anchor="middle" fill="#222">access_token (cnf.jkt)</text>
+<text x="330.0" y="692" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="normal" text-anchor="middle" fill="#222">refresh_token (jkt に紐づく)</text>
+<text x="330.0" y="712" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="normal" text-anchor="middle" fill="#d9480f">DPoP-Nonce: n2 (次回用)</text>
+<line x1="510" y1="724" x2="158" y2="724" stroke="#2e8b57" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="150,724 162,718 162,730" fill="#2e8b57"/>
+<rect x="20" y="756" width="940" height="24" rx="4" fill="#eef3fb"/>
+<text x="32" y="773" font-size="14" font-weight="bold" fill="#2b5aa8">3. リソースアクセス</text>
+<rect x="312.75" y="786" width="364.5" height="64" fill="#ffffff"/>
+<text x="495.0" y="802" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="bold" text-anchor="middle" fill="#222">GET /resource</text>
+<text x="495.0" y="822" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="normal" text-anchor="middle" fill="#222">Authorization: DPoP &lt;access_token&gt;</text>
+<text x="495.0" y="842" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="normal" text-anchor="middle" fill="#222">DPoP: proof (htm=GET, htu=/resource, ath)</text>
+<line x1="150" y1="854" x2="832" y2="854" stroke="#2b5aa8" stroke-width="2"/>
+<polygon points="840,854 828,848 828,860" fill="#2b5aa8"/>
+<rect x="295.75" y="872" width="398.5" height="64" fill="#ffffff"/>
+<text x="495.0" y="888" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="bold" text-anchor="middle" fill="#d9480f">401 Unauthorized</text>
+<text x="495.0" y="908" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="normal" text-anchor="middle" fill="#d9480f">WWW-Authenticate: DPoP error=&quot;use_dpop_nonce&quot;</text>
+<text x="495.0" y="928" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="normal" text-anchor="middle" fill="#d9480f">DPoP-Nonce: r1</text>
+<line x1="840" y1="940" x2="158" y2="940" stroke="#d9480f" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="150,940 162,934 162,946" fill="#d9480f"/>
+<rect x="342.5" y="958" width="305.0" height="64" fill="#ffffff"/>
+<text x="495.0" y="974" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="bold" text-anchor="middle" fill="#222">GET /resource (再送)</text>
+<text x="495.0" y="994" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="normal" text-anchor="middle" fill="#222">Authorization: DPoP &lt;access_token&gt;</text>
+<text x="495.0" y="1014" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="normal" text-anchor="middle" fill="#d9480f">DPoP: proof (..., ath, nonce=r1)</text>
+<line x1="150" y1="1026" x2="832" y2="1026" stroke="#2b5aa8" stroke-width="2"/>
+<polygon points="840,1026 828,1020 828,1032" fill="#2b5aa8"/>
+<rect x="735.0" y="1060" width="210" height="54" rx="6" fill="#fff8dc" stroke="#d4b106"/>
+<text x="840" y="1082" font-size="14" text-anchor="middle" fill="#333">proof と nonce を検証</text>
+<text x="840" y="1102" font-size="14" text-anchor="middle" fill="#333">cnf.jkt と照合</text>
+<rect x="461.5" y="1116" width="67.0" height="24" fill="#ffffff"/>
+<text x="495.0" y="1132" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="bold" text-anchor="middle" fill="#222">200 OK</text>
+<line x1="840" y1="1144" x2="158" y2="1144" stroke="#2e8b57" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="150,1144 162,1138 162,1150" fill="#2e8b57"/>
+<rect x="20" y="1176" width="940" height="24" rx="4" fill="#eef3fb"/>
+<text x="32" y="1193" font-size="14" font-weight="bold" fill="#2b5aa8">4. リフレッシュ</text>
+<rect x="199.0" y="1206" width="262.0" height="44" fill="#ffffff"/>
+<text x="330.0" y="1222" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="bold" text-anchor="middle" fill="#222">POST /token (refresh_token)</text>
+<text x="330.0" y="1242" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="normal" text-anchor="middle" fill="#d9480f">DPoP: proof (同じ鍵, nonce=n2)</text>
+<line x1="150" y1="1254" x2="502" y2="1254" stroke="#2b5aa8" stroke-width="2"/>
+<polygon points="510,1254 498,1248 498,1260" fill="#2b5aa8"/>
+<rect x="228.75" y="1272" width="202.5" height="44" fill="#ffffff"/>
+<text x="330.0" y="1288" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="bold" text-anchor="middle" fill="#222">新しい access_token</text>
+<text x="330.0" y="1308" font-size="14" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-weight="normal" text-anchor="middle" fill="#d9480f">DPoP-Nonce: n3 (次回用)</text>
+<line x1="510" y1="1320" x2="158" y2="1320" stroke="#2e8b57" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="150,1320 162,1314 162,1326" fill="#2e8b57"/>
+<line x1="40" y1="1360" x2="80" y2="1360" stroke="#d9480f" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="90" y="1365" font-size="13" fill="#d9480f">オレンジ: サーバーが nonce を要求・提供する部分 (nonce を使う場合のみ)。認可サーバーとリソースサーバーの nonce は別々</text>
+</svg>
