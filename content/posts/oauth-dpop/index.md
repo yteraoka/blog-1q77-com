@@ -2,7 +2,7 @@
 title: "DPoP は何を守るのか"
 date: 2026-12-20T12:00:00+09:00
 draft: false
-tags: ["OAuth", "DPoP", "セキュリティ", "GitHub", "AWS", "Azure"]
+tags: ["OAuth", "security", "GitHub", "AWS", "Azure"]
 image: cover.png
 author: "@yteraoka"
 categories:
