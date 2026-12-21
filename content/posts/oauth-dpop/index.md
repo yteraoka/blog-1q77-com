@@ -1,5 +1,5 @@
 ---
-title: "DPoP は何を守るのか"
+title: "OAuth の DPoP は何を守るのか"
 date: 2026-12-20T12:00:00+09:00
 draft: false
 tags: ["OAuth", "security", "GitHub", "AWS", "Azure"]
