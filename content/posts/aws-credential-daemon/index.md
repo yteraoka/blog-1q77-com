@@ -330,9 +330,79 @@ v0.4.0 のソースコードを見る限り、`identity_type` を `agent` にし
 
 ## ほかのツールとの違い
 
+### aws-vault と Granted
+
+もっとも近いのは [aws-vault](https://github.com/ByteNess/aws-vault) と [Granted](https://granted.dev/) です。
+どちらも認証情報を OS のキーストアなどに保存し、`~/.aws/` に平文で置かないようにするツールです。
+
+- **aws-vault**: IAM ユーザーのアクセスキーを保管し、`aws-vault exec` で起動したコマンドに一時的な認証情報を渡す。元の 99designs 版は開発が終了していて、現在は ByteNess 版のフォークに引き継がれている
+- **Granted**: `assume` コマンドで、多数のアカウントやロールを素早く切り替える。複数のアカウントのマネジメントコンソールを、同じブラウザで同時に開けるのが特徴
+
+aws-vault v7.19.7 と Granted v0.40.0 のドキュメントとソースコードを読んで、credsd と比べました。
+
+| | credsd | aws-vault | Granted |
+|---|---|---|---|
+| 主な目的 | 秘密情報を開発者のプロセスから隔離する | アクセスキーを安全に保管し、一時的な認証情報で使う | ロールの切り替えとコンソールへのアクセスを楽にする |
+| 動き方 | 常駐する daemon | コマンドを実行したときに動く (`--server` を付けるとローカルにサーバーを立てる) | コマンドを実行したときに動く |
+| 秘密情報を読めるプログラム | daemon だけ | 自分のユーザーで動く `aws-vault` | 自分のユーザーで動く `granted` / `assume` |
+| 保存先 | 暗号化したファイル。鍵は Keychain、Secure Enclave、TPM 2.0 など | Keychain、Windows 資格情報マネージャー、Secret Service、1Password、暗号化ファイルなど | Keychain、Windows 資格情報マネージャー、Secret Service、暗号化ファイルなど |
+| IAM ユーザーのアクセスキー | 常に `GetSessionToken` で一時的な認証情報に交換する | 通常は交換する。`--no-session` を付けると元のキーを渡す | MFA を設定していれば交換する。**なければ元のキーをそのまま渡す** |
+| IAM Identity Center | 対応 | 対応 | 対応。アカウントとロールの一覧からプロファイルを生成できる |
+| `credential_process` | `creds get` | `aws-vault export --format=json` | `granted credential-process` |
+| 変更や削除の承認 | Touch ID か `sudo` | なし | なし |
+| 要求元プロセスの記録 | あり | なし | なし |
+| IAM ポリシーによる絞り込み | あり (boundary と `--policy`) | なし | なし |
+| AWS 以外の認証情報 | OAuth、JWT、API キーなど | なし | なし |
+| コンソールへのログイン | なし | `aws-vault login` | `assume -c` |
+| Windows | 未対応 | 対応 | 対応 |
+| 成熟度 | プレビュー | 2015 年に公開され、長く使われている | 0.x 系だが、リリースが続いている |
+
+#### 違いが出るのは、同じユーザーでコードを実行されたとき
+
+ディスクのコピーや、`~/.aws/` のファイルを集めるだけのマルウェアに対しては、3 つとも平文よりずっと安全です。
+
+差が出るのは、**自分のユーザーでコードを実行された** 場合です。
+aws-vault と Granted は、自分のユーザーの権限でキーストアを開きます。
+そのため、攻撃者も同じコマンドを実行できます。
+
+```bash
+# aws-vault: 長期のアクセスキーがそのまま出力される
+aws-vault export --no-session --format=json jonsmith
+
+# Granted: 長期のアクセスキーが ~/.aws/credentials に平文で書き出される
+granted credentials export-plaintext jonsmith
+```
+
+キーストアがロックされていれば、解除を求められます。
+aws-vault では macOS の Keychain を自動でロックする時間を短くしたり、`--biometrics` を付けて Touch ID で解除したりできます。
+ただし、ロックが解除されている間は、確認なしで読み出せます。
+例外は Windows Hello のバックエンドで、読み出しに PIN か生体認証が必要です。
+
+credsd には、**長期の秘密情報を取り出すコマンドがありません**。
+同じ状況でも、`creds get` で取得できるのは期限付きの認証情報だけです (`static-secret` などを除く)。
+
+一方で、期限付きの認証情報を取られてしまう点は 3 つとも同じです。
+また、アクセスキーを使わず IAM Identity Center だけを使っている場合、守る対象は SSO のセッションになります。
+こちらも盗まれれば期限まで使われますが、期限のないアクセスキーほどの差はありません。
+
+#### どれを選ぶか
+
+- **多数のアカウントを切り替え、コンソールもよく使う**: Granted。credsd にはこの機能がない
+- **IAM ユーザーのアクセスキーを、今すぐ安定したツールで守りたい**: aws-vault。Windows でも使える。`--no-session` はなるべく避ける
+- **AI エージェントや依存パッケージなど、自分のユーザーで動くコードを警戒したい**: credsd。ただしプレビューであることを受け入れられる場合
+- **AWS 以外の API キーもまとめたい、Strands Box と連携したい**: credsd
+
+すでに aws-vault や Granted を使っていて困っていないなら、急いで乗り換える必要はなさそうです。
+Granted を使っていて MFA なしのアクセスキーを保存している場合は、IAM Identity Center への移行か、`mfa_serial` の設定を先に検討してください。
+`mfa_serial` を設定すると、コマンドに渡るのは一時的な認証情報になります (保存した元のキーを書き出せる点は変わりません)。
+
+なお、aws-vault と Granted は、`credential_process` を設定したプロファイルを読み込めます。
+保管は credsd、切り替えやコンソールへのログインは Granted、という併用もできそうですが、試してはいません。
+
+### そのほかのツール
+
 | ツール | 違い |
 |---|---|
-| aws-vault, Granted | もっとも近い。これらは自分のユーザーで動き、OS のキーストアを自分の権限で開く。credsd は別の daemon を間に置き、変更に承認を求める |
 | HashiCorp Vault, OpenBao | ネットワーク越しにチームで共有するサーバー。credsd は 1 台のマシンの中だけで使う |
 | AWS Secrets Manager | クラウドで動くアプリケーション用の秘密情報を置く場所。credsd は、それを呼ぶための認証情報を開発者に渡す側 |
 | 1Password など | 人のパスワードをデバイス間で同期し、共有する。credsd は同期も共有もしない |
@@ -356,6 +426,7 @@ v0.4.0 のソースコードを見る限り、`identity_type` を `agent` にし
 - credsd は、長期の秘密情報を預かり、期限付きの認証情報に交換して渡すローカルの daemon
 - 既存の AWS CLI や SDK からは `credential_process` で使える。AWS CLI 本体の対応は別ビルドのプレビュー
 - 守れるのは **長期の秘密情報の持ち出し**。同じユーザーで動くプロセスによる **期限付きの認証情報の取得** は防げない
+- aws-vault や Granted との一番の違いは、別の daemon に隔離し、預けたアクセスキーを取り出すコマンドを用意していないこと
 - エージェントには専用のロールと boundary を用意し、できればサンドボックスと組み合わせる
 
 まずは手元の `~/.aws/credentials` にアクセスキーが残っていないかを確認するところから始めるのがよさそうです。
@@ -365,6 +436,8 @@ v0.4.0 のソースコードを見る限り、`identity_type` を `agent` にし
 - [aws/credential-daemon](https://github.com/aws/credential-daemon) ([Overview](https://github.com/aws/credential-daemon/blob/v0.4.0/docs/overview.md) / [Key security](https://github.com/aws/credential-daemon/blob/v0.4.0/docs/key-security.md) / [Presence and sudo approval](https://github.com/aws/credential-daemon/blob/v0.4.0/docs/presence.md) / [Command reference](https://github.com/aws/credential-daemon/blob/v0.4.0/docs/reference/commands.md))
 - [AWS CLI 2.44.0-credsd-preview のソースコード](https://github.com/aws/aws-cli/tree/2.44.0-credsd-preview) ([設定の説明](https://github.com/aws/aws-cli/blob/2.44.0-credsd-preview/awscli/topics/config-vars.rst))
 - [Strands Box: Credentials](https://github.com/strands-agents/box/blob/main/docs/cli/credentials.md)
+- [ByteNess/aws-vault](https://github.com/ByteNess/aws-vault) ([Backends](https://github.com/ByteNess/aws-vault/blob/v7.19.7/docs/content/docs/backends/index.md) / [Managing Sessions](https://github.com/ByteNess/aws-vault/blob/v7.19.7/docs/content/docs/managing-sessions.md))
+- [fwdcloudsec/granted](https://github.com/fwdcloudsec/granted) ([アクセスキーの扱い](https://github.com/fwdcloudsec/granted/blob/v0.40.0/pkg/cfaws/assumer_aws_iam.go) / [credential-process](https://github.com/fwdcloudsec/granted/blob/v0.40.0/pkg/granted/credential_process.go))
 
 公式の発表は次のページにあります。
 
