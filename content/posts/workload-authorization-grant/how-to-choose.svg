@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP','Yu Gothic',Meiryo,sans-serif">
+<rect width="980" height="560" rx="12" fill="#fff"/>
+<rect x="340" y="20" width="300" height="56" rx="8" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<text x="490.0" y="53.8" font-size="16" text-anchor="middle" fill="#333" font-weight="bold">誰の権限でアクセスする?</text>
+<line x1="420" y1="78" x2="251.4" y2="132.3" stroke="#2b5aa8" stroke-width="2"/><polygon points="240,136 249.6,126.6 253.3,138.0" fill="#2b5aa8"/>
+<text x="300" y="100" font-size="14" text-anchor="end" fill="#2b5aa8" font-weight="bold">ユーザー</text>
+<line x1="560" y1="78" x2="728.6" y2="132.3" stroke="#2e8b57" stroke-width="2"/><polygon points="740,136 726.7,138.0 730.4,126.6" fill="#2e8b57"/>
+<text x="680" y="100" font-size="14" text-anchor="start" fill="#2e8b57" font-weight="bold">プログラム自身</text>
+<rect x="90" y="138" width="300" height="62" rx="8" fill="#fff" stroke="#2b5aa8" stroke-width="1.5"/>
+<text x="240.0" y="163.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">会社の IdP で SSO している?</text>
+<text x="240.0" y="185.4" font-size="14" text-anchor="middle" fill="#333">接続先も ID-JAG に対応している?</text>
+<line x1="170" y1="202" x2="123.0" y2="386.4" stroke="#2b5aa8" stroke-width="2"/><polygon points="120,398 117.2,384.9 128.8,387.9" fill="#2b5aa8"/>
+<text x="128" y="300" font-size="14" text-anchor="end" fill="#2b5aa8" font-weight="bold">はい</text>
+<line x1="310" y1="202" x2="338.2" y2="386.1" stroke="#2b5aa8" stroke-width="2"/><polygon points="340,398 332.3,387.0 344.1,385.2" fill="#2b5aa8"/>
+<text x="338" y="300" font-size="14" text-anchor="start" fill="#2b5aa8" font-weight="bold">いいえ</text>
+<rect x="20" y="400" width="200" height="90" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1.5"/>
+<text x="120.0" y="439.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">ID-JAG</text>
+<text x="120.0" y="460.5" font-size="13" text-anchor="middle" fill="#333">画面の操作なしで代理</text>
+<rect x="240" y="400" width="200" height="90" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1.5"/>
+<text x="340.0" y="439.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">認可コードフロー</text>
+<text x="340.0" y="460.5" font-size="13" text-anchor="middle" fill="#333">ユーザーが画面で許可</text>
+<rect x="590" y="138" width="300" height="62" rx="8" fill="#fff" stroke="#2e8b57" stroke-width="1.5"/>
+<text x="740.0" y="163.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">接続先は AWS や</text>
+<text x="740.0" y="185.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">Google Cloud などのクラウド?</text>
+<line x1="640" y1="202" x2="564.5" y2="386.9" stroke="#b8860b" stroke-width="2"/><polygon points="560,398 559.0,384.6 570.1,389.2" fill="#b8860b"/>
+<text x="584" y="300" font-size="14" text-anchor="end" fill="#b8860b" font-weight="bold">はい</text>
+<line x1="770" y1="202" x2="786.4" y2="254.5" stroke="#2e8b57" stroke-width="2"/><polygon points="790,266 780.7,256.3 792.1,252.8" fill="#2e8b57"/>
+<text x="792" y="238" font-size="14" text-anchor="start" fill="#2e8b57" font-weight="bold">いいえ</text>
+<rect x="670" y="268" width="280" height="50" rx="8" fill="#fff" stroke="#2e8b57" stroke-width="1.5"/>
+<text x="810.0" y="298.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">SaaS や MCP サーバーが WAG に対応?</text>
+<line x1="750" y1="320" x2="724.3" y2="386.8" stroke="#2e8b57" stroke-width="2"/><polygon points="720,398 718.7,384.6 729.9,389.0" fill="#2e8b57"/>
+<text x="724" y="356" font-size="14" text-anchor="end" fill="#2e8b57" font-weight="bold">はい</text>
+<line x1="850" y1="320" x2="875.7" y2="386.8" stroke="#777" stroke-width="2"/><polygon points="880,398 870.1,389.0 881.3,384.6" fill="#777"/>
+<text x="878" y="356" font-size="14" text-anchor="start" fill="#777" font-weight="bold">いいえ</text>
+<rect x="460" y="400" width="165" height="90" rx="8" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
+<text x="542.5" y="439.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">クラウドの WIF</text>
+<text x="542.5" y="460.5" font-size="13" text-anchor="middle" fill="#333">鍵を置かずに連携</text>
+<rect x="638" y="400" width="165" height="90" rx="8" fill="#eaf6ef" stroke="#2e8b57" stroke-width="2.5"/>
+<text x="720.5" y="439.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">WAG</text>
+<text x="720.5" y="460.5" font-size="13" text-anchor="middle" fill="#333">個別の登録が不要</text>
+<rect x="816" y="400" width="150" height="90" rx="8" fill="#f4f4f4" stroke="#777" stroke-width="1.5"/>
+<text x="891.0" y="429.0" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">Client</text>
+<text x="891.0" y="450.0" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">Credentials</text>
+<text x="891.0" y="471.0" font-size="13" text-anchor="middle" fill="#333">個別に登録する</text>
+<text x="490" y="530" font-size="14" text-anchor="middle" fill="#555">目安です。実際には、接続先が対応している方式の中から選ぶことになります</text>
+</svg>
