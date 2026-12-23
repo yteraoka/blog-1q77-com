@@ -50,6 +50,7 @@ YubiKey は 1 本でも 1 万円ほどします。
 なくしたときのために 2 本は必要なので、そろえるとそれなりの金額です。
 
 ところが、OpenAI のアカウントを作成すれば、割引価格で 2 本セットを買えます。
+**アカウントは無料のもので大丈夫です。** ChatGPT の有料プランを契約する必要はありません。
 OpenAI と Yubico の提携による [ChatGPT ユーザー向けの特典](https://www.yubico.com/openai-and-yubico/) で、[2026 年 9 月から日本も対象](https://www.yubico.com/blog/yubico-expands-openai-partnership-to-new-countries-as-hardware-backed-passkey-mandate-begins-for-trusted-access-for-cyber-program/) になっています。
 この特典を使って、次の 2 本のセットを購入しました。
 
@@ -60,7 +61,7 @@ OpenAI と Yubico の提携による [ChatGPT ユーザー向けの特典](https
 
 購入の流れは次のとおりです。
 
-1. OpenAI のアカウントにログインする (なければ作成する)
+1. OpenAI のアカウントにログインする (なければ作成する。無料のアカウントでよい)
 2. [chatgpt.com/yubikey](https://chatgpt.com/yubikey) を開き、対象のアカウントかどうかの確認を受ける
 3. Yubico のサイトに移動して購入する
 
@@ -222,7 +223,7 @@ Apple も、自宅と職場のように別の場所に保管するよう勧め�
 ## まとめ
 
 - YubiKey は登録したサイトでしか反応しないので、偽のログイン画面に強い
-- OpenAI のアカウントがあれば、YubiKey の 2 本セットを割引で買える
+- OpenAI のアカウント (無料のものでよい) があれば、YubiKey の 2 本セットを割引で買える
 - 必ず 2 本とも登録し、別の場所に保管する
 - キーを登録しても、弱い認証方法が残っていると効果が薄れる
 
