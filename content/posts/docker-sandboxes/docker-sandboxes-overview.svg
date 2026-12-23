@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="565" viewBox="0 0 980 565" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP','Yu Gothic',Meiryo,sans-serif">
+<rect width="980" height="565" rx="12" fill="#fff"/>
+<rect x="20" y="20" width="390" height="480" rx="8" fill="#f7f9fc" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="215" y="48" font-size="16" text-anchor="middle" fill="#555" font-weight="bold">Docker Desktop (Mac / Windows)</text>
+<rect x="40" y="68" width="350" height="330" rx="8" fill="#fff" stroke="#2b5aa8" stroke-width="2"/>
+<text x="215" y="94" font-size="15" text-anchor="middle" fill="#1d3f7a" font-weight="bold">1 つの Linux VM</text>
+<rect x="56" y="114" width="102" height="120" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1"/>
+<text x="107" y="179" font-size="14" text-anchor="middle" fill="#333">コンテナ A</text>
+<rect x="164" y="114" width="102" height="120" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1"/>
+<text x="215" y="179" font-size="14" text-anchor="middle" fill="#333">コンテナ B</text>
+<rect x="272" y="114" width="102" height="120" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1"/>
+<text x="323" y="179" font-size="14" text-anchor="middle" fill="#333">コンテナ C</text>
+<rect x="56" y="252" width="318" height="54" rx="8" fill="#fff8dc" stroke="#d4b106" stroke-width="1"/>
+<text x="215" y="284" font-size="14" text-anchor="middle" fill="#333">Docker Engine (共有)</text>
+<rect x="56" y="322" width="318" height="54" rx="8" fill="#fff8dc" stroke="#d4b106" stroke-width="1"/>
+<text x="215" y="354" font-size="14" text-anchor="middle" fill="#333">Linux カーネル (共有)</text>
+<text x="215" y="436" font-size="14" text-anchor="middle" fill="#333">すべてのコンテナが</text>
+<text x="215" y="458" font-size="14" text-anchor="middle" fill="#333">カーネルと Docker Engine を共有する</text>
+<rect x="430" y="20" width="530" height="480" rx="8" fill="#f7f9fc" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="695" y="48" font-size="16" text-anchor="middle" fill="#555" font-weight="bold">Docker Sandboxes (sbx)</text>
+<rect x="450" y="68" width="235" height="330" rx="8" fill="#fff" stroke="#2b5aa8" stroke-width="2"/>
+<text x="567.5" y="94" font-size="15" text-anchor="middle" fill="#1d3f7a" font-weight="bold">microVM A</text>
+<rect x="464" y="114" width="207" height="52" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1"/>
+<text x="567.5" y="145" font-size="14" text-anchor="middle" fill="#333">エージェント</text>
+<rect x="464" y="182" width="207" height="52" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1"/>
+<text x="567.5" y="213" font-size="14" text-anchor="middle" fill="#333">中で起動したコンテナ</text>
+<rect x="464" y="252" width="207" height="54" rx="8" fill="#fff8dc" stroke="#d4b106" stroke-width="1"/>
+<text x="567.5" y="284" font-size="14" text-anchor="middle" fill="#333">Docker Engine (専用)</text>
+<rect x="464" y="322" width="207" height="54" rx="8" fill="#fff8dc" stroke="#d4b106" stroke-width="1"/>
+<text x="567.5" y="354" font-size="14" text-anchor="middle" fill="#333">Linux カーネル (専用)</text>
+<line x1="567.5" y1="400" x2="567.5" y2="422" stroke="#2e8b57" stroke-width="2"/><polygon points="567.5,430 561.5,418 573.5,418" fill="#2e8b57"/>
+<rect x="705" y="68" width="235" height="330" rx="8" fill="#fff" stroke="#2b5aa8" stroke-width="2"/>
+<text x="822.5" y="94" font-size="15" text-anchor="middle" fill="#1d3f7a" font-weight="bold">microVM B</text>
+<rect x="719" y="114" width="207" height="52" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1"/>
+<text x="822.5" y="145" font-size="14" text-anchor="middle" fill="#333">エージェント</text>
+<rect x="719" y="182" width="207" height="52" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1"/>
+<text x="822.5" y="213" font-size="14" text-anchor="middle" fill="#333">中で起動したコンテナ</text>
+<rect x="719" y="252" width="207" height="54" rx="8" fill="#fff8dc" stroke="#d4b106" stroke-width="1"/>
+<text x="822.5" y="284" font-size="14" text-anchor="middle" fill="#333">Docker Engine (専用)</text>
+<rect x="719" y="322" width="207" height="54" rx="8" fill="#fff8dc" stroke="#d4b106" stroke-width="1"/>
+<text x="822.5" y="354" font-size="14" text-anchor="middle" fill="#333">Linux カーネル (専用)</text>
+<line x1="822.5" y1="400" x2="822.5" y2="422" stroke="#2e8b57" stroke-width="2"/><polygon points="822.5,430 816.5,418 828.5,418" fill="#2e8b57"/>
+<rect x="450" y="432" width="490" height="52" rx="8" fill="#fff" stroke="#2e8b57" stroke-width="2"/>
+<text x="695" y="454" font-size="14" text-anchor="middle" fill="#2e8b57" font-weight="bold">ホスト側のプロキシ</text>
+<text x="695" y="474" font-size="13" text-anchor="middle" fill="#333">宛先の確認と API キーの付与</text>
+<line x1="695" y1="486" x2="695" y2="522" stroke="#2e8b57" stroke-width="2"/><polygon points="695,530 689,518 701,518" fill="#2e8b57"/>
+<text x="695" y="549" font-size="14" text-anchor="middle" fill="#2e8b57">許可した宛先だけ (AI の API、GitHub など)</text>
+</svg>
