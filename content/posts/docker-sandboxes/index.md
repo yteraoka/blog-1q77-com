@@ -425,10 +425,9 @@ sbx daemon restart
 
 試すなら、秘密情報を置いていないリポジトリで `sbx run --clone claude .` から始めるのがよさそうです。
 
-## 次回予告
+## 続き
 
-今回は、サンドボックスの中で Docker を使えることに触れただけで、具体的な手順は書いていません。
-次回は、Docker Sandboxes の中で `docker build` を行う方法と、Docker Compose を利用する方法を取り上げます。
+サンドボックスの中で `docker build` と Docker Compose を使う方法は、[次の記事]({{< ref "docker-sandboxes-build-compose" >}})に書きました。
 
 ## 参考
 
