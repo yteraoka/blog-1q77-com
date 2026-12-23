@@ -2,23 +2,24 @@
 <rect width="980" height="720" rx="12" fill="#fff"/>
 <line x1="130" y1="80" x2="130" y2="700" stroke="#bbb" stroke-width="1.5" stroke-dasharray="5 4"/>
 <rect x="30" y="20" width="200" height="60" rx="8" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
-<text x="130.0" y="44.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">発行者 (WIdP)</text>
-<text x="130.0" y="65.5" font-size="13" text-anchor="middle" fill="#333">プラットフォームが運用</text>
+<text x="130.0" y="44.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">発行者</text>
+<text x="130.0" y="65.5" font-size="13" text-anchor="middle" fill="#333">identity.anthropic.com</text>
 <line x1="370" y1="80" x2="370" y2="700" stroke="#bbb" stroke-width="1.5" stroke-dasharray="5 4"/>
 <rect x="270" y="20" width="200" height="60" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1.5"/>
-<text x="370.0" y="55.0" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">エージェント</text>
+<text x="370.0" y="44.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">振り分けエージェント</text>
+<text x="370.0" y="65.5" font-size="13" text-anchor="middle" fill="#333">Claude Managed Agents</text>
 <line x1="610" y1="80" x2="610" y2="700" stroke="#bbb" stroke-width="1.5" stroke-dasharray="5 4"/>
 <rect x="510" y="20" width="200" height="60" rx="8" fill="#eaf6ef" stroke="#2e8b57" stroke-width="1.5"/>
 <text x="610.0" y="44.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">認可サーバー</text>
-<text x="610.0" y="65.5" font-size="13" text-anchor="middle" fill="#333">接続先が運用</text>
+<text x="610.0" y="65.5" font-size="13" text-anchor="middle" fill="#333">auth.example.com</text>
 <line x1="850" y1="80" x2="850" y2="700" stroke="#bbb" stroke-width="1.5" stroke-dasharray="5 4"/>
 <rect x="750" y="20" width="200" height="60" rx="8" fill="#eaf6ef" stroke="#2e8b57" stroke-width="1.5"/>
-<text x="850.0" y="44.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">リソースサーバー</text>
-<text x="850.0" y="65.5" font-size="13" text-anchor="middle" fill="#333">API や MCP サーバー</text>
+<text x="850.0" y="44.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">チケットの MCP サーバー</text>
+<text x="850.0" y="65.5" font-size="13" text-anchor="middle" fill="#333">mcp.example.com</text>
 <rect x="20" y="100" width="940" height="84" rx="8" fill="#fffdf3" stroke="#b8860b" stroke-width="1.5" stroke-dasharray="5 4"/>
 <text x="36" y="122" font-size="14" text-anchor="start" fill="#b8860b" font-weight="bold">準備 (最初の 1 回だけ)</text>
 <rect x="400" y="132" width="420" height="38" rx="6" fill="#fff" stroke="#b8860b"/>
-<text x="610" y="156" font-size="14" text-anchor="middle" fill="#333">管理者が「この発行者を信頼する」と登録</text>
+<text x="610" y="156" font-size="14" text-anchor="middle" fill="#333">管理者が「自社専用の発行者を信頼する」と登録</text>
 <rect x="20" y="204" width="940" height="64" rx="8" fill="#fafafa" stroke="#777" stroke-width="1.5" stroke-dasharray="5 4"/>
 <text x="36" y="226" font-size="14" text-anchor="start" fill="#555" font-weight="bold">エージェントを作るとき</text>
 <text x="610" y="246" font-size="14" text-anchor="middle" fill="#555" font-weight="bold">認可サーバーへの登録は不要。何も送らない</text>
@@ -38,7 +39,7 @@
 <text x="490.0" y="560" font-size="14" text-anchor="middle" fill="#2e8b57" font-weight="bold">④ アクセストークン</text>
 <text x="490.0" y="590" font-size="13" text-anchor="middle" fill="#555">短命、更新用トークンなし</text>
 <line x1="374" y1="640" x2="834.0" y2="640.0" stroke="#2b5aa8" stroke-width="2"/><polygon points="846,640 834.0,646.0 834.0,634.0" fill="#2b5aa8"/>
-<text x="730" y="630" font-size="14" text-anchor="middle" fill="#2b5aa8" font-weight="bold">⑤ トークンを付けて API を呼ぶ</text>
+<text x="730" y="630" font-size="14" text-anchor="middle" fill="#2b5aa8" font-weight="bold">⑤ トークンを付けてチケット検索</text>
 <line x1="846" y1="680" x2="386.0" y2="680.0" stroke="#2e8b57" stroke-width="2" stroke-dasharray="5 4"/><polygon points="374,680 386.0,674.0 386.0,686.0" fill="#2e8b57"/>
-<text x="730" y="670" font-size="14" text-anchor="middle" fill="#2e8b57" font-weight="bold">⑥ 結果</text>
+<text x="730" y="670" font-size="14" text-anchor="middle" fill="#2e8b57" font-weight="bold">⑥ チケットの一覧</text>
 </svg>

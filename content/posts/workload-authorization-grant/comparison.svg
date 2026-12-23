@@ -63,7 +63,7 @@
 <line x1="652" y1="480" x2="676.0" y2="480.0" stroke="#2b5aa8" stroke-width="2"/><polygon points="688,480 676.0,486.0 676.0,474.0" fill="#2b5aa8"/>
 <rect x="10" y="562" width="960" height="120" rx="8" fill="#fafafa" stroke="#777" stroke-width="1.5" stroke-dasharray="5 4"/>
 <text x="30" y="588" font-size="15" text-anchor="start" fill="#555" font-weight="bold">比べる対象ではなく、組み合わせるもの</text>
-<text x="30" y="614" font-size="14" text-anchor="start" fill="#333">SPIFFE / WIMSE: 動いているプログラムに身元を与える。WAG を発行してもらうときの身分証になる</text>
+<text x="30" y="614" font-size="14" text-anchor="start" fill="#333">SPIFFE / WIMSE: 動いているプログラムに身元を与える。WAG を発行してもらうときの身元の証明に使える</text>
 <text x="30" y="639" font-size="14" text-anchor="start" fill="#333">Token Exchange: トークンを別のトークンに交換する汎用の部品。WAG や ID-JAG の発行に使える</text>
 <text x="30" y="664" font-size="14" text-anchor="start" fill="#333">DPoP / mTLS: トークンを鍵に紐づけ、盗まれても使えないようにする</text>
 </svg>
