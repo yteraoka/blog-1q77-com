@@ -707,6 +707,18 @@ imageUrl = "https://m.media-amazon.com/images/I/518TzD-5qTL._AC_.jpg"
 categories = ["未分類", "Uncategorized"]
 
 [[products]]
+title = "昭和西川 正規品 ムアツ マットレス シングル(ワイドシングル) 【スタンダード】 レギュラー 高反発 三つ折り 厚さ9cm"
+id = "B0DY3TBCMB"
+imageUrl = "https://m.media-amazon.com/images/I/71zFs61go6L._AC_SL1500_.jpg"
+categories = ["未分類", "Uncategorized"]
+
+[[products]]
+title = "nishikawa【西川】 SEVENDAYS パイル地 敷きパッド シングル 洗える 綿100% 365日使える 1年中使える タオル地 グレー"
+id = "B0DFPPJKB4"
+imageUrl = "https://m.media-amazon.com/images/I/817iL5aewiL._AC_SL1500_.jpg"
+categories = ["未分類", "Uncategorized"]
+
+[[products]]
 title = "[クロックス] サンダル バヤ Baya クロッグ ユニセックス"
 id = "B0B4SDY8V7"
 imageUrl = "https://m.media-amazon.com/images/I/71sQ4F6WXJL._AC_SX500_.jpg"
@@ -830,31 +842,31 @@ categories = ["security", "セキュリティ"]
 title = "アイリスオーヤマ 加湿器 スチーム式(加熱式) 加湿量 260ml タンク容量 2.4L 7畳 AHM-H26B-C アイボリー"
 id = "B0CGTF2NQT"
 imageUrl = "https://m.media-amazon.com/images/I/41JZhAUY6TL._AC_SL1000_.jpg"
-categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+categories = ["未分類", "Uncategorized"]
 
 [[products]]
 title = "【世界最小級掃除機】 SwitchBot ロボット掃除機 K11+ 超小型 高精度マッピング 6000pa強力吸引 水拭き 掃除シート付き 静音"
 id = "B0F7GGN94D"
 imageUrl = "https://m.media-amazon.com/images/I/61l5jpHZpEL._AC_SL1500_.jpg"
-categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+categories = ["未分類", "Uncategorized"]
 
 [[products]]
 title = "UGREEN FineTrack USB-C充電式 紛失防止タグ Appleの「探す」に対応 (iOSのみ) ミニ型 鍵/バッグなど用 4個セット"
 id = "B0FBWDZH2M"
 imageUrl = "https://m.media-amazon.com/images/I/61ELz69S6-L._AC_SL1500_.jpg"
-categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+categories = ["security", "セキュリティ"]
 
 [[products]]
 title = "ロジテックダイレクト スマートタグ 紛失防止 Android Find Hub 電池交換 amine 位置確認 屋外 LGT-LWBETG1BKG"
 id = "B0FM6S95G4"
 imageUrl = "https://m.media-amazon.com/images/I/61BPACfasBL._AC_SL1500_.jpg"
-categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+categories = ["security", "セキュリティ"]
 
 [[products]]
 title = "UGREEN MagFlow 25W Qi2 ワイヤレス充電器 MagSafe対応 マグネット式 超急速充電 過熱保護 薄型軽量マグセーフ充電器"
 id = "B0FWRRT3VF"
 imageUrl = "https://m.media-amazon.com/images/I/51Tjt0XABML._AC_SL1500_.jpg"
-categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+categories = ["未分類", "Uncategorized"]
 
 [[products]]
 title = "マルチクラウドデータベースの教科書 クラウドロックインを乗り越えるデータベースの構築ノウハウ"
@@ -872,19 +884,19 @@ categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
 title = "ペーパータオル 400枚(200組) 6パック ソフトタイプ 2枚重ね EFハンドタオル 日本製紙クレシア (業務用)"
 id = "B0B2WG4HQG"
 imageUrl = "https://m.media-amazon.com/images/I/61AG8G5WlJL._AC_SL1500_.jpg"
-categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+categories = ["未分類", "Uncategorized"]
 
 [[products]]
 title = "3M クリンプロ 歯みがきペースト F1450 シトラスミントフレーバー 90g ×2本 フッ素濃度1450ppm"
 id = "B081CX9MHS"
 imageUrl = "https://m.media-amazon.com/images/I/61rZesl7AGL._AC_SL1416_.jpg"
-categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+categories = ["未分類", "Uncategorized"]
 
 [[products]]
 title = "ITO クレンジングタオル フェイシャルタオル 人気パック"
 id = "B08D5ZB5YM"
 imageUrl = "https://m.media-amazon.com/images/I/71zChm92JBL._AC_SL1500_.jpg"
-categories = ["security", "セキュリティ", "AWS", "Google Cloud"]
+categories = ["未分類", "Uncategorized"]
 
 [[products]]
 title = "レイテンシー　ソフトウェアシステムの応答性を高めるための設計・計測・最適化 (impress top gearシリーズ)"
