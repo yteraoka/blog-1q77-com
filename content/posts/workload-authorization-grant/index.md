@@ -9,7 +9,7 @@ categories:
   - IT
 description: |
   AI エージェントが API キーを共有せずに外部のサービスへアクセスするための仕組み、WAG (Workload Authorization Grant) を調べた。
-  OAuth に詳しくない人にも分かるように、Client Credentials、Workload Identity Federation、SPIFFE、Token Exchange、ID-JAG との違いを図で説明する。
+  OAuth に詳しくない人にも分かるように、Client Credentials、Workload Identity Federation、SPIFFE、Token Exchange、ID-JAG、AWS Credential Daemon などとの違いを図で説明する。
 ---
 
 2026 年 12 月 8 日、Anthropic が [Workload Authorization Grant (WAG)](https://claude.com/ja/resources/articles/workload-authorization-grant) への対応を発表しました。
@@ -226,7 +226,7 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer
 - **誰が** 身元を保証するのか
 - 接続先に **何を登録しておく** 必要があるのか
 
-{{< figure src="comparison.svg" alt="4 つの仕組みの比較図。Client Credentials は、プログラム自身が保管する client_id と秘密情報を接続先の認可サーバーに渡し、登録したプログラムとしてアクセスする。プログラムごとの登録が必要。クラウドの WIF は、CI などが署名した JWT をクラウドのトークンサービスに渡し、CI のジョブなどとしてアクセスする。発行者と条件を登録する。WAG は、プラットフォームが署名した共通形式の JWT を接続先の認可サーバーに渡し、エージェント自身としてアクセスする。発行者を 1 回登録する。ID-JAG は、会社の IdP がユーザーのログインを元に署名した JWT を渡し、ログインしたユーザーの代理でアクセスする。IdP とクライアントを登録する。SPIFFE と WIMSE、Token Exchange、DPoP と mTLS は組み合わせて使うもの。" >}}
+{{< figure src="comparison.svg" alt="4 つの仕組みの比較図。Client Credentials は、プログラム自身が保管する client_id と秘密情報を接続先の認可サーバーに渡し、登録したプログラムとしてアクセスする。プログラムごとの登録が必要。クラウドの WIF は、CI などが署名した JWT をクラウドのトークンサービスに渡し、CI のジョブなどとしてアクセスする。発行者と条件を登録する。WAG は、プラットフォームが署名した共通形式の JWT を接続先の認可サーバーに渡し、エージェント自身としてアクセスする。発行者を 1 回登録する。ID-JAG は、会社の IdP がユーザーのログインを元に署名した JWT を渡し、ログインしたユーザーの代理でアクセスする。IdP とクライアントを登録する。SPIFFE と WIMSE、Token Exchange、DPoP と mTLS、AWS Credential Daemon は、役割が違うもの。" >}}
 
 | 仕組み | 誰としてアクセスするか | 身元を保証するもの | 接続先への登録 |
 |---|---|---|---|
@@ -369,12 +369,51 @@ WAG は「誰にトークンを発行するか」、DPoP は「発行したト�
 今の WAG は、**持っている人なら誰でも使える** Bearer 方式です。
 DPoP のような方法で守りを強くするかどうかは、ドラフトの未解決の課題に挙がっています。
 
+### AWS Credential Daemon (credsd) との違い: 鍵を守るか、鍵を配らないか
+
+AWS Credential Daemon (credsd) は、開発者の PC で動き、AWS などの認証情報を預かる常駐プロセスです。
+詳しくは [credsd の記事]({{< ref "aws-credential-daemon" >}})に書きました。
+
+「AI エージェントに長期間使える秘密情報を渡さず、短命なものだけを渡す」という目的は、WAG とよく似ています。
+違うのは、秘密情報の扱い方と、動く場所です。
+
+- **credsd** は、アクセスキーや SSO のセッションなど、**すでにある長期の秘密情報を安全に保管する**。必要なときに、期限付きの認証情報に交換して渡す
+- **WAG** は、**接続先ごとの長期の秘密情報をなくす**。プラットフォームが署名した JWT で、エージェントの身元を接続先に示す
+
+| | WAG | credsd |
+|---|---|---|
+| 種類 | 組織をまたぐやり取りの仕様 | 1 台のマシンの中で動くソフトウェア |
+| 主な場面 | プラットフォーム上で動くエージェント | 開発者の PC で動く AWS CLI や AI コーディングエージェント |
+| 主な接続先 | SaaS や MCP サーバー | AWS |
+| 接続先の対応 | 認可サーバーの対応が必要 | AWS 側は今のまま使える |
+| 接続先から見えるもの | どのエージェントか | どのロールやユーザーか |
+| 長期の秘密情報 | エージェントは持たない | daemon が暗号化して持つ |
+
+具体的には、次のように使い分けます。
+
+- 自分の PC の Claude Code に、S3 のログを調べてもらう: **credsd**。`~/.aws/` に平文のキーを置かず、エージェント用に権限を絞った認証情報を渡せる
+- Managed Agents の振り分けエージェントに、チケットを読んでもらう: **WAG**。そこに開発者の PC はなく、預ける長期のキーもない
+
+エージェントを区別できるかどうかも違います。
+credsd は、要求してきたプロセスを uid で確認しますが、同じユーザーで動くプロセスどうしは区別しません。
+エージェントらしいプロセスからの要求は手元のログに残りますが、v0.4.0 のソースコードを見る限り、その判定結果を AWS に送る処理はありません。
+AWS 側でも区別したければ、エージェント専用のロールを用意します。
+WAG なら、どのエージェントなのかが `sub` で接続先に伝わります。
+
+なお、credsd にも `jwt-bearer` という種類があり、名前だけ見ると WAG に使えそうに思えます。
+v0.4.0 のドキュメントとソースコードを確認したところ、これは **手元にある JWT を預かって認可サーバーに送る** 実験的な機能でした。
+配布されているビルドでは無効で、WAG を発行する機能はありません。
+WAG は発行から短時間で切れるので、ファイルに保存して預ける使い方には向きません。
+
 ## どれを使えばよいのか
 
 {{< figure src="how-to-choose.svg" alt="仕組みの選び方のフローチャート。ユーザーの権限でアクセスする場合、会社の IdP で SSO していて接続先も対応していれば ID-JAG、そうでなければ認可コードフロー。プログラム自身の権限でアクセスする場合、接続先が AWS や Google Cloud などのクラウドならクラウドの WIF。それ以外で、SaaS や MCP サーバーが WAG に対応していれば WAG、対応していなければ Client Credentials。" >}}
 
 最初に考えるのは「誰の権限で動くべきか」です。
 ここを決めれば、候補はかなり絞れます。
+
+このフローチャートは、接続先とのやり取りの方式を選ぶためのものです。
+手元の PC で長期の秘密情報をどう保管するかは別の話で、そこは credsd のようなツールの担当です。
 
 WAG に対応した接続先は、まだ多くありません。
 対応していなければ、エージェントごとに Client Credentials のクライアントを分けるだけでも、1 つの API キーを共有するよりは改善します。
@@ -447,6 +486,7 @@ Managed Agents 用の確認手順では、Claude Tag のトークンは通りま
 - エージェントを 1 つずつ登録しなくても、1 つずつ区別して権限を決められる
 - 土台は JWT Bearer Grant、考え方はクラウドの WIF と同じ。それを SaaS や MCP サーバーでも使えるように、共通の形式にした
 - ID-JAG との違いは「エージェント自身」か「ユーザーの代理」か
+- credsd は開発者の PC で長期の秘密情報を守るもの、WAG は接続先ごとの長期の秘密情報をなくすもの
 - 発行者を信頼する仕組みなので、テナントの確認と、必要な分だけの権限が重要
 - まだドラフトとベータの段階。今すぐ全面的に頼るより、API キーを共有しているところを洗い出しておくのがよさそう
 
@@ -464,4 +504,5 @@ MCP サーバーを公開している側にとっても、新しく対応する�
 - [RFC 7523: JWT Profile for OAuth 2.0 Client Authentication and Authorization Grants](https://www.rfc-editor.org/rfc/rfc7523)
 - [RFC 8693: OAuth 2.0 Token Exchange](https://www.rfc-editor.org/rfc/rfc8693)
 - [SPIFFE](https://spiffe.io/) / [IETF WIMSE Working Group](https://datatracker.ietf.org/wg/wimse/about/)
+- [aws/credential-daemon](https://github.com/aws/credential-daemon) ([Overview](https://github.com/aws/credential-daemon/blob/v0.4.0/docs/overview.md) / [Command reference](https://github.com/aws/credential-daemon/blob/v0.4.0/docs/reference/commands.md))
 - [OpenID Connect in GitHub Actions](https://docs.github.com/actions/concepts/security/openid-connect)

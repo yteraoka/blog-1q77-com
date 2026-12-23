@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="980" height="700" viewBox="0 0 980 700" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP','Yu Gothic',Meiryo,sans-serif">
-<rect width="980" height="700" rx="12" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="725" viewBox="0 0 980 725" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP','Yu Gothic',Meiryo,sans-serif">
+<rect width="980" height="725" rx="12" fill="#fff"/>
 <text x="95.0" y="40" font-size="15" text-anchor="middle" fill="#555" font-weight="bold">仕組み</text>
 <text x="315.0" y="40" font-size="15" text-anchor="middle" fill="#555" font-weight="bold">身元を示すもの</text>
 <text x="565.0" y="40" font-size="15" text-anchor="middle" fill="#555" font-weight="bold">受け取る相手</text>
@@ -61,9 +61,10 @@
 <text x="825.0" y="495.5" font-size="13" text-anchor="middle" fill="#333">IdP とクライアントを登録</text>
 <line x1="442" y1="480" x2="466.0" y2="480.0" stroke="#2b5aa8" stroke-width="2"/><polygon points="478,480 466.0,486.0 466.0,474.0" fill="#2b5aa8"/>
 <line x1="652" y1="480" x2="676.0" y2="480.0" stroke="#2b5aa8" stroke-width="2"/><polygon points="688,480 676.0,486.0 676.0,474.0" fill="#2b5aa8"/>
-<rect x="10" y="562" width="960" height="120" rx="8" fill="#fafafa" stroke="#777" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="30" y="588" font-size="15" text-anchor="start" fill="#555" font-weight="bold">比べる対象ではなく、組み合わせるもの</text>
+<rect x="10" y="562" width="960" height="146" rx="8" fill="#fafafa" stroke="#777" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="30" y="588" font-size="15" text-anchor="start" fill="#555" font-weight="bold">役割が違うもの (組み合わせて使えることもある)</text>
 <text x="30" y="614" font-size="14" text-anchor="start" fill="#333">SPIFFE / WIMSE: 動いているプログラムに身元を与える。WAG を発行してもらうときの身元の証明に使える</text>
 <text x="30" y="639" font-size="14" text-anchor="start" fill="#333">Token Exchange: トークンを別のトークンに交換する汎用の部品。WAG や ID-JAG の発行に使える</text>
 <text x="30" y="664" font-size="14" text-anchor="start" fill="#333">DPoP / mTLS: トークンを鍵に紐づけ、盗まれても使えないようにする</text>
+<text x="30" y="689" font-size="14" text-anchor="start" fill="#333">AWS Credential Daemon: 開発者の PC で長期の秘密情報を預かり、期限付きの認証情報に換えて渡す</text>
 </svg>
