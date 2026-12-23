@@ -68,10 +68,6 @@ OpenAI と Yubico の提携による [ChatGPT ユーザー向けの特典](https
 Yubico は「期間限定」と案内しています。
 価格や対象の条件は、[OpenAI のヘルプ](https://help.openai.com/en/articles/20001269-openai-yubico-yubikey-bundle)で確認してください。
 
-このセットは FIDO2 / WebAuthn 向けに設定された専用モデルで、通常の YubiKey 5 シリーズとは少し違います。
-[購入した人のレビュー (韓国語)](https://cslab.cloudsecuritylab.co.kr/6194)によると、OTP の機能はありません。
-この記事で紹介する使い方は FIDO だけなので影響しませんが、OTP などの機能も使いたい場合は、通常の 5 シリーズを選んだほうがよさそうです。
-
 ## 設定する前に
 
 ### 必ず 2 本とも登録する
