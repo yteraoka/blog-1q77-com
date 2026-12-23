@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="700" viewBox="0 0 980 700" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP','Yu Gothic',Meiryo,sans-serif">
+<rect width="980" height="700" rx="12" fill="#fff"/>
+<text x="95.0" y="40" font-size="15" text-anchor="middle" fill="#555" font-weight="bold">仕組み</text>
+<text x="315.0" y="40" font-size="15" text-anchor="middle" fill="#555" font-weight="bold">身元を示すもの</text>
+<text x="565.0" y="40" font-size="15" text-anchor="middle" fill="#555" font-weight="bold">受け取る相手</text>
+<text x="825.0" y="40" font-size="15" text-anchor="middle" fill="#555" font-weight="bold">アクセスの主体 / 事前の準備</text>
+<rect x="10" y="60" width="960" height="108" rx="8" fill="#fff" stroke="#777" stroke-width="1"/>
+<rect x="20" y="74" width="150" height="80" rx="8" fill="#f4f4f4" stroke="#777" stroke-width="1.5"/>
+<text x="95.0" y="108.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">Client</text>
+<text x="95.0" y="130.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">Credentials</text>
+<rect x="190" y="74" width="250" height="80" rx="8" fill="#f4f4f4" stroke="#777" stroke-width="1.5"/>
+<text x="315.0" y="108.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">client_id と秘密情報</text>
+<text x="315.0" y="129.5" font-size="13" text-anchor="middle" fill="#333">プログラム自身が保管</text>
+<rect x="480" y="74" width="170" height="80" rx="8" fill="#f4f4f4" stroke="#777" stroke-width="1.5"/>
+<text x="565.0" y="108.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">接続先の</text>
+<text x="565.0" y="129.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">認可サーバー</text>
+<rect x="690" y="74" width="270" height="80" rx="8" fill="#f4f4f4" stroke="#777" stroke-width="1.5"/>
+<text x="825.0" y="108.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">登録したプログラム</text>
+<text x="825.0" y="129.5" font-size="13" text-anchor="middle" fill="#333">プログラムごとに登録</text>
+<line x1="442" y1="114" x2="466.0" y2="114.0" stroke="#777" stroke-width="2"/><polygon points="478,114 466.0,120.0 466.0,108.0" fill="#777"/>
+<line x1="652" y1="114" x2="676.0" y2="114.0" stroke="#777" stroke-width="2"/><polygon points="688,114 676.0,120.0 676.0,108.0" fill="#777"/>
+<rect x="10" y="182" width="960" height="108" rx="8" fill="#fff" stroke="#b8860b" stroke-width="1"/>
+<rect x="20" y="196" width="150" height="80" rx="8" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
+<text x="95.0" y="241.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">クラウドの WIF</text>
+<rect x="190" y="196" width="250" height="80" rx="8" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
+<text x="315.0" y="230.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">CI などが署名した JWT</text>
+<text x="315.0" y="251.5" font-size="13" text-anchor="middle" fill="#333">形式は発行元ごとに違う</text>
+<rect x="480" y="196" width="170" height="80" rx="8" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
+<text x="565.0" y="230.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">クラウドの</text>
+<text x="565.0" y="251.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">トークンサービス</text>
+<rect x="690" y="196" width="270" height="80" rx="8" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
+<text x="825.0" y="230.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">CI のジョブなど</text>
+<text x="825.0" y="251.5" font-size="13" text-anchor="middle" fill="#333">発行者と条件を登録</text>
+<line x1="442" y1="236" x2="466.0" y2="236.0" stroke="#b8860b" stroke-width="2"/><polygon points="478,236 466.0,242.0 466.0,230.0" fill="#b8860b"/>
+<line x1="652" y1="236" x2="676.0" y2="236.0" stroke="#b8860b" stroke-width="2"/><polygon points="688,236 676.0,242.0 676.0,230.0" fill="#b8860b"/>
+<rect x="10" y="304" width="960" height="108" rx="8" fill="#fff" stroke="#2e8b57" stroke-width="2"/>
+<rect x="20" y="318" width="150" height="80" rx="8" fill="#eaf6ef" stroke="#2e8b57" stroke-width="1.5"/>
+<text x="95.0" y="363.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">WAG</text>
+<rect x="190" y="318" width="250" height="80" rx="8" fill="#eaf6ef" stroke="#2e8b57" stroke-width="1.5"/>
+<text x="315.0" y="352.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">プラットフォームが署名した JWT</text>
+<text x="315.0" y="373.5" font-size="13" text-anchor="middle" fill="#333">形式は共通 (oauth-wag+jwt)</text>
+<rect x="480" y="318" width="170" height="80" rx="8" fill="#eaf6ef" stroke="#2e8b57" stroke-width="1.5"/>
+<text x="565.0" y="352.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">接続先の</text>
+<text x="565.0" y="373.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">認可サーバー</text>
+<rect x="690" y="318" width="270" height="80" rx="8" fill="#eaf6ef" stroke="#2e8b57" stroke-width="1.5"/>
+<text x="825.0" y="352.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">エージェント自身</text>
+<text x="825.0" y="373.5" font-size="13" text-anchor="middle" fill="#333">発行者を 1 回登録</text>
+<line x1="442" y1="358" x2="466.0" y2="358.0" stroke="#2e8b57" stroke-width="2"/><polygon points="478,358 466.0,364.0 466.0,352.0" fill="#2e8b57"/>
+<line x1="652" y1="358" x2="676.0" y2="358.0" stroke="#2e8b57" stroke-width="2"/><polygon points="688,358 676.0,364.0 676.0,352.0" fill="#2e8b57"/>
+<rect x="10" y="426" width="960" height="108" rx="8" fill="#fff" stroke="#2b5aa8" stroke-width="1"/>
+<rect x="20" y="440" width="150" height="80" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1.5"/>
+<text x="95.0" y="485.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">ID-JAG</text>
+<rect x="190" y="440" width="250" height="80" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1.5"/>
+<text x="315.0" y="474.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">会社の IdP が署名した JWT</text>
+<text x="315.0" y="495.5" font-size="13" text-anchor="middle" fill="#333">ユーザーのログインが元になる</text>
+<rect x="480" y="440" width="170" height="80" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1.5"/>
+<text x="565.0" y="474.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">接続先の</text>
+<text x="565.0" y="495.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">認可サーバー</text>
+<rect x="690" y="440" width="270" height="80" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1.5"/>
+<text x="825.0" y="474.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">ログインしたユーザー</text>
+<text x="825.0" y="495.5" font-size="13" text-anchor="middle" fill="#333">IdP とクライアントを登録</text>
+<line x1="442" y1="480" x2="466.0" y2="480.0" stroke="#2b5aa8" stroke-width="2"/><polygon points="478,480 466.0,486.0 466.0,474.0" fill="#2b5aa8"/>
+<line x1="652" y1="480" x2="676.0" y2="480.0" stroke="#2b5aa8" stroke-width="2"/><polygon points="688,480 676.0,486.0 676.0,474.0" fill="#2b5aa8"/>
+<rect x="10" y="562" width="960" height="120" rx="8" fill="#fafafa" stroke="#777" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="30" y="588" font-size="15" text-anchor="start" fill="#555" font-weight="bold">比べる対象ではなく、組み合わせるもの</text>
+<text x="30" y="614" font-size="14" text-anchor="start" fill="#333">SPIFFE / WIMSE: 動いているプログラムに身元を与える。WAG を発行してもらうときの身分証になる</text>
+<text x="30" y="639" font-size="14" text-anchor="start" fill="#333">Token Exchange: トークンを別のトークンに交換する汎用の部品。WAG や ID-JAG の発行に使える</text>
+<text x="30" y="664" font-size="14" text-anchor="start" fill="#333">DPoP / mTLS: トークンを鍵に紐づけ、盗まれても使えないようにする</text>
+</svg>
