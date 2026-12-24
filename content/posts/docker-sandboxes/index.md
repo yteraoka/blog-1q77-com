@@ -12,6 +12,8 @@ description: |
   これまでのコンテナや Docker Desktop と何が違うのか、何が守られて何が守られないのか、Mac と Windows でどう使い始めるのかを整理する。
 ---
 
+この記事は [3-shake Advent Calendar 2026](https://qiita.com/advent-calendar/2026/3-shake) シリーズ 3 の 17 日目の記事です。
+
 [Docker Sandboxes](https://docs.docker.com/sandboxes/) は、Claude Code や Codex などの AI コーディングエージェントを、専用の microVM の中で動かすためのツールです。
 `sbx` というコマンドで操作します。
 
