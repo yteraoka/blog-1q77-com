@@ -12,6 +12,8 @@ categories:
   - Home IT
 ---
 
+この記事は [3-shake Advent Calendar 2026](https://qiita.com/advent-calendar/2026/3-shake) シリーズ 3 の 19 日目の記事です。
+
 X でこのポストを見て驚きました。
 
 {{< x user="hasegaw" id="2131946564121993525" >}}

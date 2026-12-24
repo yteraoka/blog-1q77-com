@@ -13,6 +13,8 @@ description: |
   2026 年 12 月に gh CLI で既定になった期限付きトークンとの違いも整理した。
 ---
 
+この記事は [3-shake Advent Calendar 2026](https://qiita.com/advent-calendar/2026/3-shake) シリーズ 3 の 21 日目の記事です。
+
 X でこんなポストを見かけました。
 
 {{< x user="ryansdwilson" id="2134361057988653508" >}}

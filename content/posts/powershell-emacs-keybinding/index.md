@@ -11,6 +11,8 @@ description: |
   PSReadLine の EditMode を Emacs にして PowerShell でも Ctrl-A や Ctrl-E, Ctrl-R を使えるようにする
 ---
 
+この記事は [3-shake Advent Calendar 2026](https://qiita.com/advent-calendar/2026/3-shake) シリーズ 3 の 20 日目の記事です。
+
 普段は mac や Linux の Bash / Zsh を使っていて、たまに Windows の PowerShell を触ると
 `Ctrl-A` で行頭に行けない、`Ctrl-K` で行末まで消せない、`Ctrl-W` で単語を消せない、と指が混乱します。
 

@@ -12,6 +12,8 @@ description: |
   OpenAI のアカウントがあると割引で買える 2 本セットを購入したので、1Password、Google、Apple での設定手順と、設定する前に知っておきたいことをまとめる。
 ---
 
+この記事は [3-shake Advent Calendar 2026](https://qiita.com/advent-calendar/2026/3-shake) シリーズ 3 の 25 日目の記事です。
+
 AI を使った攻撃で、多くのサイトが被害を受けています。
 このブログの[セキュリティ週間まとめ]({{< ref "security-weekly-2026-12-20" >}})でも、侵害や情報漏えいの話題が続いています。
 
