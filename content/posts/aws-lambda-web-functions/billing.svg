@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="520" viewBox="0 0 980 520" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP','Yu Gothic',Meiryo,sans-serif">
+<rect width="980" height="520" rx="12" fill="#fff"/>
+<text x="30" y="42" font-size="18" font-weight="bold" fill="#1d3f7a">Web Adapter (Event Functions)</text>
+<text x="950" y="42" font-size="14" text-anchor="end" fill="#333">1 環境で 1 件ずつ。処理中だけ課金</text>
+<g fill="#eef3fb" stroke="#2b5aa8" stroke-width="1.5">
+<rect x="130" y="60" width="820" height="40" rx="6"/><rect x="130" y="108" width="820" height="40" rx="6"/><rect x="130" y="156" width="820" height="40" rx="6"/>
+</g>
+<g font-size="14" fill="#333"><text x="30" y="85">環境 1</text><text x="30" y="133">環境 2</text><text x="30" y="181">環境 3</text></g>
+<g fill="#2b5aa8"><rect x="150" y="66" width="230" height="28" rx="4"/><rect x="170" y="114" width="230" height="28" rx="4"/><rect x="190" y="162" width="230" height="28" rx="4"/></g>
+<g font-size="13" fill="#fff" text-anchor="middle"><text x="265" y="85">リクエスト 1 (待ち時間も課金)</text><text x="285" y="133">リクエスト 2 (待ち時間も課金)</text><text x="305" y="181">リクエスト 3 (待ち時間も課金)</text></g>
+<g font-size="13" fill="#666" text-anchor="middle"><text x="680" y="85">凍結: 課金されない</text><text x="680" y="133">凍結: 課金されない</text><text x="680" y="181">凍結: 課金されない</text></g>
+<line x1="30" y1="222" x2="950" y2="222" stroke="#ccc" stroke-dasharray="5 4"/>
+<text x="30" y="258" font-size="18" font-weight="bold" fill="#1f6b41">Web Functions</text>
+<text x="950" y="258" font-size="14" text-anchor="end" fill="#333">1 環境で同時に処理。CPU とメモリを別々に課金</text>
+<text x="30" y="326" font-size="14" fill="#333">環境 1</text>
+<rect x="130" y="276" width="820" height="100" rx="6" fill="#eaf6ee" stroke="#2e8b57" stroke-width="1.5"/>
+<g fill="#fff" stroke="#2e8b57" stroke-width="1.5"><rect x="150" y="284" width="230" height="24" rx="4"/><rect x="170" y="314" width="230" height="24" rx="4"/><rect x="190" y="344" width="230" height="24" rx="4"/></g>
+<g font-size="13" fill="#1f6b41" text-anchor="middle"><text x="265" y="301">リクエスト 1</text><text x="285" y="331">リクエスト 2</text><text x="305" y="361">リクエスト 3</text></g>
+<text x="680" y="331" font-size="13" fill="#333" text-anchor="middle">リクエストがなくても動き続ける (実測で約 5〜7 分)</text>
+<g font-size="14" fill="#333"><text x="30" y="411">CPU 課金</text><text x="30" y="451">メモリ課金</text></g>
+<g fill="#d9822b"><rect x="150" y="396" width="14" height="22"/><rect x="170" y="396" width="14" height="22"/><rect x="190" y="396" width="14" height="22"/><rect x="366" y="396" width="14" height="22"/><rect x="386" y="396" width="14" height="22"/><rect x="406" y="396" width="14" height="22"/></g>
+<text x="436" y="412" font-size="13" fill="#333">使った時間だけ</text>
+<rect x="130" y="436" width="820" height="22" rx="3" fill="#c0392b"/>
+<text x="540" y="452" font-size="13" fill="#fff" text-anchor="middle">環境が消えるまでずっと</text>
+<line x1="130" y1="484" x2="938" y2="484" stroke="#555" stroke-width="2"/><polygon points="950,484 938,478 938,490" fill="#555"/>
+<text x="950" y="507" font-size="13" text-anchor="end" fill="#555">時間 (長さは実際の比率ではない)</text>
+</svg>
