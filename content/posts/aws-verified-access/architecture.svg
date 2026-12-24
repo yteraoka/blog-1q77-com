@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="470" viewBox="0 0 980 470" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP','Yu Gothic',Meiryo,sans-serif">
+<rect width="980" height="470" rx="12" fill="#fff"/>
+<rect x="20" y="160" width="210" height="80" rx="8" fill="#eaf6ee" stroke="#2e8b57" stroke-width="2"/>
+<text x="125.0" y="206" font-size="15" text-anchor="middle" fill="#1f6b41" font-weight="bold">Web アプリの利用者</text>
+<text x="125.0" y="228" font-size="13" text-anchor="middle" fill="#333">ブラウザだけ</text>
+<rect x="20" y="280" width="210" height="80" rx="8" fill="#eaf6ee" stroke="#2e8b57" stroke-width="2"/>
+<text x="125.0" y="326" font-size="15" text-anchor="middle" fill="#1f6b41" font-weight="bold">SSH や DB の利用者</text>
+<text x="125.0" y="348" font-size="13" text-anchor="middle" fill="#333">Connectivity Client が必要</text>
+<rect x="350" y="160" width="250" height="200" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="2"/>
+<text x="475.0" y="234" font-size="15" text-anchor="middle" fill="#1d3f7a" font-weight="bold">Verified Access</text>
+<text x="475.0" y="256" font-size="13" text-anchor="middle" fill="#333">アクセスのたびに判定</text>
+<text x="475.0" y="278" font-size="13" text-anchor="middle" fill="#333"></text>
+<text x="475.0" y="300" font-size="13" text-anchor="middle" fill="#333">Cedar で書いたポリシーと</text>
+<text x="475.0" y="322" font-size="13" text-anchor="middle" fill="#333">利用者・端末の情報を照合</text>
+<rect x="300" y="30" width="170" height="76" rx="8" fill="#fff8dc" stroke="#d4b106" stroke-width="2"/>
+<text x="385.0" y="74" font-size="15" text-anchor="middle" fill="#7a6500" font-weight="bold">IdP</text>
+<text x="385.0" y="96" font-size="13" text-anchor="middle" fill="#333">利用者の情報</text>
+<rect x="490" y="30" width="220" height="76" rx="8" fill="#fff8dc" stroke="#d4b106" stroke-width="2"/>
+<text x="600.0" y="74" font-size="15" text-anchor="middle" fill="#7a6500" font-weight="bold">端末管理サービス</text>
+<text x="600.0" y="96" font-size="13" text-anchor="middle" fill="#333">CrowdStrike / Jamf / JumpCloud</text>
+<rect x="350" y="404" width="250" height="48" rx="8" fill="#f4f4f4" stroke="#888" stroke-width="2"/>
+<text x="475.0" y="444" font-size="15" text-anchor="middle" fill="#444" font-weight="bold">S3 / CloudWatch Logs / Firehose</text>
+<rect x="730" y="126" width="230" height="268" rx="8" fill="#f7f9fc" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="845" y="150" font-size="14" text-anchor="middle" fill="#555" font-weight="bold">VPC (外部に公開しない)</text>
+<rect x="746" y="164" width="198" height="44" rx="6" fill="#fff" stroke="#2b5aa8" stroke-width="1.5"/><text x="845" y="191" font-size="13" text-anchor="middle" fill="#333">内部 ALB / NLB</text>
+<rect x="746" y="220" width="198" height="44" rx="6" fill="#fff" stroke="#2b5aa8" stroke-width="1.5"/><text x="845" y="247" font-size="13" text-anchor="middle" fill="#333">ネットワークインターフェイス</text>
+<rect x="746" y="276" width="198" height="44" rx="6" fill="#fff" stroke="#2b5aa8" stroke-width="1.5"/><text x="845" y="303" font-size="13" text-anchor="middle" fill="#333">RDS (TCP のみ)</text>
+<rect x="746" y="332" width="198" height="44" rx="6" fill="#fff" stroke="#2b5aa8" stroke-width="1.5"/><text x="845" y="359" font-size="13" text-anchor="middle" fill="#333">CIDR の範囲 (TCP のみ)</text>
+<g stroke="#555" stroke-width="2" fill="#555">
+<line x1="230" y1="200" x2="338" y2="200"/><polygon points="348,200 336,194 336,206"/>
+<line x1="230" y1="320" x2="338" y2="320"/><polygon points="348,320 336,314 336,326"/>
+<line x1="600" y1="260" x2="716" y2="260"/><polygon points="728,260 716,254 716,266"/>
+<line x1="410" y1="106" x2="410" y2="148"/><polygon points="410,158 404,146 416,146"/>
+<line x1="545" y1="106" x2="545" y2="148"/><polygon points="545,158 539,146 551,146"/>
+<line x1="475" y1="360" x2="475" y2="392"/><polygon points="475,402 469,390 481,390"/>
+</g>
+<text x="289" y="190" font-size="12" text-anchor="middle" fill="#555">HTTPS</text>
+<text x="289" y="310" font-size="12" text-anchor="middle" fill="#555">TCP (トンネル)</text>
+<text x="664" y="250" font-size="12" text-anchor="middle" fill="#555">許可した通信だけ</text>
+<text x="487" y="386" font-size="12" fill="#555">許可も拒否も記録</text>
+</svg>
