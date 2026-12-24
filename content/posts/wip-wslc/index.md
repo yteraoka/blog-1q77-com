@@ -1,6 +1,6 @@
 ---
 title: "WSL コンテナを dip のように使う wip は誰に向いているのか"
-date: 2026-12-24T13:00:00+09:00
+date: 2026-12-15T09:00:00+09:00
 draft: false
 tags: ["WSL", "wslc", "Docker Compose", "Windows"]
 image: cover.png
@@ -11,6 +11,8 @@ description: |
   Docker Desktop を使わずに WSL の標準機能だけで Linux コンテナを動かせるようになったが、wslc コマンドはまだ Compose に対応していない。
   その隙間を埋める wip という CLI について、ドキュメントとソースコードを読んで、何ができて、どんな人のどんな作業に向いているのかを調べた。
 ---
+
+この記事は [3-shake Advent Calendar 2026](https://qiita.com/advent-calendar/2026/3-shake) シリーズ 3 の 15 日目の記事です。
 
 [wip](https://github.com/slidict/wip) は、Windows の WSL コンテナ (WSLC) を使った開発を楽にする CLI です。
 どのようなツールで、どんな人のどんな作業に向いているのかを調べました。
@@ -53,6 +55,7 @@ Microsoft は `wslc compose` を開発中ですが、2026-12-03 の時点で担�
 
 [dip](https://github.com/bibendi/dip) という、Docker Compose での開発を楽にするツールがあります。
 `docker compose run --rm app bundle exec rspec` のような長いコマンドに名前を付け、`dip rspec` で実行できるようにするものです。
+詳しくは [13 日目の dip の記事]({{< ref "dip-introduction" >}})で紹介しました。
 `wip` は、その WSLC 版を目指して作られています。
 
 `wip` は `wslc` のコマンドを組み立てて呼び出すだけで、常駐するプロセスはありません。
@@ -317,3 +320,4 @@ Docker Compose があっても dip を使う人がいるのと同じ関係です
 - [WSL container (Microsoft Learn)](https://learn.microsoft.com/en-us/windows/wsl/wsl-container)
 - [Compose support in WSLc (microsoft/WSL#40948)](https://github.com/microsoft/WSL/issues/40948)
 - [bibendi/dip](https://github.com/bibendi/dip)
+- [Docker Compose での開発コマンドを短くする dip の紹介]({{< ref "dip-introduction" >}})

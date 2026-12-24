@@ -16,7 +16,7 @@ description: |
 
 [wip](https://github.com/slidict/wip) という WSL コンテナ用のツールを調べていたら、「[dip](https://github.com/bibendi/dip) のようなワークフロー」と説明されていました。
 その dip を知らなかったので、どんなツールなのか調べて、実際に動かしてみました。
-`wip` については、15 日目の記事で紹介します。
+`wip` については、[15 日目の記事]({{< ref "wip-wslc" >}})で紹介します。
 
 先に結論を書いておきます。
 
@@ -238,7 +238,7 @@ README に並べた手順を `provision` に移せば、手順書が古くなっ
 | DB だけコンテナで、アプリケーションは手元で直接動かす | `docker compose up -d` で十分 |
 | Ruby を入れたくない | Make や [just](https://github.com/casey/just)、シェルスクリプト |
 | エディタの補完やデバッガもコンテナの中で動かしたい | [Dev Containers](https://containers.dev/) |
-| Docker ではなく WSL コンテナを使う | `wip` |
+| Docker ではなく WSL コンテナを使う | [wip]({{< ref "wip-wslc" >}}) |
 | 本番環境で動かす | dip は開発用なので対象外 |
 
 正直なところ、短い名前を付けるだけなら Makefile でもできます。
