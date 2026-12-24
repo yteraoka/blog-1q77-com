@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="500" viewBox="0 0 980 500" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP','Yu Gothic',Meiryo,sans-serif">
+<defs>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2b5aa8"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e8b57"/></marker>
+</defs>
+<rect width="980" height="500" rx="12" fill="#fff"/>
+<rect x="20" y="30" width="220" height="220" rx="8" fill="#f7f9fc" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="130" y="58" font-size="15" text-anchor="middle" fill="#555" font-weight="bold">自分の端末</text>
+<rect x="40" y="80" width="180" height="150" rx="8" fill="#fff" stroke="#2b5aa8" stroke-width="2"/>
+<text x="130" y="112" font-size="15" text-anchor="middle" fill="#1d3f7a" font-weight="bold">1Password アプリ</text>
+<text x="130" y="158" font-size="14" text-anchor="middle" fill="#2b5aa8" font-weight="bold">2. 承認</text>
+<text x="130" y="182" font-size="13" text-anchor="middle" fill="#333">使うアイテムを選ぶ</text>
+<rect x="400" y="30" width="340" height="220" rx="8" fill="#f7f9fc" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="570" y="58" font-size="15" text-anchor="middle" fill="#555" font-weight="bold">エージェントの事業者のクラウド</text>
+<rect x="416" y="80" width="140" height="150" rx="8" fill="#fff" stroke="#2b5aa8" stroke-width="2"/>
+<text x="486" y="112" font-size="15" text-anchor="middle" fill="#1d3f7a" font-weight="bold">エージェント</text>
+<text x="486" y="158" font-size="13" text-anchor="middle" fill="#333">パスワードは</text>
+<text x="486" y="178" font-size="13" text-anchor="middle" fill="#333">受け取らない</text>
+<rect x="580" y="80" width="144" height="150" rx="8" fill="#fff" stroke="#2e8b57" stroke-width="2"/>
+<text x="652" y="112" font-size="15" text-anchor="middle" fill="#1f6b41" font-weight="bold">ブラウザ</text>
+<rect x="592" y="140" width="120" height="66" rx="8" fill="#edf7f1" stroke="#2e8b57"/>
+<text x="652" y="168" font-size="13" text-anchor="middle" fill="#333">1Password の</text>
+<text x="652" y="188" font-size="13" text-anchor="middle" fill="#333">拡張機能</text>
+<rect x="850" y="80" width="110" height="150" rx="8" fill="#fff" stroke="#777" stroke-width="2"/>
+<text x="905" y="150" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">Web</text>
+<text x="905" y="172" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">サイト</text>
+<rect x="400" y="360" width="340" height="120" rx="8" fill="#f7f9fc" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="570" y="386" font-size="15" text-anchor="middle" fill="#555" font-weight="bold">1Password</text>
+<rect x="416" y="400" width="308" height="62" rx="8" fill="#fff8dc" stroke="#d4b106"/>
+<text x="570" y="426" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">エンクレーブ (隔離環境)</text>
+<text x="570" y="448" font-size="13" text-anchor="middle" fill="#333">承認されたアイテムだけを復号</text>
+<line x1="414" y1="150" x2="224" y2="150" stroke="#2b5aa8" stroke-width="2" marker-end="url(#b)"/>
+<text x="320" y="118" font-size="14" text-anchor="middle" fill="#2b5aa8" font-weight="bold">1. 要求</text>
+<text x="320" y="138" font-size="13" text-anchor="middle" fill="#333">ログインしたい</text>
+<line x1="486" y1="232" x2="486" y2="398" stroke="#2b5aa8" stroke-width="2" marker-end="url(#b)"/>
+<text x="474" y="300" font-size="14" text-anchor="end" fill="#2b5aa8" font-weight="bold">3. 鍵を送る</text>
+<text x="474" y="320" font-size="13" text-anchor="end" fill="#333">承認されたアイテム用</text>
+<line x1="652" y1="398" x2="652" y2="210" stroke="#2e8b57" stroke-width="2" marker-end="url(#g)"/>
+<text x="664" y="300" font-size="14" fill="#2e8b57" font-weight="bold">4. ログイン情報を送る</text>
+<text x="664" y="320" font-size="13" fill="#333">エンドツーエンドで暗号化</text>
+<line x1="714" y1="172" x2="846" y2="172" stroke="#2e8b57" stroke-width="2" marker-end="url(#g)"/>
+<text x="795" y="138" font-size="14" text-anchor="middle" fill="#2e8b57" font-weight="bold">5. 入力</text>
+<text x="795" y="158" font-size="13" text-anchor="middle" fill="#333">して送信</text>
+</svg>
