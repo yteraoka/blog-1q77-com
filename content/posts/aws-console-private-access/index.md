@@ -20,7 +20,7 @@ AWS マネジメントコンソールを VPC エンドポイント経由で使�
 - 2026 年 6 月からは、対応しているサービスのコンソールなら **インターネットに出られないネットワークでも使える**
 - 2026 年 11 月に IAM Identity Center も VPC エンドポイントに対応し、**SSO でのサインインも閉域でできるようになった**
 - 必須の VPC エンドポイントは 3 つ。ただし **使うサービスの分も必要** で、料金はエンドポイントの数に比例する
-- 「社外からサインインさせない」だけが目的なら、Private Access は必須ではない。**[サインインのポリシーで IP アドレスを制限すれば済む](#restrict-signin)** (IAM Identity Center の場合は、別の設定を使う)
+- 「社外からサインインさせない」だけが目的なら、Private Access は必須ではない。**[サインインのポリシーで IP アドレスを制限すれば済む](#restrict-signin)** (IAM Identity Center の場合は、[別の設定](#identity-center-network)を使う)
 
 > 2026-12-24 時点の公式ドキュメント、AWS CLI の API 定義、料金データを調べた結果です。Terraform のコードは `terraform plan` まで確認しましたが、実際の AWS 環境では動かしていません。
 
@@ -364,7 +364,7 @@ aws signin put-console-authorization-configuration \
 - 書き込みの操作は us-east-1 でだけ受け付ける
 - 止まるのはコンソールへのサインインだけで、アクセスキーなどを使う CLI や SDK には影響しない
 - 締め出されたときは、`signin:DeleteConsoleAuthorizationConfiguration` の権限を持つ認証情報で、CLI から無効化できる
-- **IAM Identity Center でサインインしている場合は、この方法を使えない** ([後述](#identity-center))
+- **IAM Identity Center でサインインしている場合は、この方法を使えない**。代わりに [IAM Identity Center のネットワーク制御](#identity-center-network)を使う
 
 IAM ポリシーや SCP でネットワークを条件にする場合は、`aws:SourceVpce` ではなく `aws:SourceVpc` を使います。
 コンソールのサーバーを経由した通信では、`aws:SourceVpce` の値がサービスのエンドポイントではなく、`console` エンドポイントの ID になるためです。
@@ -418,10 +418,48 @@ IAM ポリシーや SCP でネットワークを条件にする場合は、`aws:
 
 注意点は 4 つあります。
 
-- **手順 5 とは併用できない**: ネットワークを条件にしたサインインのポリシーを有効にすると、IAM Identity Center の利用者もコンソールに入れなくなる。代わりに、IAM Identity Center 自身の[ネットワーク制御](https://docs.aws.amazon.com/singlesignon/latest/userguide/vpc-interface-endpoints.html) (`VpceAccessRequired`) を使う。`AllowSourceIps` に会社のグローバル IP アドレスを書けば、そこからの通信は VPC エンドポイントを通らなくても許可される
+- **手順 5 とは併用できない**: ネットワークを条件にしたサインインのポリシーを有効にすると、IAM Identity Center の利用者もコンソールに入れなくなる。代わりに、次に説明する[ネットワーク制御](#identity-center-network)を使う
 - **Active Directory を ID ソースにしていると使えない**: 外部 IdP か、IAM Identity Center 内蔵のディレクトリにする必要がある
 - **エンドポイントを別のアカウントに集約するなら確認が必要**: ドキュメントには「クロスアカウントのアクセスには対応していない」とある一方、ネットワーク制御は同じ Organization のエンドポイントを許可するとも書かれていて、どこまで使えるかは読み取れなかった
 - **外部 IdP への経路は別に必要**: Entra ID や Okta などを使うなら、ブラウザがその IdP に接続できなければならない
+
+### アクセス元を制限する {#identity-center-network}
+
+IAM Identity Center には、アクセス元を制限する[ネットワーク制御](https://docs.aws.amazon.com/singlesignon/latest/userguide/vpc-interface-endpoints.html)があります。
+2026 年 11 月に、VPC エンドポイントへの対応と同時に追加されました。
+IP アドレスでも指定できるので、**Private Access を使わない場合でも、IdP 側だけに頼らずに制限できます**。
+
+会社のグローバル IP アドレスからだけ使えるようにする例です。
+
+```bash
+aws sso-admin update-instance \
+  --instance-arn arn:aws:sso:::instance/ssoins-1234567890abcdef \
+  --network-configuration '{
+    "VpceAccessRequired": true,
+    "AllowSourceIps": ["203.0.113.0/24"]
+  }'
+```
+
+`VpceAccessRequired` は VPC エンドポイント経由を必須にする設定で、`AllowSourceIps` はその例外です。
+`false` のままでは IP アドレスの制限も効かないので、IP アドレスだけで制限する場合も `true` にします。
+`VpceAccessRequired` だけを `true` にすると、自社の Organization の VPC エンドポイントを通るアクセスだけが許可されます。
+VPC まで限定するなら、`RestrictSourceVpcs` に VPC の ARN を書きます。
+
+- 許可するネットワークから、プライマリリージョンに対して実行する。自分を締め出す設定はエラーになる
+- 設定は丸ごと置き換わるので、変更しない項目も毎回すべて書く
+- 新しい AWS CLI が必要。v1 の 1.46.3 には `--network-configuration` がなかった
+- `aws sso login` などのトークン発行も制限される。必要なら `ExcludeApplicationArns` で除外する
+- ネットワーク制御に未対応の AWS マネージドアプリケーションは使えなくなる
+
+制限できる場所はほかにもあり、守れる範囲が違います。
+
+| 制限する場所 | 制限されるもの |
+|---|---|
+| IAM Identity Center のネットワーク制御 | サインイン、アクセスポータル、トークンの発行 |
+| IdP の条件付きアクセスなど | IdP での認証。IAM Identity Center のセッションが残っている間は、IdP の判定を通らないことがある |
+| 許可セットのポリシーや SCP (`aws:SourceIp`、`aws:SourceVpc`) | サインインしたあとの AWS の操作。発行済みの認証情報を使う CLI にも効く |
+
+まずネットワーク制御を設定し、認証情報の漏えいにも備えるなら、許可セットのポリシーや SCP を組み合わせるのがよさそうです。
 
 ## 料金
 
@@ -448,7 +486,7 @@ Private Access 自体は無料で、VPC エンドポイント (PrivateLink) の�
 |---|---|
 | 閉域の環境でコンソールを使いたい | Private Access。必要なコンソールが対応表にあることが条件 |
 | 社内から個人の AWS アカウントを使わせたくない | Private Access と、インターネット側の遮断 |
-| 社外からコンソールにサインインさせたくない | サインインのポリシーで IP アドレスを制限する。IAM Identity Center なら、そのネットワーク制御を使う |
+| 社外からコンソールにサインインさせたくない | サインインのポリシーで IP アドレスを制限する。IAM Identity Center なら、その[ネットワーク制御](#identity-center-network)を使う |
 | VPC の中の社内アプリを使わせたい | 別の話。[Verified Access](/2026/12/aws-verified-access/) や VPN を検討する |
 
 ## まとめ
@@ -471,4 +509,5 @@ Private Access 自体は無料で、VPC エンドポイント (PrivateLink) の�
 - [AWS Sign-In のリソースベースポリシーと RCP](https://docs.aws.amazon.com/signin/latest/userguide/console-access-control.html)
 - [AWS PrivateLink for IAM Identity Center](https://docs.aws.amazon.com/singlesignon/latest/userguide/vpc-interface-endpoints.html)
 - [Extend your data perimeter to the AWS Management Console with Private Access (2026 年 8 月)](https://aws.amazon.com/blogs/security/extend-your-data-perimeter-to-the-aws-management-console-with-private-access/)
+- [UpdateInstance (IAM Identity Center API Reference)](https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_UpdateInstance.html)
 - [AWS PrivateLink の料金](https://aws.amazon.com/privatelink/pricing/)
