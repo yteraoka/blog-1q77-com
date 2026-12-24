@@ -429,7 +429,7 @@ IAM Identity Center には、アクセス元を制限する[ネットワーク�
 2026 年 11 月に、VPC エンドポイントへの対応と同時に追加されました。
 IP アドレスでも指定できるので、**Private Access を使わない場合でも、IdP 側だけに頼らずに制限できます**。
 
-会社のグローバル IP アドレスからだけ使えるようにする例です。
+インターネット経由のアクセスを、会社のグローバル IP アドレスからに限る例です。
 
 ```bash
 aws sso-admin update-instance \
@@ -442,11 +442,14 @@ aws sso-admin update-instance \
 
 `VpceAccessRequired` は VPC エンドポイント経由を必須にする設定で、`AllowSourceIps` はその例外です。
 `false` のままでは IP アドレスの制限も効かないので、IP アドレスだけで制限する場合も `true` にします。
-`VpceAccessRequired` だけを `true` にすると、自社の Organization の VPC エンドポイントを通るアクセスだけが許可されます。
-VPC まで限定するなら、`RestrictSourceVpcs` に VPC の ARN を書きます。
+
+この例では、書いた IP アドレスに加えて、**自社の Organization の VPC エンドポイントを通るアクセスも許可されます**。
+使える VPC も限定するなら、`RestrictSourceVpcs` に VPC の ARN を書きます。
 
 - 許可するネットワークから、プライマリリージョンに対して実行する。自分を締め出す設定はエラーになる
 - 設定は丸ごと置き換わるので、変更しない項目も毎回すべて書く
+- `AllowSourceIps` に書ける CIDR は、IPv4 と IPv6 を合わせて 50 件まで。ほかの項目と合わせた全体のサイズにも上限がある
+- Prefix List は指定できない。`aws ec2 get-managed-prefix-list-entries` で CIDR を取り出して書き、Prefix List を変えたら設定し直す
 - 新しい AWS CLI が必要。v1 の 1.46.3 には `--network-configuration` がなかった
 - `aws sso login` などのトークン発行も制限される。必要なら `ExcludeApplicationArns` で除外する
 - ネットワーク制御に未対応の AWS マネージドアプリケーションは使えなくなる
