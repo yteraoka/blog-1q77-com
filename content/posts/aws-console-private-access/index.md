@@ -1,6 +1,6 @@
 ---
 title: "AWS Management Console Private Access でできることと導入手順"
-date: 2026-12-08T09:00:00+09:00
+date: 2026-12-24T19:00:00+09:00
 draft: false
 tags: ["AWS", "PrivateLink", "VPC", "IAM Identity Center", "Security"]
 image: cover.png
