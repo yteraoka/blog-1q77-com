@@ -1,6 +1,6 @@
 ---
 title: "AWS Verified Access でできること、まだできないこと"
-date: 2026-12-24T18:00:00+09:00
+date: 2026-12-11T09:00:00+09:00
 draft: false
 tags: ["AWS", "Verified Access", "Zero Trust", "VPN", "Security"]
 image: cover.png
@@ -27,7 +27,7 @@ VPN なしで社内のアプリケーションに接続できるという [AWS V
 ## Verified Access とは
 
 利用者とアプリの間に入り、アクセスのたびに「この人が、この端末から使ってよいか」を判定する、マネージドの認証・認可の仕組みです。
-Google Cloud の IAP や、以前紹介した [Pomerium](/2026/12/pomerium-oss-introduction/) と同じ系統のサービスです。
+Google Cloud の IAP や、別の記事で紹介した [Pomerium](/2026/12/pomerium-oss-introduction/) と同じ系統のサービスです。
 
 新しいサービスという印象がありますが、一般提供の開始は 2023 年 4 月です。
 当初は HTTP と HTTPS だけで、2025 年 2 月に TCP にも対応しました。
