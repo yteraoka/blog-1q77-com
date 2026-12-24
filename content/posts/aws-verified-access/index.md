@@ -1,6 +1,6 @@
 ---
 title: "AWS Verified Access でできること、まだできないこと"
-date: 2026-12-11T09:00:00+09:00
+date: 2026-12-12T09:00:00+09:00
 draft: false
 tags: ["AWS", "Verified Access", "Zero Trust", "VPN", "Security"]
 image: cover.png

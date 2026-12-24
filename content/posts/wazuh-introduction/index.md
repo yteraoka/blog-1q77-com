@@ -1,6 +1,6 @@
 ---
 title: "オープンソースの SIEM、Wazuh は無料でどこまで使えるのか"
-date: 2026-12-12T09:00:00+09:00
+date: 2026-12-11T09:00:00+09:00
 draft: false
 tags: ["Wazuh", "SIEM", "Security", "OpenSearch"]
 image: cover.png
