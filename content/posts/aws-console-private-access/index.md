@@ -360,9 +360,21 @@ IAM ポリシーや SCP でネットワークを条件にする場合は、`aws:
 
 ### 6. 使えないサービスやリージョンを隠す (任意)
 
-エンドポイントのないサービスを開くとエラーになります。
-[表示するリージョンとサービスの設定](https://docs.aws.amazon.com/awsconsolehelpdocs/latest/gsg/visible-regions-services.html)を使うと、アカウント単位でメニューや検索結果に手を入れて、間違って開くのを減らせます。
+インターネットに出られないネットワークでは、次のサービスのコンソールは正しく動きません。
+
+| 種類 | 例 | 使えるようにするには |
+|---|---|---|
+| 対応しているが、エンドポイントをまだ作っていない | 手順 1 の Terraform の構成なら、RDS、Lambda、DynamoDB など | そのサービスのエンドポイントを作る |
+| API のエンドポイントは作れるが、コンソールが[対応表](https://docs.aws.amazon.com/awsconsolehelpdocs/latest/gsg/supported-regions-consoles.html)にない | Secrets Manager、SNS、EventBridge、Bedrock など | インターネット接続が必要 |
+| [PrivateLink の対応サービス一覧](https://docs.aws.amazon.com/vpc/latest/privatelink/aws-services-privatelink-support.html)にない | Global Accelerator、Shield、Amplify など | インターネット接続が必要 |
+
+症状は、画面の一部が空になる、エラーが出る、読み込みが終わらないなど、さまざまです。
+`console` と `signin` のエンドポイントを作っていないリージョンのコンソールも使えません。
+
+[表示するリージョンとサービスの設定](https://docs.aws.amazon.com/awsconsolehelpdocs/latest/gsg/visible-regions-services.html)を使うと、これらをアカウント単位で隠せます。
+リージョンは選択肢から消え、サービスはメニューや検索結果で使えないものとして表示されます。
 見た目を変えるだけで、アクセスを禁止するものではありません。
+また、アカウントの全員に適用されるので、インターネット経由でも同じアカウントを使う人がいるなら注意が必要です。
 
 ## IAM Identity Center でサインインする場合 {#identity-center}
 
