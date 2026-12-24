@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="440" viewBox="0 0 980 440" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP','Yu Gothic',Meiryo,sans-serif">
+<rect width="980" height="440" rx="12" fill="#fff"/>
+<rect x="20" y="150" width="190" height="120" rx="8" fill="#eaf6ee" stroke="#2e8b57" stroke-width="2"/>
+<text x="115" y="184" font-size="15" text-anchor="middle" fill="#1f6b41" font-weight="bold">Bitwarden のクライアント</text>
+<text x="115" y="210" font-size="13" text-anchor="middle" fill="#333">ブラウザ拡張機能、Web</text>
+<text x="115" y="230" font-size="13" text-anchor="middle" fill="#333">Windows、Mac</text>
+<text x="115" y="250" font-size="13" text-anchor="middle" fill="#333">iPhone、Android</text>
+<rect x="270" y="30" width="690" height="390" rx="8" fill="#f7f9fc" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="290" y="54" font-size="14" fill="#555" font-weight="bold">AWS (東京リージョン)</text>
+<rect x="300" y="150" width="140" height="120" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="2"/>
+<text x="370" y="190" font-size="15" text-anchor="middle" fill="#1d3f7a" font-weight="bold">ALB</text>
+<text x="370" y="214" font-size="13" text-anchor="middle" fill="#333">TLS の終端</text>
+<text x="370" y="234" font-size="13" text-anchor="middle" fill="#333">ホスト名とパスで</text>
+<text x="370" y="252" font-size="13" text-anchor="middle" fill="#333">振り分け</text>
+<rect x="540" y="80" width="190" height="90" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="2"/>
+<text x="635" y="112" font-size="15" text-anchor="middle" fill="#1d3f7a" font-weight="bold">Vaultwarden</text>
+<text x="635" y="134" font-size="13" text-anchor="middle" fill="#333">vault.example.com</text>
+<text x="635" y="154" font-size="13" text-anchor="middle" fill="#333">ECS on Fargate</text>
+<rect x="540" y="280" width="190" height="90" rx="8" fill="#fff8dc" stroke="#d4b106" stroke-width="2"/>
+<text x="635" y="312" font-size="15" text-anchor="middle" fill="#7a6500" font-weight="bold">Keycloak</text>
+<text x="635" y="334" font-size="13" text-anchor="middle" fill="#333">sso.example.com</text>
+<text x="635" y="354" font-size="13" text-anchor="middle" fill="#333">ECS on Fargate</text>
+<rect x="800" y="80" width="140" height="70" rx="8" fill="#f4f4f4" stroke="#888" stroke-width="2"/>
+<text x="870" y="110" font-size="15" text-anchor="middle" fill="#444" font-weight="bold">EFS</text>
+<text x="870" y="132" font-size="13" text-anchor="middle" fill="#333">添付ファイル、署名鍵</text>
+<rect x="800" y="190" width="140" height="90" rx="8" fill="#f4f4f4" stroke="#888" stroke-width="2"/>
+<text x="870" y="220" font-size="15" text-anchor="middle" fill="#444" font-weight="bold">RDS</text>
+<text x="870" y="242" font-size="13" text-anchor="middle" fill="#333">PostgreSQL</text>
+<text x="870" y="262" font-size="13" text-anchor="middle" fill="#333">DB はそれぞれ別</text>
+<g stroke="#555" stroke-width="2" fill="#555">
+<line x1="210" y1="210" x2="288" y2="210"/><polygon points="298,210 286,204 286,216"/>
+<line x1="440" y1="185" x2="529" y2="138"/><polygon points="538,133 524.6,133.3 530.2,143.9"/>
+<line x1="440" y1="235" x2="529" y2="305"/><polygon points="537,311 531.3,298.9 523.9,308.3"/>
+<line x1="730" y1="115" x2="788" y2="115"/><polygon points="798,115 786,109 786,121"/>
+<line x1="730" y1="150" x2="791" y2="199"/><polygon points="799,205 793.4,192.8 785.9,202.2"/>
+<line x1="730" y1="315" x2="791" y2="271"/><polygon points="799,265 785.8,267.1 792.8,276.9"/>
+</g>
+<g stroke="#b5560f" stroke-width="2" fill="#b5560f" stroke-dasharray="6 4">
+<line x1="635" y1="170" x2="635" y2="268"/><polygon points="635,278 629,266 641,266" stroke-dasharray="none"/>
+</g>
+<text x="625" y="216" font-size="12" text-anchor="end" fill="#b5560f">OIDC のトークン取得</text>
+<text x="625" y="234" font-size="12" text-anchor="end" fill="#b5560f">(ALB 経由)</text>
+<text x="249" y="200" font-size="12" text-anchor="middle" fill="#555">HTTPS</text>
+</svg>
