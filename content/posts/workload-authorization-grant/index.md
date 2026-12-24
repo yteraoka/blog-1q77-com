@@ -12,6 +12,8 @@ description: |
   OAuth に詳しくない人にも分かるように、Client Credentials、Workload Identity Federation、SPIFFE、Token Exchange、ID-JAG、AWS Credential Daemon などとの違いを図で説明する。
 ---
 
+この記事は [3-shake Advent Calendar 2026](https://qiita.com/advent-calendar/2026/3-shake) シリーズ 3 の 24 日目の記事です。
+
 2026 年 12 月 8 日、Anthropic が [Workload Authorization Grant (WAG)](https://claude.com/ja/resources/articles/workload-authorization-grant) への対応を発表しました。
 AI エージェントが外部のサービスを使うときに、「自分は誰か」を証明するための仕組みです。
 

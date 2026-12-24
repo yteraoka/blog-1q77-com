@@ -12,6 +12,8 @@ description: |
   どのようなソフトウェアで、どのような使い方が想定されているのか、何を守り、何を守らないのかを整理する。
 ---
 
+この記事は [3-shake Advent Calendar 2026](https://qiita.com/advent-calendar/2026/3-shake) シリーズ 3 の 23 日目の記事です。
+
 [AWS Credential Daemon](https://github.com/aws/credential-daemon) (credsd) は、開発者のマシンで動き、AWS などの認証情報を預かる常駐プロセスです。
 2026 年 12 月に[プレビューとして発表されました](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-credential-daemon/)。
 
