@@ -12,6 +12,8 @@ description: |
   コマンドは普段と同じだが、サンドボックスの停止、二段階のポート公開、build 中の証明書エラー、ディスクの容量など、つまずきやすい点がある。
 ---
 
+この記事は [3-shake Advent Calendar 2026](https://qiita.com/advent-calendar/2026/3-shake) シリーズ 3 の 18 日目の記事です。
+
 [前回の記事]({{< ref "docker-sandboxes" >}})では、AI エージェントを microVM の中で動かす Docker Sandboxes (`sbx`) の特徴と始め方を書きました。
 今回は、サンドボックスの中で `docker build` を行う方法と、Docker Compose を利用する方法です。
 
