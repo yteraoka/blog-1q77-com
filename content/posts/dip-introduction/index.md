@@ -1,6 +1,6 @@
 ---
 title: "Docker Compose での開発コマンドを短くする dip の紹介"
-date: 2026-12-24T13:30:00+09:00
+date: 2026-12-13T09:00:00+09:00
 draft: false
 tags: ["Docker", "Docker Compose", "Ruby"]
 image: cover.png
@@ -12,8 +12,11 @@ description: |
   Node.js と PostgreSQL の例で実際に動かし、使い方、向いている人、使ってみて分かった注意点をまとめた。
 ---
 
+この記事は [3-shake Advent Calendar 2026](https://qiita.com/advent-calendar/2026/3-shake) シリーズ 3 の 13 日目の記事です。
+
 [wip](https://github.com/slidict/wip) という WSL コンテナ用のツールを調べていたら、「[dip](https://github.com/bibendi/dip) のようなワークフロー」と説明されていました。
 その dip を知らなかったので、どんなツールなのか調べて、実際に動かしてみました。
+`wip` については、15 日目の記事で紹介します。
 
 先に結論を書いておきます。
 
