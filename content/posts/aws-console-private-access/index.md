@@ -20,7 +20,7 @@ AWS マネジメントコンソールを VPC エンドポイント経由で使�
 - 2026 年 6 月からは、対応しているサービスのコンソールなら **インターネットに出られないネットワークでも使える**
 - 2026 年 11 月に IAM Identity Center も VPC エンドポイントに対応し、**SSO でのサインインも閉域でできるようになった**
 - 必須の VPC エンドポイントは 3 つ。ただし **使うサービスの分も必要** で、料金はエンドポイントの数に比例する
-- 「社外からサインインさせない」だけが目的なら、Private Access は必須ではない。**サインインのポリシーで IP アドレスを制限すれば済む**
+- 「社外からサインインさせない」だけが目的なら、Private Access は必須ではない。**[サインインのポリシーで IP アドレスを制限すれば済む](#restrict-signin)** (IAM Identity Center の場合は、別の設定を使う)
 
 > 2026-12-24 時点の公式ドキュメント、AWS CLI の API 定義、料金データを調べた結果です。Terraform のコードは `terraform plan` まで確認しましたが、実際の AWS 環境では動かしていません。
 
@@ -70,7 +70,7 @@ Direct Connect や Site-to-Site VPN でつながった社内ネットワーク�
 | 社外から、自社のアカウントにサインインする | AWS Sign-In のリソースベースポリシー (アカウント単位) か、RCP (組織全体) |
 | 社外から、自社のリソースを操作する | IAM ポリシーや SCP の `aws:SourceVpc` 条件 |
 
-2 行目のポリシーは、送信元のグローバル IP アドレスでも制限できます。その場合、Private Access は要りません。
+2 行目のポリシーは、送信元のグローバル IP アドレスでも制限できます。その場合、Private Access は要りません ([手順 5](#restrict-signin))。
 
 ## 前提条件と制限
 
@@ -302,29 +302,58 @@ CloudTrail の `ConsoleLogin` イベントでも、`vpcEndpointId` の値で確�
 端末がインターネットにも出られるなら、DNS を迂回されると公開されているコンソールに届きます。
 **個人アカウントの利用を確実に止めたいなら、インターネット側でコンソールとサインインのドメインを塞ぐ** ことも必要です。
 
-### 5. 社外からのサインインを止める (任意)
+### 5. 社外からのサインインを止める (任意) {#restrict-signin}
 
 AWS Sign-In のリソースベースポリシーで、サインインできるネットワークを限定します。
+条件には、グローバル IP アドレスか VPC を指定できます。
 **設定を間違えると root ユーザーも含めて締め出される** ので、本番ではないアカウントで試します。
 
+#### IP アドレスで制限する (Private Access は不要)
+
+会社のグローバル IP アドレスからのサインインだけを許可する例です。
+手順 1 から 4 までの設定をしていなくても使えます。
+
 ```bash
-# この VPC からのサインインだけを許可する。緊急用のロールは対象外にする
+# 緊急用のロールは制限の対象外にする
+aws signin put-resource-permission-statement \
+  --source-ip "203.0.113.0/24" \
+  --excluded-principal "arn:aws:iam::111122223333:role/BreakGlassRole" \
+  --region us-east-1
+```
+
+#### VPC で制限する (Private Access が必要)
+
+Private Access を使っているなら、エンドポイントを置いた VPC を指定します。
+VPC エンドポイントを通る通信にはグローバル IP アドレスの情報が付かないので、上の `--source-ip` では許可できません。
+
+```bash
 aws signin put-resource-permission-statement \
   --source-vpc vpc-0abc123def456789 \
   --requested-region ap-northeast-1 \
   --excluded-principal "arn:aws:iam::111122223333:role/BreakGlassRole" \
   --region us-east-1
+```
 
-# 有効化する。これを実行するまで、上の設定は効かない
+`--requested-region` を付けると、そのリージョンのサインインに限られます。
+VPC の ID はリージョンが違うと重複しうるので、組み合わせて使うことが勧められています。
+
+#### 有効にする
+
+どちらの場合も、次のコマンドを実行するまで制限は効きません。
+先に `get-resource-policy` で、できあがったポリシーを確認しておきます。
+
+```bash
+aws signin get-resource-policy --region us-east-1
+
 aws signin put-console-authorization-configuration \
   --target-id 111122223333 \
   --region us-east-1
 ```
 
 - 書き込みの操作は us-east-1 でだけ受け付ける
-- `--requested-region` を付けると、そのリージョンのサインインに限られる。VPC の ID はリージョンが違うと重複しうるので、組み合わせて使うことが勧められている
-- `--source-vpc` の代わりに `--source-ip` を使えば、Private Access なしでグローバル IP アドレスを条件にできる
-- アクセスキーなどを使う CLI や SDK には影響しない。締め出されたときは、`signin:DeleteConsoleAuthorizationConfiguration` の権限を持つ認証情報で、CLI から無効化できる
+- 止まるのはコンソールへのサインインだけで、アクセスキーなどを使う CLI や SDK には影響しない
+- 締め出されたときは、`signin:DeleteConsoleAuthorizationConfiguration` の権限を持つ認証情報で、CLI から無効化できる
+- **IAM Identity Center でサインインしている場合は、この方法を使えない** ([後述](#identity-center))
 
 IAM ポリシーや SCP でネットワークを条件にする場合は、`aws:SourceVpce` ではなく `aws:SourceVpc` を使います。
 コンソールのサーバーを経由した通信では、`aws:SourceVpce` の値がサービスのエンドポイントではなく、`console` エンドポイントの ID になるためです。
@@ -335,7 +364,7 @@ IAM ポリシーや SCP でネットワークを条件にする場合は、`aws:
 [表示するリージョンとサービスの設定](https://docs.aws.amazon.com/awsconsolehelpdocs/latest/gsg/visible-regions-services.html)を使うと、アカウント単位でメニューや検索結果に手を入れて、間違って開くのを減らせます。
 見た目を変えるだけで、アクセスを禁止するものではありません。
 
-## IAM Identity Center でサインインする場合
+## IAM Identity Center でサインインする場合 {#identity-center}
 
 アクセスポータルも閉域で使うには、次のエンドポイントを追加します。
 
@@ -366,7 +395,7 @@ IAM ポリシーや SCP でネットワークを条件にする場合は、`aws:
 
 注意点は 4 つあります。
 
-- **手順 5 とは併用できない**: ネットワークを条件にしたサインインのポリシーを有効にすると、IAM Identity Center の利用者もコンソールに入れなくなる。代わりに、IAM Identity Center 自身の[ネットワーク制御](https://docs.aws.amazon.com/singlesignon/latest/userguide/vpc-interface-endpoints.html) (`VpceAccessRequired`) を使う
+- **手順 5 とは併用できない**: ネットワークを条件にしたサインインのポリシーを有効にすると、IAM Identity Center の利用者もコンソールに入れなくなる。代わりに、IAM Identity Center 自身の[ネットワーク制御](https://docs.aws.amazon.com/singlesignon/latest/userguide/vpc-interface-endpoints.html) (`VpceAccessRequired`) を使う。`AllowSourceIps` に会社のグローバル IP アドレスを書けば、そこからの通信は VPC エンドポイントを通らなくても許可される
 - **Active Directory を ID ソースにしていると使えない**: 外部 IdP か、IAM Identity Center 内蔵のディレクトリにする必要がある
 - **エンドポイントを別のアカウントに集約するなら確認が必要**: ドキュメントには「クロスアカウントのアクセスには対応していない」とある一方、ネットワーク制御は同じ Organization のエンドポイントを許可するとも書かれていて、どこまで使えるかは読み取れなかった
 - **外部 IdP への経路は別に必要**: Entra ID や Okta などを使うなら、ブラウザがその IdP に接続できなければならない
