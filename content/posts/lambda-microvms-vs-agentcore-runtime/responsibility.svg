@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP','Yu Gothic',Meiryo,sans-serif">
+<rect width="980" height="560" rx="12" fill="#fff"/>
+<text x="395" y="40" font-size="19" text-anchor="middle" fill="#2b5aa8" font-weight="bold">Lambda MicroVMs</text>
+<text x="775" y="40" font-size="19" text-anchor="middle" fill="#2e8b57" font-weight="bold">AgentCore Runtime (microVM)</text>
+<text x="20" y="97" font-size="15" text-anchor="start" fill="#333" font-weight="bold">アプリケーション</text>
+<rect x="210" y="62" width="370" height="58" rx="7" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
+<text x="395.0" y="85.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">自分が担当</text>
+<text x="395.0" y="107.4" font-size="14" text-anchor="middle" fill="#333">好きなプログラム</text>
+<rect x="590" y="62" width="370" height="58" rx="7" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
+<text x="775.0" y="85.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">自分が担当</text>
+<text x="775.0" y="107.4" font-size="14" text-anchor="middle" fill="#333">エージェントやツール</text>
+<text x="20" y="167" font-size="15" text-anchor="start" fill="#333" font-weight="bold">セッションの振り分け</text>
+<rect x="210" y="132" width="370" height="58" rx="7" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
+<text x="395.0" y="155.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">自分が担当</text>
+<text x="395.0" y="177.4" font-size="14" text-anchor="middle" fill="#333">どの利用者がどの VM かを管理</text>
+<rect x="590" y="132" width="370" height="58" rx="7" fill="#f4f4f4" stroke="#777" stroke-width="1.5"/>
+<text x="775.0" y="155.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">AWS が担当</text>
+<text x="775.0" y="177.4" font-size="14" text-anchor="middle" fill="#333">セッション ID で自動</text>
+<text x="20" y="237" font-size="15" text-anchor="start" fill="#333" font-weight="bold">利用者の認証</text>
+<rect x="210" y="202" width="370" height="58" rx="7" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
+<text x="395.0" y="225.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">自分が担当</text>
+<text x="395.0" y="247.4" font-size="14" text-anchor="middle" fill="#333">VM ごとのトークンを発行して渡す</text>
+<rect x="590" y="202" width="370" height="58" rx="7" fill="#f4f4f4" stroke="#777" stroke-width="1.5"/>
+<text x="775.0" y="225.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">AWS が担当</text>
+<text x="775.0" y="247.4" font-size="14" text-anchor="middle" fill="#333">IAM か OAuth (JWT) を設定</text>
+<text x="20" y="307" font-size="15" text-anchor="start" fill="#333" font-weight="bold">起動・休止・終了</text>
+<rect x="210" y="272" width="370" height="58" rx="7" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
+<text x="395.0" y="295.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">自分が担当</text>
+<text x="395.0" y="317.4" font-size="14" text-anchor="middle" fill="#333">API か自動休止の設定</text>
+<rect x="590" y="272" width="370" height="58" rx="7" fill="#f4f4f4" stroke="#777" stroke-width="1.5"/>
+<text x="775.0" y="295.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">AWS が担当</text>
+<text x="775.0" y="317.4" font-size="14" text-anchor="middle" fill="#333">初回の呼び出しで起動、待機後に終了</text>
+<text x="20" y="377" font-size="15" text-anchor="start" fill="#333" font-weight="bold">コンテナの中身</text>
+<rect x="210" y="342" width="370" height="58" rx="7" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
+<text x="395.0" y="365.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">自分が担当</text>
+<text x="395.0" y="387.4" font-size="14" text-anchor="middle" fill="#333">Dockerfile</text>
+<rect x="590" y="342" width="370" height="58" rx="7" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
+<text x="775.0" y="365.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">自分が担当</text>
+<text x="775.0" y="387.4" font-size="14" text-anchor="middle" fill="#333">コンテナイメージか zip</text>
+<text x="20" y="447" font-size="15" text-anchor="start" fill="#333" font-weight="bold">microVM とホスト</text>
+<rect x="210" y="412" width="370" height="58" rx="7" fill="#f4f4f4" stroke="#777" stroke-width="1.5"/>
+<text x="395.0" y="435.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">AWS が担当</text>
+<text x="395.0" y="457.4" font-size="14" text-anchor="middle" fill="#333">Firecracker</text>
+<rect x="590" y="412" width="370" height="58" rx="7" fill="#f4f4f4" stroke="#777" stroke-width="1.5"/>
+<text x="775.0" y="435.4" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">AWS が担当</text>
+<text x="775.0" y="457.4" font-size="14" text-anchor="middle" fill="#333">セッションごとに専用</text>
+<rect x="210" y="500" width="22" height="22" rx="7" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
+<text x="240" y="517" font-size="14" text-anchor="start" fill="#333">自分で作る・決める</text>
+<rect x="430" y="500" width="22" height="22" rx="7" fill="#f4f4f4" stroke="#777" stroke-width="1.5"/>
+<text x="460" y="517" font-size="14" text-anchor="start" fill="#333">AWS に任せる</text>
+</svg>

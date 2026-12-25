@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="480" viewBox="0 0 980 480" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP','Yu Gothic',Meiryo,sans-serif">
+<rect width="980" height="480" rx="12" fill="#fff"/>
+<text x="20" y="38" font-size="17" text-anchor="start" fill="#2b5aa8" font-weight="bold">Lambda MicroVMs: 休止しても、同じ 1 台が続く</text>
+<rect x="20" y="56" width="150" height="56" rx="7" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1.5"/>
+<text x="95.0" y="89.0" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">実行中</text>
+<rect x="174" y="56" width="200" height="56" rx="7" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
+<text x="274.0" y="78.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">休止</text>
+<text x="274.0" y="99.5" font-size="13" text-anchor="middle" fill="#333">メモリとディスクを保持</text>
+<rect x="378" y="56" width="130" height="56" rx="7" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1.5"/>
+<text x="443.0" y="89.0" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">実行中</text>
+<rect x="512" y="56" width="100" height="56" rx="7" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
+<text x="562.0" y="89.0" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">休止</text>
+<rect x="616" y="56" width="104" height="56" rx="7" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1.5"/>
+<text x="668.0" y="89.0" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">実行中</text>
+<rect x="724" y="56" width="150" height="56" rx="7" fill="#f4f4f4" stroke="#777" stroke-width="1.5"/>
+<text x="799.0" y="78.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">終了</text>
+<text x="799.0" y="99.5" font-size="13" text-anchor="middle" fill="#333">すべて消える</text>
+<line x1="722" y1="48" x2="722" y2="150" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="722" y="170" font-size="14" text-anchor="middle" fill="#c0392b" font-weight="bold">最長 8 時間 (休止中の時間も含む)</text>
+<text x="20" y="225" font-size="17" text-anchor="start" fill="#2e8b57" font-weight="bold">AgentCore Runtime (microVM): 待機が続くと microVM は終わるが、セッションは続く</text>
+<rect x="20" y="243" width="150" height="56" rx="7" fill="#eaf6ef" stroke="#2e8b57" stroke-width="1.5"/>
+<text x="95.0" y="265.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">microVM 1</text>
+<text x="95.0" y="286.5" font-size="13" text-anchor="middle" fill="#333">実行中</text>
+<rect x="174" y="243" width="130" height="56" rx="7" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
+<text x="239.0" y="265.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">待機</text>
+<text x="239.0" y="286.5" font-size="13" text-anchor="middle" fill="#333">既定 15 分</text>
+<rect x="308" y="243" width="120" height="56" rx="7" fill="#f4f4f4" stroke="#777" stroke-width="1.5"/>
+<text x="368.0" y="265.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">停止</text>
+<text x="368.0" y="286.5" font-size="13" text-anchor="middle" fill="#333">メモリは消える</text>
+<rect x="432" y="243" width="180" height="56" rx="7" fill="#eaf6ef" stroke="#2e8b57" stroke-width="1.5"/>
+<text x="522.0" y="265.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">microVM 2 (新規)</text>
+<text x="522.0" y="286.5" font-size="13" text-anchor="middle" fill="#333">同じセッション ID</text>
+<rect x="616" y="243" width="120" height="56" rx="7" fill="#f4f4f4" stroke="#777" stroke-width="1.5"/>
+<text x="676.0" y="276.0" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">停止</text>
+<rect x="740" y="243" width="180" height="56" rx="7" fill="#eaf6ef" stroke="#2e8b57" stroke-width="1.5"/>
+<text x="830.0" y="265.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">microVM 3 (新規)</text>
+<text x="830.0" y="286.5" font-size="13" text-anchor="middle" fill="#333">同じセッション ID</text>
+<rect x="20" y="320" width="900" height="50" rx="7" fill="#fff" stroke="#2e8b57" stroke-width="1.5"/>
+<text x="470.0" y="350.0" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">セッションストレージ (プレビュー、1 GB まで) に置いたファイルは引き継がれる</text>
+<line x1="920" y1="345" x2="951.0" y2="345.0" stroke="#2e8b57" stroke-width="2"/><polygon points="962,345 951.0,351.0 951.0,339.0" fill="#2e8b57"/>
+<text x="20" y="405" font-size="14" text-anchor="start" fill="#333">8 時間の上限は microVM 1 台ごと。次の呼び出しで新しい microVM が起動し、上限も数え直しになる</text>
+<rect x="20" y="440" width="20" height="20" rx="7" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
+<text x="48" y="456" font-size="14" text-anchor="start" fill="#333">Lambda の休止中は計算の料金なし。AgentCore の待機中は、使っているメモリなどの料金がかかる</text>
+</svg>
