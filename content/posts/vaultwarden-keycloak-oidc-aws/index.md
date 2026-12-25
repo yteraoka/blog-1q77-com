@@ -566,6 +566,30 @@ Keycloak のパスワードとは別のものにします。
 
 利用者が社内や VPN からしか使わないなら、ALB の接続元を絞るのが一番効きます。
 
+### クライアント証明書 (mTLS) で端末を絞る {#mtls}
+
+接続元の IP アドレスで絞れないときは、証明書を入れた端末だけに接続を許す方法もあります。
+ただし、対応はアプリによって違います。
+
+| クライアント | 対応 |
+|---|---|
+| iPhone、Android | あり。サーバー URL の設定画面にある「クライアント証明書 (mTLS)」で、証明書のファイルを取り込む |
+| Web 版、拡張機能 | 専用の設定はない。OS やブラウザに入れた証明書を、ブラウザが使う |
+| デスクトップアプリ | 専用の設定はない。Linux の Flatpak 版に取り込み機能を加える [PR](https://github.com/bitwarden/clients/pull/23638) は、まだ下書き |
+| CLI | 設定が見当たらない |
+
+iPhone と Android はソースコードで確認しましたが、**実際の接続はどれも試していません**。
+Web 版、拡張機能、デスクトップアプリは、使う端末で確かめてから必須にしてください。
+拡張機能は裏で通信するので、証明書を選ぶ画面が出ずに失敗することも考えられます。Chrome なら、`AutoSelectCertificateForUrls` のポリシーで自動的に選ばせられます。
+
+この記事の構成に入れるときは、次の点に気をつけます。
+
+- **Vaultwarden と Keycloak でリスナーを分ける**: ALB の [mTLS](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/mutual-authentication.html) は、ホスト名ごとではなくリスナーごとの設定になる。Vaultwarden のコンテナも ALB を通って Keycloak に接続するが、証明書を出す設定がない。同じリスナーのまま必須にすると、SSO が動かなくなる。分けるには、ALB をもう 1 台用意するか、ポートを変える
+- **スマートフォンでは、OS にも証明書を入れる**: SSO のログインでは、`vault.example.com` のページをアプリの外のブラウザ画面で開く。アプリに取り込んだ証明書は、そこでは使われない
+- **中間 CA の証明書も、ALB のトラストストアに入れる**: iPhone のアプリは、端末の証明書だけを送り、中間 CA の証明書を送らない
+
+デスクトップアプリや拡張機能も使うなら、VPN で絞るほうが手間は少なく済みます。
+
 ## 1Password と比べる
 
 会社での利用を想定し、SSO を使える [1Password Business](https://1password.com/pricing/business) と比べました。
