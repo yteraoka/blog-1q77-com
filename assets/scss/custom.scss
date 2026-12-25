@@ -65,3 +65,21 @@
 .widget--toc #TableOfContents li {
     margin: 0.3em 0;
 }
+
+/**
+*   Keep the article sidebar within the viewport and scroll only the table of contents.
+*   #TableOfContents must be the scroll container: the theme's scrollspy scrolls it
+*   to follow the current section.
+*/
+.article-page .right-sidebar {
+    max-height: 100vh;
+
+    .widget,
+    .widget--toc {
+        min-height: 0;
+    }
+
+    #TableOfContents {
+        overflow-y: auto;
+    }
+}
