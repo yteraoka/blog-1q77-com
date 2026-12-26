@@ -1,2 +1,7 @@
 [list]
     page = "{{ .Count }} 件"
+
+[article]
+    pagination  = "前後の記事"
+    previousPost = "前の記事"
+    nextPost     = "次の記事"

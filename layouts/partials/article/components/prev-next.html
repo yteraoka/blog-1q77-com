@@ -1,0 +1,24 @@
+{{- $prev := .PrevInSection -}}
+{{- $next := .NextInSection -}}
+{{- if or $prev $next -}}
+<nav class="article-prev-next" aria-label="{{ T "article.pagination" }}">
+    {{- with $prev -}}
+    <a class="article-prev-next__link article-prev-next__link--prev" href="{{ .RelPermalink }}" rel="prev">
+        <span class="article-prev-next__label">
+            {{- partial "helper/icon" "chevron-left" -}}
+            {{ T "article.previousPost" }}
+        </span>
+        <span class="article-prev-next__title">{{ .Title }}</span>
+    </a>
+    {{- end -}}
+    {{- with $next -}}
+    <a class="article-prev-next__link article-prev-next__link--next" href="{{ .RelPermalink }}" rel="next">
+        <span class="article-prev-next__label">
+            {{ T "article.nextPost" }}
+            {{- partial "helper/icon" "chevron-right" -}}
+        </span>
+        <span class="article-prev-next__title">{{ .Title }}</span>
+    </a>
+    {{- end -}}
+</nav>
+{{- end -}}
