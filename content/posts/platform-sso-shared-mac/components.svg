@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="420" viewBox="0 0 980 420" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP','Yu Gothic',Meiryo,sans-serif">
+<rect width="980" height="420" rx="12" fill="#fff"/>
+<rect x="20" y="110" width="230" height="200" rx="7" fill="#eef3fb" stroke="#2b5aa8" stroke-width="2"/>
+<text x="135" y="146" font-size="18" text-anchor="middle" fill="#2b5aa8" font-weight="bold">MDM</text>
+<text x="135" y="176" font-size="14" text-anchor="middle" fill="#333">プロファイルとアプリを配る</text>
+<line x1="40" y1="196" x2="230" y2="196" stroke="#2b5aa8" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="135" y="222" font-size="14" text-anchor="middle" fill="#333">元記事: Jamf Pro</text>
+<text x="135" y="250" font-size="14" text-anchor="middle" fill="#333">代替: Fleet、Intune、</text>
+<text x="135" y="272" font-size="14" text-anchor="middle" fill="#333">NanoMDM など</text>
+<rect x="360" y="30" width="260" height="350" rx="7" fill="#fafafa" stroke="#777" stroke-width="2"/>
+<text x="490" y="64" font-size="18" text-anchor="middle" fill="#333" font-weight="bold">Mac</text>
+<rect x="380" y="84" width="220" height="96" rx="7" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<text x="490" y="114" font-size="16" text-anchor="middle" fill="#333" font-weight="bold">macOS</text>
+<text x="490" y="140" font-size="14" text-anchor="middle" fill="#333">ログイン画面、アカウントの</text>
+<text x="490" y="162" font-size="14" text-anchor="middle" fill="#333">作成と削除、FileVault</text>
+<rect x="380" y="200" width="220" height="160" rx="7" fill="#eaf6ef" stroke="#2e8b57" stroke-width="2"/>
+<text x="490" y="230" font-size="16" text-anchor="middle" fill="#2e8b57" font-weight="bold">SSO 拡張</text>
+<text x="490" y="256" font-size="14" text-anchor="middle" fill="#333">IdP ごとに専用のアプリが必要</text>
+<line x1="400" y1="270" x2="580" y2="270" stroke="#2e8b57" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="490" y="296" font-size="14" text-anchor="middle" fill="#333">元記事: Company Portal</text>
+<text x="490" y="324" font-size="14" text-anchor="middle" fill="#333">Keycloak: Weblogin SSO</text>
+<text x="490" y="346" font-size="14" text-anchor="middle" fill="#333">(自分で署名)</text>
+<rect x="730" y="110" width="230" height="200" rx="7" fill="#eaf6ef" stroke="#2e8b57" stroke-width="2"/>
+<text x="845" y="146" font-size="18" text-anchor="middle" fill="#2e8b57" font-weight="bold">IdP</text>
+<text x="845" y="176" font-size="14" text-anchor="middle" fill="#333">端末の登録と、人の認証</text>
+<line x1="750" y1="196" x2="940" y2="196" stroke="#2e8b57" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="845" y="222" font-size="14" text-anchor="middle" fill="#333">元記事: Entra ID</text>
+<text x="845" y="250" font-size="14" text-anchor="middle" fill="#333">代替: Keycloak</text>
+<text x="845" y="272" font-size="14" text-anchor="middle" fill="#333">+ オスロ大学の拡張</text>
+<line x1="252" y1="210" x2="346" y2="210" stroke="#2b5aa8" stroke-width="2"/><polygon points="358,210 346,204 346,216" fill="#2b5aa8"/>
+<text x="305" y="196" font-size="14" text-anchor="middle" fill="#2b5aa8" font-weight="bold">配布</text>
+<line x1="634" y1="210" x2="716" y2="210" stroke="#2e8b57" stroke-width="2"/><polygon points="728,210 716,204 716,216" fill="#2e8b57"/><polygon points="622,210 634,204 634,216" fill="#2e8b57"/>
+<text x="675" y="196" font-size="14" text-anchor="middle" fill="#2e8b57" font-weight="bold">登録と認証</text>
+<text x="490" y="404" font-size="14" text-anchor="middle" fill="#333">緑の 2 つは IdP に合わせてセットで選ぶ。青の MDM は独立に選べる</text>
+</svg>
