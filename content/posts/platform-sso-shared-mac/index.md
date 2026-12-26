@@ -32,6 +32,8 @@ Platform SSO がどういうものかも含めて調べました。
 > 2026-12-26 時点の公式ドキュメント、Apple のスキーマ定義、公開されているソースコードを調べた結果です。
 > **実機では検証していません。**
 
+2026-12-26 追記: Platform SSO とは直接関係ありませんが、組織で Mac を管理するときに便利な設定を[付録](#device-management-settings)にまとめました。
+
 ## Platform SSO とは
 
 [Platform SSO](https://support.apple.com/guide/deployment/platform-sso-for-mac-dep7bbb05313/web) は、会社や学校の IdP (Identity Provider) のアカウントを、macOS のログインやアプリの認証で使えるようにする仕組みです。
@@ -265,3 +267,87 @@ Apple のドキュメントに載っていても、使っている IdP で動く
 - Keycloak は、オスロ大学の拡張で Platform SSO に対応できる。認証済ゲストモードは見込みはあるが、公開された手順はなく、検証が必要
 - MDM は必須。Jamf Pro 以外なら、Keycloak の構築ガイドもある Fleet が有力
 - macOS 27 の Web ログインに IdP が対応すれば、共用 Mac のログイン画面でも多要素認証を使える
+
+## 付録: Mac の管理で設定しておくと便利な項目 {#device-management-settings}
+
+MDM を導入すると、Platform SSO のほかにもいろいろな設定を配れます。
+数が多いので、効果が大きいと思うものを選びました。
+バージョンやキーは、[Apple のスキーマ定義](https://github.com/apple/device-management)と公式ドキュメントで確認しています。
+
+表に出てくる「宣言」は、宣言型デバイス管理 (DDM) の設定です。
+従来のプロファイルやコマンドの代わりに Apple が移行を進めている方式で、新しい設定の多くは DDM だけで提供されます。
+使えるかどうかは MDM の対応によります。
+表では、名前の先頭の `com.apple.configuration.` を省略しています。
+
+### 最初に設定したいもの
+
+| 設定 | キー | 効果 |
+|---|---|---|
+| [FileVault の強制と復旧キーの預かり](https://support.apple.com/guide/deployment/manage-filevault-with-device-management-dep0a2cb7686/web) | `com.apple.MCX.FileVault2` の `ForceEnableInSetupAssistant` (macOS 14 以降、ADE が必要)、`com.apple.security.FDERecoveryKeyEscrow` | 初期設定の時点でディスクを暗号化する。復旧キーを MDM に預けておけば、パスワードを忘れても復旧できる |
+| [OS 更新の期限](https://support.apple.com/guide/deployment/software-update-declarative-configuration-depca14ecd4d/web) | 宣言 `softwareupdate.enforcement.specific` (macOS 14 以降) | 指定した日時までに利用者が更新しなければ、強制的にインストールする |
+| [OS 更新の動作](https://support.apple.com/guide/deployment/software-update-settings-declarative-dep0578d8b8a/web) | 宣言 `softwareupdate.settings` (macOS 15 以降) | 自動更新を常に有効にする、メジャーアップデートの表示を遅らせる、などを決める |
+| [パスワードと画面ロック](https://support.apple.com/guide/deployment/passcode-declarative-configuration-depf72b010a8/web) | 宣言 `passcode.settings` (macOS 13 以降) | パスワードの長さや、自動でロックするまでの時間を決める |
+| 管理者アカウントの作成とパスワードの変更 | `AccountConfiguration` コマンドと `SetAutoAdminPassword` コマンド (ADE が必要) | 管理用のアカウントを自動で作り、パスワードを後から変更できる。端末ごとに別のパスワードにして定期的に変える機能を備えた MDM もある |
+| [復旧モードのロック](https://support.apple.com/guide/deployment/startup-security-dep5810e849c/web) | [`SetRecoveryLock` コマンド](https://developer.apple.com/documentation/devicemanagement/set-recovery-lock-command) (Apple シリコン、macOS 11.5 以降) | 復旧モードに入るときにパスワードを求める |
+
+**OS 更新の設定は、macOS 27 に上げる前に見直しが必要です。**
+[macOS 27 では、従来の更新コマンドや、制限のプロファイルによる更新の延期が動かなくなりました](https://support.apple.com/en-us/148830)。
+`forceDelayedSoftwareUpdates` などで更新を遅らせている場合は、上の表の宣言に移行しておきます。
+
+パスワードの同期を使う場合は、`passcode.settings` でパスワードの有効期限を設定しない方がよいでしょう。
+Apple は、変更のルールは Mac ではなく IdP で決めるように勧めています。
+
+### 利用者の手間と問い合わせを減らすもの
+
+セキュリティソフトや Web 会議のアプリを配ると、許可を求めるダイアログがたくさん出ます。
+先に許可しておけば、利用者が迷わずに済みます。
+
+| 設定 | キー | 効果 |
+|---|---|---|
+| [プライバシーの許可 (PPPC)](https://support.apple.com/guide/deployment/privacy-preferences-policy-control-payload-dep38df53c2a/web) | `com.apple.TCC.configuration-profile-policy` | セキュリティソフトに「フルディスクアクセス」を許可する、など |
+| [アプリの許可をまとめて確認](https://support.apple.com/guide/deployment/manage-privacy-consent-dep1b0132508/web) | 宣言 `app.settings` の `Privacy` (macOS 27 以降、ADE が必要) | カメラやマイクなどの許可を、組織からの説明を付けた 1 つのダイアログにまとめる |
+| [システム拡張の許可](https://support.apple.com/guide/deployment/system-extensions-in-macos-depa5fb8376f/web) | `com.apple.system-extension-policy` | VPN やセキュリティソフトの拡張を、利用者の操作なしで有効にする。利用者が削除できないようにもできる (macOS 15 以降) |
+| [ログイン項目の許可](https://support.apple.com/guide/deployment/manage-login-items-background-tasks-mac-depdca572563/web) | `com.apple.servicemanagement` (macOS 13 以降) | 業務に必要な常駐ソフトを自動で許可する |
+
+PPPC には、許可できないものがあります。
+**カメラ、マイク、画面収録は、PPPC では拒否しかできません**。
+画面収録は、`AllowStandardUserToSetSystemService` を指定すると、管理者でない利用者が自分で許可できるようになります。
+Web 会議で画面を共有できない、という問い合わせを減らせます。
+
+また、PPPC の「アクセシビリティ」は macOS 27 で非推奨になり、代わりに `app.settings` を使うように案内されています。
+
+### 情報の持ち出しを防ぐもの
+
+| 設定 | キー | 効果 |
+|---|---|---|
+| [外部ストレージの制限](https://support.apple.com/guide/deployment/storage-management-declarative-configuration-dep2b9f009ed/web) | 宣言 `diskmanagement.settings` (macOS 15 以降) | USB メモリなどの接続を禁止する |
+| [アプリの実行の制限](https://support.apple.com/guide/deployment/app-settings-configuration-depd65c456fa/web) | 宣言 `app.settings` の `AllowedBinaries` と `DeniedBinaries` (macOS 27 以降、ADE が必要) | 署名した開発者 (Team ID) などを条件に、実行を許可または禁止する |
+| [外部の AI との連携の制限](https://support.apple.com/guide/deployment/external-intelligence-declarative-depedd7d23ef/web) | 宣言 `external-intelligence.settings` (macOS 26.4 以降) | Siri などから外部の AI サービスを使えないようにする。会社で契約したワークスペースだけを許可することもできる |
+| [Apple の機能の制限](https://support.apple.com/guide/deployment/restrictions-for-mac-depba790e53/web) | `com.apple.applicationaccess` の `allowAirDrop`、`allowCloudDocumentSync`、`allowiPhoneMirroring` など | AirDrop、iCloud への同期、iPhone ミラーリングを個別に禁止する |
+
+外部ストレージの `ReadOnly` は名前から誤解しやすいので注意してください。
+USB メモリを読み取り専用で使えるようになるのではなく、DVD のように **もともと書き込めないものだけ** を使える設定です。
+
+これまで Santa などの専用ツールが必要だったアプリの実行制限は、macOS 27 で標準の機能になりました。
+ただし、`AllowedBinaries` に漏れがあると業務のアプリも止まります。
+まずは `DeniedBinaries` で特定のアプリだけを禁止する方が安全です。
+
+### 共用 Mac で追加したいもの
+
+この記事のような共用 Mac では、`com.apple.applicationaccess` の次の制限も役立ちます。
+
+- `allowAccountModification` を `false`: Apple Account などの追加や変更を禁止する。元記事が勧めていた対策
+- `allowEraseContentAndSettings` を `false`: 「すべてのコンテンツと設定を消去」を使えないようにする
+- `allowLocalUserCreation` を `false`: システム設定からユーザを追加できないようにする
+
+### どこから決めればよいか
+
+自分で一から選ぶのは大変なので、[macOS Security Compliance Project (mSCP)](https://github.com/usnistgov/macos_security) を出発点にすると楽です。
+NIST などが公開しているオープンソースで、NIST SP 800-53 などの基準に沿ったプロファイル、DDM の宣言、確認用のスクリプトを生成できます。
+
+ただし、基準の項目をすべて有効にすると、業務に支障が出ることがあります。
+次の順に進めるのがおすすめです。
+
+1. 「最初に設定したいもの」を、少数の Mac で試してから全体に広げる
+2. 使っているアプリに合わせて、許可の設定を配る
+3. 持ち出しの制限は、代わりの手段 (共有ストレージなど) を用意してから有効にする
