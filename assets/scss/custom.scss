@@ -157,3 +157,12 @@
     font-weight: 600;
     line-height: 1.5;
 }
+
+/**
+*   Darken the cover image of tiles (related content) to keep the white title readable.
+*   !important is needed to override the theme's inline gradient, which is built from
+*   the image's dominant colors and gets too bright for light images.
+*/
+.article-list--tile article.has-image .article-details {
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.6) 100%) !important;
+}
