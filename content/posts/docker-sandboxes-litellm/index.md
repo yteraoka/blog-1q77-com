@@ -8,220 +8,151 @@ author: "@yteraoka"
 categories:
   - IT
 description: |
-  Docker Sandboxes (sbx) の中で動かす Claude Code を、Anthropic の API ではなく LiteLLM Proxy につなぐ方法を調べた。
-  設定する環境変数は 2 つだけだが、キーをサンドボックスに入れずに済ませるには、HTTP での置き換えの許可など sbx 側の設定も必要になる。
+  組織で LiteLLM Proxy を運用している場合に、Docker Sandboxes (sbx) の中の Claude Code をそこにつなぐ方法を調べた。
+  仮想キーをサンドボックスに入れずに渡す方法と、組織独自のモデル名、社内の証明書、予算の確認など、つまずきやすい点をまとめる。
 ---
 
 これまで、AI エージェントを microVM の中で動かす Docker Sandboxes (`sbx`) について、[特徴と始め方]({{< ref "docker-sandboxes" >}})と[中で Docker を使う方法]({{< ref "docker-sandboxes-build-compose" >}})を書きました。
 今回は、サンドボックスの中の Claude Code を [LiteLLM Proxy](https://docs.litellm.ai/) 経由で使う方法です。
 
-`sbx` はエージェントを閉じ込めて API キーを隠してくれますが、いくら使ったか、どのモデルを使ってよいかは管理しません。
-LiteLLM を間に置くと、キーごとの予算やモデルの制限、利用の記録をそちらに任せられます。
-Amazon Bedrock などへの切り替えも、サンドボックス側の設定を変えずに行えます。
+**LiteLLM Proxy は組織が管理していて、HTTPS でアクセスできる** ことを前提にします。
+利用者は、管理者から URL と自分用の仮想キーを受け取って使う立場です。
+LiteLLM 自体の構築は扱いません。
 
-先に結論を書いておきます。
+`sbx` はエージェントを閉じ込めてキーを隠してくれますが、いくら使ったか、どのモデルを使ってよいかは管理しません。
+そこは LiteLLM の担当なので、組み合わせると役割がきれいに分かれます。
 
-- Claude Code に渡すのは `ANTHROPIC_BASE_URL` と `ANTHROPIC_AUTH_TOKEN` の 2 つ
-- `ANTHROPIC_AUTH_TOKEN` には本物のキーを入れない。**`sbx secret set-custom` で登録** すると、中にはプレースホルダーだけが入る
-- ホストで動かす LiteLLM に HTTP でつなぐなら、**`secret.allowPlaintextHTTP` を `localhost` にする**。標準ではキーの置き換えが HTTPS に限られ、401 になる
-- 渡すのはマスターキーではなく、**予算とモデルを絞った仮想キー**
-- 予算は、LiteLLM の価格表にそのモデルが載っていないと効かない
+先に結論を書いておきます。以降、LiteLLM の URL は `https://litellm.example.com` とします。
+
+```bash
+# 仮想キーを登録する (値は対話で入力)
+sbx secret set-custom --sandbox my-app \
+  --host litellm.example.com --env ANTHROPIC_AUTH_TOKEN
+
+# 通信を許可する
+sbx policy allow network litellm.example.com
+
+# 起動する
+cd ~/my-app
+sbx run --name my-app \
+  -e ANTHROPIC_BASE_URL=https://litellm.example.com \
+  claude
+```
+
+- 仮想キーは `-e` で渡さず、**`sbx secret set-custom` で登録する**。サンドボックスの中にはプレースホルダーだけが入る
+- LiteLLM のモデル名が組織独自のものなら、**`modelOverrides` で対応付ける**
+- `api.anthropic.com` への通信は、これだけでは止まらない。必ず LiteLLM を通したいなら、拒否のルールも追加する
 
 > `sbx` については、v0.57.0 (2026-12-16) の時点の公式ドキュメントを読んでまとめたもので、実際に動かして確認したものではありません。
-> Claude Code (2.1.358) と LiteLLM (1.115.1) の組み合わせは、普通の Linux で動かして確認しました。
-> `sbx` のプロキシの代わりに、宛先とヘッダーを書き換える簡単なプロキシを自作して間に置いています。
-> API もモックなので、本物のモデルの応答は確認していません。
+> Claude Code (2.1.358) と、HTTPS で待ち受ける LiteLLM (1.115.1) の組み合わせは、普通の Linux で動かして確認しました。
+> `sbx` のプロキシの代わりに、TLS を終端してヘッダーを書き換える簡単なプロキシを自作して間に置いています。
+> 予算の超過や `x-api-key` の扱いなど、通信の暗号化と関係のない一部の確認は HTTP で行いました。
+> LiteLLM の先の API はモックなので、本物のモデルの応答は確認していません。
 
 ## 全体の構成
 
-{{< figure src="sbx-litellm-overview.svg" alt="ホストの上で、サンドボックスの中の Claude Code、sbx のプロキシ、LiteLLM が順に並ぶ構成図。Claude Code はプレースホルダーだけを持ち、sbx のプロキシがそれを仮想キーに置き換え、LiteLLM が本物の API キーを付けて Anthropic API などに送る。LiteLLM は PostgreSQL を使う。サンドボックスから見た宛先は host.docker.internal の 4000 番で、プロキシが localhost の 4000 番に読み替える。" >}}
+{{< figure src="sbx-litellm-overview.svg" alt="自分の PC の中に、サンドボックスの中の Claude Code と sbx のプロキシがあり、HTTPS で組織が管理する LiteLLM Proxy につながる構成図。Claude Code はプレースホルダーだけを持ち、sbx のプロキシがそれを自分の仮想キーに置き換え、LiteLLM が本物の API キーを付けて Anthropic API や Bedrock などに送る。" >}}
 
 キーが 2 段階で置き換わります。
 
 | 区間 | 使われるキー |
 |---|---|
 | Claude Code → `sbx` のプロキシ | プレースホルダー。外に漏れても使えない |
-| `sbx` のプロキシ → LiteLLM | LiteLLM の仮想キー |
-| LiteLLM → Anthropic など | 本物の API キー |
+| `sbx` のプロキシ → LiteLLM | 自分の仮想キー |
+| LiteLLM → Anthropic など | 組織の API キー。利用者には見えない |
 
-LiteLLM はサンドボックスの中ではなく、ホストか社内のサーバーで動かします。
-中で動かすと、本物の API キーをサンドボックスに入れることになり、エージェントから読めてしまいます。
+仮想キーは組織の API キーより権限が小さいとはいえ、漏れれば自分の予算を他人に使われます。
+エージェントから読めないようにしておく意味はあります。
 
-## LiteLLM を用意する
+## 管理者に確認しておくこと
 
-すでに社内などで動いている LiteLLM があるなら、[仮想キーを作るところ](#仮想キーを作る)まで飛ばしてください。
+| 確認すること | 理由 |
+|---|---|
+| URL | `ANTHROPIC_BASE_URL` に設定する。`/v1` は付けない |
+| 自分用の仮想キー | 共用のキーだと、誰がいくら使ったか分からない |
+| 使えるモデルの名前 | Claude Code の標準のモデル名と違うなら、対応付けが必要 |
+| 予算と有効期限 | 急に使えなくなったときに原因が分かる |
+| `sbx` の通信のポリシーを組織で管理しているか | 管理しているなら、自分では宛先を許可できない |
 
-ここではホストの Docker で動かします。
-`sbx` 自体は Docker Desktop や Docker Engine を必要としませんが、この手順では使います。
-
-**置き場所は、エージェントに作業させるプロジェクトの外** にします。
-本物の API キーを書いた `.env` が作業ディレクトリにあると、エージェントから読めてしまうからです。
-
-```bash
-mkdir ~/litellm && cd ~/litellm
-```
-
-`config.yaml`:
-
-```yaml
-model_list:
-  - model_name: "claude-*"
-    litellm_params:
-      model: "anthropic/claude-*"
-      api_key: os.environ/ANTHROPIC_API_KEY
-
-general_settings:
-  master_key: os.environ/LITELLM_MASTER_KEY
-  database_url: os.environ/DATABASE_URL
-```
-
-Claude Code は、選んだモデルの ID をそのまま送ってきます。
-`model_name` を 1 つずつ書くと、Claude Code の更新で標準のモデルが変わったときに見つからなくなるので、ワイルドカードにしました。
-使えるモデルの制限は、後で仮想キーの側で行います。
-
-`compose.yaml`:
-
-```yaml
-services:
-  litellm:
-    image: ghcr.io/berriai/litellm:v1.115.1
-    command: ["--config", "/app/config.yaml", "--port", "4000"]
-    ports:
-      - "127.0.0.1:4000:4000"
-    volumes:
-      - ./config.yaml:/app/config.yaml:ro
-    environment:
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?}
-      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?}
-      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:?}
-      DATABASE_URL: postgresql://litellm:${POSTGRES_PASSWORD:?}@db:5432/litellm
-    depends_on:
-      db:
-        condition: service_healthy
-
-  db:
-    image: postgres:18-alpine
-    environment:
-      POSTGRES_USER: litellm
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
-      POSTGRES_DB: litellm
-    volumes:
-      - db-data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U litellm"]
-      interval: 2s
-      timeout: 3s
-      retries: 20
-
-volumes:
-  db-data:
-```
-
-- `ports` を `127.0.0.1` に限定しているのは、LAN に公開しないため。サンドボックスからの通信はホストの `localhost` に届くので、これでも接続できる
-- データベースは **仮想キーを使うために必要**。なくてもマスターキーだけで動くが、予算もモデルの制限もかけられない
-
-`.env` を作って起動します。
+仮想キーがあれば、使えるモデルはサンドボックスを作る前にホストで確認できます。
 
 ```bash
-cat > .env <<EOF
-ANTHROPIC_API_KEY=sk-ant-...
-LITELLM_MASTER_KEY=sk-$(openssl rand -hex 32)
-LITELLM_SALT_KEY=sk-$(openssl rand -hex 32)
-POSTGRES_PASSWORD=$(openssl rand -hex 16)
-EOF
-chmod 600 .env
-
-docker compose up -d
-curl http://localhost:4000/health/liveliness
+read -rs LITELLM_KEY
+curl -s https://litellm.example.com/v1/models \
+  -H "Authorization: Bearer $LITELLM_KEY" | jq -r '.data[].id'
 ```
 
-> 検証した環境では公式のイメージを取得できなかったため、LiteLLM は同じバージョンを pip でインストールして、上の `config.yaml` で動かしました。
-> `compose.yaml` で確認したのは、構文と `db` の起動までです。
+ここで失敗するなら、`sbx` ではなく、ネットワークかキーの問題です。
 
-### 仮想キーを作る
+## 設定する
 
-エージェントに使わせるキーを、マスターキーとは別に作ります。
+コマンドはすべてホストで実行します。
 
-```bash
-source .env
-curl -s http://localhost:4000/key/generate \
-  -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "key_alias": "sbx-my-app",
-    "models": ["claude-*"],
-    "max_budget": 20,
-    "budget_duration": "30d"
-  }'
-```
-
-返ってきた JSON の `key` が仮想キーです。
-
-キーの値を隠せても、**そのキーを使ったリクエストはエージェントから送れます**。
-マスターキーを渡すと、エージェントが LiteLLM の管理 API を呼んで新しいキーを作ることもできてしまいます。
-
-## サンドボックスから LiteLLM につなぐ
-
-ここからはホストで `sbx` を操作します。
-
-### 1. HTTP でのキーの置き換えを許可する
-
-```bash
-sbx settings set secret.allowPlaintextHTTP localhost
-```
-
-一番つまずきやすいのはここだと思います。
-v0.55.0 から、プロキシがキーを置き換えるのは **標準では HTTPS のリクエストだけ** になりました。
-何もしないと、プレースホルダーがそのまま LiteLLM に届いて 401 になります。
-
-`localhost` にすると、`localhost` と `host.docker.internal` 宛ての HTTP に限って置き換えられます。
-この設定は v0.56.0 で追加されたので、それより古い場合は更新が必要です。
-
-`all` にすると、すべての宛先の HTTP が対象になります。
-キーが平文でネットワークを流れるので、ほかのサーバーにある LiteLLM につなぐなら、`all` にするのではなく LiteLLM の側を HTTPS にします。
-
-### 2. 仮想キーを登録する
+### 1. 仮想キーを登録する
 
 ```bash
 sbx secret set-custom --sandbox my-app \
-  --host host.docker.internal \
+  --host litellm.example.com \
   --env ANTHROPIC_AUTH_TOKEN
 ```
 
 値を聞かれるので、仮想キーを入力します。
-これで、サンドボックスの中の `ANTHROPIC_AUTH_TOKEN` にはプレースホルダーが入り、`host.docker.internal` 宛てのリクエストを送るときに仮想キーに置き換わります。
+これで、サンドボックスの中の `ANTHROPIC_AUTH_TOKEN` にはプレースホルダーが入り、`litellm.example.com` 宛ての HTTPS のリクエストを送るときに、プロキシが仮想キーに置き換えます。
 `set-custom` は実験的機能です。
 
-ポリシーと違って、`--host` には Claude Code が接続する名前の `host.docker.internal` を書いています。
-ただし、読み替えの前後どちらの名前と比べるのかは、ドキュメントでははっきりしませんでした。
-置き換えられない場合は、`--host localhost` も追加してみてください。`--host` は複数指定できます。
+**サンドボックスを作る前に登録します**。
+環境変数にプレースホルダーが入るのは、サンドボックスを作るときだからです。
 
 `--sandbox` を付けないと、すべてのサンドボックスに `ANTHROPIC_AUTH_TOKEN` が設定されます。
-Anthropic に直接つなぎたいサンドボックスにも影響するので、付けておくのが安全です。
+いつも LiteLLM を使うならそれでも構いませんが、Anthropic に直接つなぐサンドボックスもあるなら付けておきます。
 
-`sbx secret set anthropic` で登録しても、LiteLLM では使えません。
+なお、`sbx secret set anthropic` で仮想キーを登録しても使えません。
 そちらのキーが付くのは、`api.anthropic.com` など決まった宛先だけです。
 
-### 3. 通信を許可する
+#### キーをパスワードマネージャーなどから取り出す
+
+値を直接入力する代わりに、1Password の参照やコマンドを指定できます。
 
 ```bash
-sbx policy allow network localhost:4000
+# 1Password から
+sbx secret set-custom --sandbox my-app \
+  --host litellm.example.com --env ANTHROPIC_AUTH_TOKEN \
+  --ref 'op://Work/LiteLLM/credential' --refresh 55m
+
+# 任意のコマンドの標準出力から
+sbx secret set-custom --sandbox my-app \
+  --host litellm.example.com --env ANTHROPIC_AUTH_TOKEN \
+  --command 'my-litellm-token' --refresh 10m
 ```
 
-サンドボックスの中からは `host.docker.internal` で接続しますが、**ポリシーには `localhost` と書きます**。
-プロキシが `localhost` に読み替えてから接続するためです。
+コマンドはサンドボックスの中ではなく、ホストで実行されます。
+有効期限の短いトークンを発行している組織なら、この方法が向いています。
+`--refresh` を付けないと、必要になるたびにコマンドが実行されます。
 
-### 4. 起動する
+`--command` に指定するスクリプトは、**サンドボックスから書き換えられる場所に置いてはいけません**。
+エージェントが書き換えると、ホストで実行されてしまいます。
+
+### 2. 通信を許可する
+
+```bash
+sbx policy allow network litellm.example.com
+```
+
+組織が Docker の AI Governance で通信のポリシーを管理している場合、許可できるのは組織のルールだけです。
+手元で追加しても効かないので、管理者に許可してもらいます。
+`sbx policy ls` の最初の行に `Governance: Managed by ...` と出ていれば、これに該当します。
+
+### 3. 起動する
 
 ```bash
 cd ~/my-app
 sbx run --name my-app \
-  -e ANTHROPIC_BASE_URL=http://host.docker.internal:4000 \
+  -e ANTHROPIC_BASE_URL=https://litellm.example.com \
   -e CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
   claude
 ```
 
-`ANTHROPIC_BASE_URL` は秘密情報ではないので、`-e` で渡して構いません。
+URL は秘密情報ではないので、`-e` で渡して構いません。
 **末尾に `/v1` は付けません**。
 Claude Code が `/v1/messages` を付け足すので、`/v1/v1/messages` になって失敗します。
 
@@ -232,7 +163,7 @@ Claude Code が `/v1/messages` を付け足すので、`/v1/v1/messages` にな�
 `-e` の値は、作成時にサンドボックスに保存されます。
 次からは `sbx run --name my-app` だけで再開できます。
 
-### 5. 確認する
+### 4. 確認する
 
 まず 1 回だけ実行してみます。
 
@@ -249,37 +180,136 @@ sbx exec my-app claude -p "say hello"
 sbx policy log my-app
 ```
 
-`PROXY` の列が `forward` になっている必要があります。
-`transparent` や `forward-bypass` では、キーは置き換えられません。
+`litellm.example.com` の `PROXY` の列が `forward` になっている必要があります。
+`transparent` や `forward-bypass` では TLS をほどかないので、キーは置き換えられません。
 
-確認に `curl` を使うときは注意が必要です。
-`curl` は、`http://` の宛先には大文字の `HTTP_PROXY` を使わず、小文字の `http_proxy` だけを見ます。
-環境によっては、Claude Code では成功するのに `curl` では 401 になる可能性があります。
+## 組織独自のモデル名を使っている場合
 
-## 別のサーバーの LiteLLM につなぐ
+Claude Code は、選んだモデルの ID をそのまま LiteLLM に送ります。
+組織の LiteLLM が `corp-claude-opus` のような名前でモデルを公開していると、標準の設定では見つかりません。
+試したところ、次のエラーになりました。
 
-社内で HTTPS の LiteLLM が動いているなら、もっと簡単です。
-`secret.allowPlaintextHTTP` の変更は要りません。
+```text
+API Error: 403 The requested model 'claude-opus-5' is not available for this API key, or the model name is invalid.
+```
+
+このとき Claude Code は `claude-opus-5-6`、`claude-opus-5-5`、`claude-opus-5` の順に試していました。
+エラーに出るのは最後に試したモデルなので、**自分が選んだモデルとは限りません**。
+
+対処には、`modelOverrides` が向いています。
+プロジェクトの `.claude/settings.json` に、Anthropic のモデル ID と LiteLLM での名前の対応を書きます。
+
+```json
+{
+  "modelOverrides": {
+    "claude-opus-5-6": "corp-claude-opus",
+    "claude-haiku-5-5": "corp-claude-haiku"
+  }
+}
+```
+
+ホストの `~/.claude` はサンドボックスに引き継がれないので、プロジェクトの側に書く必要があります。
+秘密情報は含まれないので、コミットしてチームで共有できます。
+
+`-e ANTHROPIC_MODEL=corp-claude-opus` と指定する方法でも動きます。
+ただし、Claude Code にとっては知らないモデルなので、次の警告が出ました。
+
+```text
+Claude Code doesn't recognize the model "corp-claude-opus", so it assumes a context window of 1m tokens.
+```
+
+実際のコンテキストの長さが違うと、会話を圧縮するタイミングがずれます。
+`modelOverrides` なら、どのモデルなのかを Claude Code が分かっているので、この警告は出ませんでした。
+
+裏側の処理には Haiku も使われます。
+メインのモデルだけでなく、**Haiku に当たるモデルも忘れずに対応付けておきます**。
+
+LiteLLM 側の名前が Anthropic のモデル ID と同じなら、この設定は要りません。
+
+## 社内のネットワークの場合
+
+### VPN や社内プロキシ
+
+サンドボックスからの通信は、ホスト側のプロキシを通って出ていきます。
+VPN の中にある LiteLLM でも、ホストからつながるなら、サンドボックスのために VPN を設定する必要はないはずです。
+会社の HTTP プロキシも、標準では OS の設定がそのまま使われます。
+
+LiteLLM には直接つなぎ、それ以外は会社のプロキシを通したい場合は、除外の設定をします。
 
 ```bash
-sbx secret set-custom --sandbox my-app \
-  --host litellm.example.com \
-  --env ANTHROPIC_AUTH_TOKEN
-sbx policy allow network litellm.example.com
+sbx settings set no_proxy.sandbox "litellm.example.com"
+sbx daemon restart
+```
 
+すでに `no_proxy` を設定しているなら、その内容も一緒に書きます。
+`no_proxy.sandbox` は追加ではなく、置き換えになるためです。
+
+### 証明書が社内の認証局のもの
+
+`forward` の通信では、TLS の接続が 2 つに分かれます。
+
+| 区間 | サーバー証明書 | 検証する側 |
+|---|---|---|
+| サンドボックス → `sbx` のプロキシ | プロキシの CA が署名したもの | サンドボックス。設定済み |
+| `sbx` のプロキシ → LiteLLM | LiteLLM の本来の証明書 | ホスト側のプロキシ |
+
+ドキュメントにも、`forward` のリクエストではサンドボックスに社内の CA を入れる必要はないと書かれています。
+社内の CA を信頼する必要があるのはホストの側です。
+会社が配布している PC なら、OS に登録済みのことが多いでしょう。
+ただし、`sbx` のプロキシが OS の証明書ストアを使うのかどうかは、ドキュメントからは確認できませんでした。
+
+うまくいかないからといって、サンドボックスの中で `SSL_CERT_FILE` などを社内の CA だけに向けてはいけません。
+プロキシの CA を信頼しなくなり、`forward` の通信がすべて失敗します。
+
+## 予算と使用量を確認する
+
+自分の仮想キーの状態は、そのキー自身で確認できます。
+管理者の権限は要りません。
+
+```bash
+curl -s https://litellm.example.com/key/info \
+  -H "Authorization: Bearer $LITELLM_KEY" \
+  | jq '.info | {spend, max_budget, budget_reset_at, expires, models}'
+```
+
+使い始めたら、**`spend` が増えていることを一度確認しておく** ことをお勧めします。
+LiteLLM は使った金額を価格表から計算していて、価格表にないモデルは 0 ドルとして記録します。
+その場合、`max_budget` を設定していても止まりません。
+
+上限を 0.000001 ドルにしたキーで試すと、次のようになりました。
+
+| LiteLLM の価格表 | `claude-opus-5-6` の記録 | 2 回目のリクエスト |
+|---|---|---|
+| 1.115.1 に同梱されているもの | 0 ドル | 通ってしまう |
+| 起動時に取得した最新のもの (標準) | 0.00014 ドル | 拒否される |
+
+外部への通信を制限した環境で運用していると、同梱の価格表が使われます。
+新しいモデルを使っているのに `spend` が 0 のままなら、管理者に伝えたほうがよさそうです。
+
+金額の反映には少し時間がかかります。
+
+## LiteLLM を必ず通るようにする
+
+ここまでの設定は、Claude Code の接続先を変えただけです。
+Balanced のポリシーでは `api.anthropic.com` への通信も許可されているので、LiteLLM を通らない経路が残っています。
+
+組織の方針で LiteLLM の利用が決まっているなら、作成するときに拒否のルールを追加しておくと確実です。
+
+```bash
 sbx run --name my-app \
+  --deny-network api.anthropic.com \
   -e ANTHROPIC_BASE_URL=https://litellm.example.com \
+  -e CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
   claude
 ```
 
-| | ホストの LiteLLM | 別のサーバーの LiteLLM |
-|---|---|---|
-| `ANTHROPIC_BASE_URL` | `http://host.docker.internal:4000` | `https://litellm.example.com` |
-| `set-custom` の `--host` | `host.docker.internal` | `litellm.example.com` |
-| ポリシーで許可する宛先 | `localhost:4000` | `litellm.example.com` |
-| `secret.allowPlaintextHTTP` | `localhost` | 変更不要 |
+作成済みのサンドボックスには、`sbx policy deny network --sandbox my-app api.anthropic.com` で追加できます。
 
-### チームで使うなら kit にする
+この場合、Claude Code の WebFetch が失敗するようになります。
+アクセスする前に、宛先の安全性を `api.anthropic.com` に問い合わせるためです。
+この確認は、Claude Code の設定で `skipWebFetchPreflight` を `true` にすると省略できます。
+
+## チームに配るなら kit にする
 
 全員に同じコマンドを実行してもらう代わりに、設定をまとめた kit を配る方法もあります。
 
@@ -315,6 +345,7 @@ capabilities:
             format: "Bearer %s"
 ```
 
+URL、通信の許可、キーの渡し方がすべて入っています。
 使う人は、自分の仮想キーを登録して kit を指定するだけです。
 
 ```bash
@@ -323,9 +354,11 @@ sbx run --name my-app --kit ./litellm-gateway claude
 ```
 
 初回は、kit がどのキーをどの宛先に送るのかを確認され、承認すると使えます。
-こちらは kit の仕様 (v3) の JSON Schema に合っていることだけを確認しました。
+キーそのものは kit に含まれないので、リポジトリに置いて共有できます。
 
-## Claude Code の側で知っておくこと
+この kit は、仕様 (v3) の JSON Schema に合っていることだけを確認しました。
+
+## 知っておくとよいこと
 
 ### 登録済みの Anthropic のキーがあっても動く
 
@@ -342,102 +375,19 @@ LiteLLM は `x-api-key` も受け付けるので、`ANTHROPIC_API_KEY` でも動
 ただし、対話モードでは初回にこのキーを使ってよいか確認されます。
 `ANTHROPIC_AUTH_TOKEN` なら確認はありません。
 
-### モデルを絞ったキーを使う場合
+### `--model` と `--provider` を使う方法もある
 
-仮想キーの `models` を `["claude-sonnet-5-6"]` だけにして、モデルを指定せずに起動すると、次のエラーになりました。
+`sbx` には、モデルの接続先を選ぶ `--model` と `--provider` もあり、独自のエンドポイントも登録できます。
+この方法では、ホストで動く `llmman` というサービスが間に入って転送します。
 
-```text
-API Error: 403 The requested model 'claude-opus-5' is not available for this API key, or the model name is invalid.
-```
+機能全体が実験的で、LiteLLM の手前にもう 1 段増えることになります。
+すでに LiteLLM があるなら、環境変数で直接つなぐほうが単純です。
 
-このとき Claude Code は `claude-opus-5-6`、`claude-opus-5-5`、`claude-opus-5` の順に試していました。
-エラーに出るのは最後に試したモデルなので、**自分が選んだモデルとは限りません**。
-使うモデルを `-e ANTHROPIC_MODEL=claude-sonnet-5-6` で指定すれば動きます。
+### 手元の LiteLLM に HTTP でつなぐ場合
 
-実際の作業では、裏側の処理に Haiku なども使われます。
-絞る場合は、使うモデルを一通り許可するか、`ANTHROPIC_DEFAULT_HAIKU_MODEL` などで許可したモデルに向けておきます。
-
-### Claude 以外のモデルも使えるが
-
-LiteLLM は形式を変換してくれるので、GPT や Gemini も Claude Code から呼べます。
-ただし、Anthropic は Claude 以外のモデルにつなぐ使い方をサポートしていません。
-
-## 予算が効いているか確認しておく
-
-LiteLLM の `max_budget` は、使った金額を価格表から計算して判定します。
-**価格表にないモデルは 0 ドルとして記録され、いくら使っても止まりません**。
-
-上限を 0.000001 ドルにしたキーで試した結果です。
-
-| 価格表 | `claude-opus-5-6` の記録 | 2 回目のリクエスト |
-|---|---|---|
-| LiteLLM 1.115.1 に同梱されているもの | 0 ドル | 通ってしまう |
-| 起動時に GitHub から取得した最新のもの (標準) | 0.00014 ドル | 拒否される |
-
-標準では起動時に最新の価格表を取得するので、普段は問題になりません。
-外部への通信を制限したサーバーで動かしている場合や、`LITELLM_LOCAL_MODEL_COST_MAP=True` を設定している場合は、同梱の価格表が使われます。
-新しいモデルが出た直後も注意が必要です。
-
-何回か使った後で、金額が増えていることを確認しておくと安心です。
-
-```bash
-curl -s "http://localhost:4000/key/info?key=<仮想キー>" \
-  -H "Authorization: Bearer $LITELLM_MASTER_KEY"
-```
-
-金額の反映には少し時間がかかるので、上限をわずかに超えることもあります。
-
-## LiteLLM を必ず通るようにする
-
-ここまでの設定は、Claude Code の接続先を変えただけです。
-Balanced のポリシーでは `api.anthropic.com` への通信も許可されているので、エージェントが環境変数を外せば直接接続できます。
-
-LiteLLM だけを使わせたい場合は、作成するときに拒否のルールを追加します。
-
-```bash
-sbx run --name my-app \
-  --deny-network api.anthropic.com \
-  -e ANTHROPIC_BASE_URL=http://host.docker.internal:4000 \
-  -e CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
-  claude
-```
-
-作成済みのサンドボックスには、`sbx policy deny network --sandbox my-app api.anthropic.com` で追加できます。
-
-この場合、Claude Code の WebFetch が使えなくなります。
-アクセスする前に、宛先の安全性を `api.anthropic.com` に問い合わせるためです。
-必要なら、Claude Code の設定で `skipWebFetchPreflight` を `true` にします。
-
-LiteLLM に登録したキー以外を持たせないことも大事です。
-`sbx secret set anthropic` を登録していなければ、直接接続できても認証は通りません。
-
-## もう 1 つの方法: `--model` を使う
-
-`sbx` には、モデルの接続先を選ぶ `--model` と `--provider` もあります。
-自分で用意したエンドポイントも登録できるので、LiteLLM にもつなげるはずです。
-
-```bash
-sbx settings set platform.allowExperimentalFeatures true
-sbx settings set feature.model true
-sbx settings set model.providers \
-  '{"litellm":{"url":"http://localhost:4000/v1","wire":"anthropic"}}'
-
-sbx secret set litellm
-sbx run --name my-app --provider litellm --model claude-opus-5-6 claude
-```
-
-ホストで動く `llmman` というサービスが間に入り、LiteLLM に転送します。
-こちらの `url` には `/v1` を付けます。
-
-環境変数を自分で設定しなくてよいのは利点ですが、今回は次の理由で選びませんでした。
-
-- 機能全体が実験的
-- Claude Code と LiteLLM の間に、`llmman` がもう 1 段入る
-- モデルを変えると、サンドボックスのコンテナが作り直される
-- キーは宛先のホスト名ではなく `llmman` に渡される。ドキュメントには、`--provider` で選んだ接続先だけに制限されるわけではないという警告がある
-
-`model.providers` の設定は全体を上書きします。
-ほかの接続先を登録しているなら、`sbx settings get model.providers` で確認してから、まとめて書きます。
+動作を試すために、自分の PC で LiteLLM を動かすこともあると思います。
+v0.55.0 から、キーが置き換わるのは **標準では HTTPS のリクエストだけ** です。
+ホストの LiteLLM に HTTP でつなぐときは、`sbx settings set secret.allowPlaintextHTTP localhost` が必要になります (v0.56.0 以降)。
 
 ## うまくいかないとき
 
@@ -445,45 +395,50 @@ LiteLLM が返すエラーに、受け取ったキーの一部が出てくるの
 
 | 症状 | 確認すること |
 |---|---|
-| 401 `Received=` の後がプレースホルダー (`sbx-` など) | 置き換えられていない。`secret.allowPlaintextHTTP`、`set-custom` の `--host`、`sbx policy log` の `PROXY` の列 |
+| 401 `Received=` の後がプレースホルダー (`sbx-` など) | 置き換えられていない。`set-custom` の `--host` と URL のホスト名が同じか、`sbx policy log` の `PROXY` が `forward` か |
 | 401 `Received=prox****aged` | `ANTHROPIC_AUTH_TOKEN` が届いていない。サンドボックスを作った後で登録していないか |
-| 403 (プロキシが返す) | ポリシーで `localhost:4000` を許可したか |
-| 403 `not available for this API key` | 仮想キーの `models` と、使っているモデル |
-| 422 `Budget has been exceeded!` | 仮想キーの予算を使い切っている |
-| モデルが存在しないと言われる | `ANTHROPIC_BASE_URL` の末尾に `/v1` を付けていないか |
+| 接続が拒否される | `sbx policy log` で確認して許可する。組織が管理しているなら管理者に依頼する |
+| 403 `not available for this API key` | `/v1/models` で使えるモデルを確認し、`modelOverrides` で対応付ける |
+| 422 `Budget has been exceeded!` | `/key/info` で予算とリセットの日時を確認する |
+| `There's an issue with the selected model` | `ANTHROPIC_BASE_URL` の末尾に `/v1` を付けていないか |
+| 証明書のエラー | ホストで `curl` が成功するか、`PROXY` が `forward` か |
 | ログイン画面が出る | `ANTHROPIC_AUTH_TOKEN` が設定されているか |
 
-最後から 2 番目は、メッセージに惑わされやすいところです。
-実際の原因は URL の間違いで LiteLLM が 404 を返していることなのですが、Claude Code には `There's an issue with the selected model` と表示されます。
+`There's an issue with the selected model` は、メッセージに惑わされやすいところです。
+モデルを変えても直らないときは、URL の間違いで LiteLLM が 404 を返しているのかもしれません。
 
-`set-custom` の値が環境変数に入るのは、サンドボックスを作るときです。
-後から登録した場合は、`sbx secret ls` でプレースホルダーを調べて `sbx run --name my-app -e ANTHROPIC_AUTH_TOKEN=<プレースホルダー>` で渡すか、サンドボックスを作り直します。
+サンドボックスを作った後でキーを登録した場合は、作り直すのが簡単です。
+残したいなら、`sbx secret ls` でプレースホルダーを調べて、`sbx run --name my-app -e ANTHROPIC_AUTH_TOKEN=<プレースホルダー>` で渡します。
 
 ## 制約
 
-- **Claude のサブスクリプションとは組み合わせにくい**。LiteLLM には `/login` のトークンを Anthropic に転送する使い方もある。しかし、サンドボックスの中のトークンはプレースホルダーで、本物に置き換わるのは Anthropic 宛てのときだけなので、LiteLLM を通すと動かないと思われる (未確認)
+- キーの値は隠せるが、**そのキーを使ったリクエストはエージェントから送れる**。予算とモデルの制限は LiteLLM の側でかけておく必要がある
 - Remote Control と音声入力は使えない。どちらも claude.ai へのログインが必要なため
-- LiteLLM には、プロンプトと、エージェントが読んだコードの内容が流れる。共用のサーバーなら、ログに何を残す設定なのかを確認しておく
+- プロンプトと、エージェントが読んだコードの内容は LiteLLM を通る。ログに何が残るのかを管理者に確認しておくとよい
+- LiteLLM は Claude 以外のモデルも Claude Code から呼べるようにしてくれるが、Anthropic はその使い方をサポートしていない
 
 ## まとめ
 
-- `ANTHROPIC_BASE_URL` は `-e` で、`ANTHROPIC_AUTH_TOKEN` は `sbx secret set-custom` で渡す
-- ホストの LiteLLM に HTTP でつなぐなら `secret.allowPlaintextHTTP` を `localhost` に、ポリシーは `localhost:4000` を許可する
-- エージェントに渡すのは仮想キーにして、予算が実際に記録されていることを確認する
-- 必ず LiteLLM を通したいなら、`api.anthropic.com` を拒否する
+- URL は `-e ANTHROPIC_BASE_URL` で、仮想キーは `sbx secret set-custom` で渡す。HTTPS なので、特別な設定は要らない
+- 組織独自のモデル名は `modelOverrides` で対応付ける。Haiku も忘れない
+- 使い始めたら `/key/info` で `spend` が増えていることを確認する
+- 必ず LiteLLM を通すなら `api.anthropic.com` を拒否する
+- チームで使うなら kit にまとめる
 
-`sbx` がキーを隠し、LiteLLM が使い方を制限するので、役割がきれいに分かれます。
+`sbx` はエージェントができることの範囲を、LiteLLM は使う量と相手を制限します。
 承認なしでエージェントを動かすなら、金額の上限があるだけでも安心感が違います。
 
 ## 参考
 
 - [Configure custom secrets](https://docs.docker.com/sandboxes-cli/configuration/credentials/custom-secrets/)
 - [How credential injection works](https://docs.docker.com/sandboxes/credentials/injection/)
-- [Settings](https://docs.docker.com/sandboxes-cli/configuration/settings/) (`secret.allowPlaintextHTTP`)
-- [Develop and test locally](https://docs.docker.com/sandboxes-cli/workflows/development/) (Accessing host services from a sandbox)
+- [Settings](https://docs.docker.com/sandboxes-cli/configuration/settings/)
+- [Configure an upstream proxy](https://docs.docker.com/sandboxes-cli/configuration/upstream-proxy/)
+- [Troubleshoot the Docker Sandboxes CLI](https://docs.docker.com/sandboxes-cli/troubleshooting/) (API calls fail with a certificate error)
 - [Use local and hosted models](https://docs.docker.com/sandboxes-cli/configuration/models/)
 - [Docker Sandboxes release notes](https://docs.docker.com/sandboxes-cli/release-notes/)
 - [docker/sandbox-kit-spec](https://github.com/docker/sandbox-kit-spec)
 - [Connect Claude Code to an LLM gateway](https://code.claude.com/docs/en/llm-gateway-connect)
+- [Model configuration](https://code.claude.com/docs/en/model-config) (`modelOverrides`)
 - [Connect Claude Code to LiteLLM](https://docs.litellm.ai/docs/proxy/client_setup/claude_code)
-- [LiteLLM Docker quick start](https://docs.litellm.ai/docs/proxy/docker_quick_start)
+- [LiteLLM Virtual Keys](https://docs.litellm.ai/docs/proxy/virtual_keys)
