@@ -21,7 +21,8 @@ description: |
 
 - サンドボックスには **専用の Docker Engine が入っている** ので、`docker build` や `docker compose up` は普段と同じコマンドで動く。ホスト側に Docker は要らない
 - ブラウザから見るには、Compose の `ports` に加えて **`sbx port publish` が必要**
-- エージェントを終了すると **サンドボックスごとコンテナも止まる**。動かし続けるなら `sbx run -d` で起動する
+- 自分で `docker` コマンドを使うだけなら、エージェントなしの **`sbx run shell`** でよい。エージェントに任せるなら `claude` などを指定する
+- シェルやエージェントを終了すると **サンドボックスごとコンテナも止まる**。動かし続けるなら `sbx run -d` で起動する
 - build の中の HTTPS 通信が証明書エラーになったら、**プロキシの CA を build に渡す**
 - イメージ用のディスクは標準で 10 GB。後から広げられないので、**作成する前に決めておく**
 
@@ -37,7 +38,7 @@ description: |
 ここで動かしたコンテナは、ホストの `docker ps` には出てきません。
 
 `docker.sock` のマウントも、特権を付けた Docker-in-Docker の準備も不要です。
-組み込みのエージェントは、標準で Docker Engine 入りのイメージを使います。
+組み込みのエージェントも、エージェントなしの `shell` も、標準で Docker Engine、Compose、Buildx 入りのイメージを使います。
 
 `--template` でイメージを指定する場合だけは注意が必要です。
 `docker/sandbox-templates` では、`claude-code-docker` のように **`-docker` が付いたもの** に Docker Engine が入っています。
@@ -59,14 +60,35 @@ sbx settings set sandbox.disk.dockerVolume 30g
 
 ### 起動する
 
+`sbx run` に何を指定するかは、`docker` コマンドを誰が実行するかで選びます。
+
+| 指定 | 向いている場合 |
+|---|---|
+| `shell` | 自分で `docker` コマンドを実行する。エージェントは入っていない |
+| `claude` など | エージェントに build や起動、動作確認まで任せる |
+
+自分で `docker build` や `docker compose` を実行するだけなら、`shell` で十分です。
+Claude Code へのログインも、API キーの登録も要りません (`sbx login` は必要です)。
+
 ```bash
 cd ~/my-app
+sbx run --name my-app shell
+```
+
+サンドボックスの中の bash が開くので、そのまま `docker` コマンドを実行できます。
+
+エージェントに任せる場合は、`shell` を `claude` に変えます。
+
+```bash
 sbx run --name my-app claude
 ```
 
-後はエージェントに「build して」「Compose で起動して」と頼めば、サンドボックスの中で実行されます。
+後は「build して」「Compose で起動して」と頼めば、サンドボックスの中で実行されます。
 
-自分で実行したいときは、別のターミナルから `sbx exec` を使います。
+この記事の以降の例では `shell` を使います。
+エージェントを使う場合は `claude` などに読み替えてください。ほかの手順は同じです。
+
+どちらの場合も、別のターミナルからコマンドを実行するには `sbx exec` を使います。
 作業ディレクトリは、マウントしたプロジェクトのディレクトリです。
 
 ```bash
@@ -350,7 +372,7 @@ sbx port publish my-app 8080:8000
 | ホスト 8080 → サンドボックス 8000 | `sbx port publish my-app 8080:8000` |
 | サンドボックス 8000 → コンテナ 8000 | `compose.yaml` の `ports: "8000:8000"` |
 
-最初から分かっているなら、作るときに `sbx run --publish 8080:8000 --name my-app claude` と指定できます。
+最初から分かっているなら、作るときに `sbx run --publish 8080:8000 --name my-app shell` と指定できます。
 
 つながらないときに確認する点は 2 つです。
 
@@ -368,7 +390,7 @@ sbx port publish my-app 8080:8000
 
 ここが一番戸惑いそうなところです。
 ローカルのサンドボックスは、**最後のセッションが終わると自動で止まります**。
-エージェントを終了すると、`docker compose up -d` で起動したコンテナも一緒に止まります。
+シェルやエージェントを終了すると、`docker compose up -d` で起動したコンテナも一緒に止まります。
 
 `sbx exec my-app docker compose up -d` をホストから実行した場合も同じです。
 ほかにセッションがなければ、起動してもすぐにサンドボックスごと止まってしまいます。
@@ -376,13 +398,13 @@ sbx port publish my-app 8080:8000
 動かし続けたい場合は、`-d` を付けてサンドボックスを起動します。
 
 ```bash
-sbx run -d --name my-app claude .
+sbx run -d --name my-app shell .
 sbx exec my-app docker compose up --build -d
 sbx port publish my-app 8080:8000
 ```
 
 この場合は `sbx stop my-app` を実行するまで動き続けます。
-エージェントを使うときは `sbx run --name my-app` で接続します。
+中のシェル (`claude` で作った場合はエージェント) を使うときは、`sbx run --name my-app` で接続します。
 
 サンドボックスを再開したときに自動でコンテナも起動したいなら、`compose.yaml` に `restart: unless-stopped` を書いておきます。
 Docker Engine が起動するときに、コンテナも起動します。
@@ -410,7 +432,7 @@ Docker Engine から見えるのは、サンドボックスにマウントされ
 どうしても必要なディレクトリは、サンドボックスを作るときに読み取り専用で追加できます。
 
 ```bash
-sbx run --name my-app claude . ~/shared-config:ro
+sbx run --name my-app shell . ~/shared-config:ro
 ```
 
 ### Compose で証明書エラーになる場合
@@ -459,6 +481,7 @@ Compose で起動したコンテナは、何も設定しなければ `transparen
 
 ## エージェントに手順を伝えておく
 
+`shell` ではなく `claude` などを使い、エージェントに任せる場合の話です。
 エージェントは、サンドボックスの中で何が違うのかを知っているとは限りません。
 `CLAUDE.md` や `AGENTS.md` に書いておくと、余計な試行錯誤を減らせます。
 
@@ -512,6 +535,7 @@ docker image prune -a
 
 - [Develop and test locally](https://docs.docker.com/sandboxes-cli/workflows/development/)
 - [Troubleshoot the Docker Sandboxes CLI](https://docs.docker.com/sandboxes-cli/troubleshooting/) (Certificate errors during Docker builds)
+- [Shell](https://docs.docker.com/sandboxes-cli/agents/shell/) / [Supported agents](https://docs.docker.com/sandboxes-cli/agents/)
 - [Usage](https://docs.docker.com/sandboxes-cli/usage/) / [Settings](https://docs.docker.com/sandboxes-cli/configuration/settings/)
 - [Authenticate to a private registry for local sandboxes](https://docs.docker.com/sandboxes-cli/configuration/credentials/registry-access/)
 - [Test and monitor network policy](https://docs.docker.com/ai-governance/local/test-monitor/)
