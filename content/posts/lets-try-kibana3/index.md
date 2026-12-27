@@ -61,14 +61,15 @@ Twieer Bootstrap なので（ですよね？）各パーツの幅を12段階か�
 
 が、ここでは私の使ったものだけを簡単に紹介します。
 
-[![全体像はこんな感じ](http://158.101.138.193/wp-content/uploads/2013/10/kibana3-example.png)](http://158.101.138.193/wp-content/uploads/2013/10/kibana3-example.png)
+全体像はこんな感じ。  
+
 {{< figure src="kibana3-example.png" >}}
 
-全体像はこんな感じ。  
+まずは TImepicker から。
 
 {{< figure src="kibana3-timepicker-panel.png" >}}
 
-まずは TImepicker から。これで対象範囲を期間で絞ります。Relative, Absolute, Since の3タイプがあります。ワンクリックで相互切り替えできます。  
+これで対象範囲を期間で絞ります。Relative, Absolute, Since の3タイプがあります。ワンクリックで相互切り替えできます。  
 
 {{< figure src="kibana3-timepicker-relative.png" caption="Timepicker relative" >}}
 

@@ -5,15 +5,15 @@ draft: false
 tags: ['Caddy', 'Kubernetes', 'Rancher', 'HAProxy', 'sacloud']
 ---
 
-「[さくらのクラウドRancherOSでKubernetes環境を構築](/2017/05/build-kubernetes-using-rancheros-on-sakura-cloud/)」の続きです。さくらのクラウドで Rancher + RancherOS を使って構築した Kubernetes 環境にサービスをデプロイしてみます。Kubernetes への deploy 自体は minikube でやったことがある（[Kubernetes Secrets を使って minikube に netbox を deploy してみる](/2017/02/deploy-netbox-on-minikube/)）ので Rancher を使った場合のネットワーク構成とかを調査していきたい。
+「[さくらのクラウドRancherOSでKubernetes環境を構築]({{< ref "build-kubernetes-using-rancheros-on-sakura-cloud" >}})」の続きです。さくらのクラウドで Rancher + RancherOS を使って構築した Kubernetes 環境にサービスをデプロイしてみます。Kubernetes への deploy 自体は minikube でやったことがある（[Kubernetes Secrets を使って minikube に netbox を deploy してみる]({{< ref "deploy-netbox-on-minikube" >}})）ので Rancher を使った場合のネットワーク構成とかを調査していきたい。
 
 ### Caddy で Rancher の HTTPS 化
 
 Kubernetes の前に、前回は Rancher サーバーに直接アクセスしていましたが、HTTPS 化のために [Caddy](https://caddyserver.com/) を入れてみました。勝手に Let's Encrypt っから証明書を取得して設定してくれるので便利です。
 
-Caddy については先日「[Caddy という高機能 HTTPS サーバー](https://blog.1q77.com/2017/04/caddy/)」を書きました。
+Caddy については先日「[Caddy という高機能 HTTPS サーバー]({{< ref "caddy" >}})」を書きました。
 
-適当な `Dockerfile` を書いて Docker Hub に push して使いました。実行時に Caddyfile をテンプレートから生成したかったので [Entrykit](https://github.com/progrium/entrykit) を使いました。（[Entrykit の使い方](https://blog.1q77.com/2016/09/how-to-use-entrykit/)）
+適当な `Dockerfile` を書いて Docker Hub に push して使いました。実行時に Caddyfile をテンプレートから生成したかったので [Entrykit](https://github.com/progrium/entrykit) を使いました。（[Entrykit の使い方](/2016/08/how-to-use-entrykit/)）
 
 ```dockerfile
 FROM alpine
@@ -192,15 +192,9 @@ if (isset($_GET['cmd']) === true) {
 
 `guestbook-all-in-one.yaml` の `type: LoadBalancer` 行をアンコメントしましたが、これによって何ができたかというと「`KUBERNETES`」の「`Infrastructure Stacks`」を確認すると「`kubernetes loadbalancers`」に次のような表示が確認できます。
 
-[![rancher kubernetes loadbalancers](http://13.230.26.187/wp-content/uploads/2017/05/rancher-kubernetes-loadbalancer-300x64.png)](http://158.101.138.193/wp-content/uploads/2017/05/rancher-kubernetes-loadbalancer.png)
-
 この中で `lb-a9a2059bd2efb11e7a82402a939d3449` を見てみると次のような情報も確認できます。「`Ports`」ではどのホストのIPアドレスで外からのアクセスを受け付けるようになっているかが確認できます。今回の例では k8s-01 のIPアドレスになっています。
 
-[![Rancher Kubernetes LB Service (port)](http://13.230.26.187/wp-content/uploads/2017/05/rancher-kubernetes-loadbalancer-ports-300x140.png)](http://158.101.138.193/wp-content/uploads/2017/05/rancher-kubernetes-loadbalancer-ports.png)
-
 `Balancer Rules` タブではどのホストのどのポート (container) に転送するかがわかります。
-
-[![Rancher Kubernetes LB Service (rules)](http://13.230.26.187/wp-content/uploads/2017/05/rancher-kubernetes-loadbalancer-rules-300x152.png)](http://158.101.138.193/wp-content/uploads/2017/05/rancher-kubernetes-loadbalancer-rules.png)
 
 この Load Balancer は HAProxy コンテナで実装されています。haproxy.cfg を確認してみると次のようになっていました。proxy 先は Global IP Address なのですね。ホストがインターネットに晒されている場合は iptables や手間でのどこかで閉じていないとここに直接アクセスできてしまいますね。Service の Cluster IP に転送するのかと思っていたが違っていたようだ。Cluster IP は Kubernetes 内でアクセスするためのアドレスだから外から転送するには NodePort を使わざるを得ないということか。
 
