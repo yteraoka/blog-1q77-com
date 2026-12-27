@@ -130,7 +130,10 @@ sbx secret set-custom --sandbox my-app \
 
 #### キーをパスワードマネージャーなどから取り出す
 
-値を直接入力する代わりに、1Password の参照やコマンドを指定できます。
+仮想キーがあまり変わらないなら、**値を直接登録するほうが簡単です**。
+macOS ならキーチェーンに保存され、サンドボックスには入りません。
+
+キーが定期的に変わる場合などは、値の代わりに 1Password の参照やコマンドを指定できます。
 
 ```bash
 # 1Password から
@@ -146,10 +149,35 @@ sbx secret set-custom --sandbox my-app \
 
 コマンドはサンドボックスの中ではなく、ホストで実行されます。
 有効期限の短いトークンを発行している組織なら、この方法が向いています。
-`--refresh` を付けないと、必要になるたびにコマンドが実行されます。
+
+`--refresh 55m` は、取り出した値をホスト側で 55 分間キャッシュする指定です。
+期限が切れると、次にキーが必要になったときに取り出し直します。
+`--refresh` を付けないと、必要になるたびに取り出します。
 
 `--command` に指定するスクリプトは、**サンドボックスから書き換えられる場所に置いてはいけません**。
 エージェントが書き換えると、ホストで実行されてしまいます。
+
+#### 1Password を使う場合は承認に注意する
+
+`sbx` は、ホストで `op read` を実行して 1Password から値を取り出します。
+`op` を 1Password アプリと連携させている場合、[承認は次の条件で切れます](https://www.1password.dev/cli/app-integration-security)。
+
+- 10 分間使わなかったとき
+- 承認から 12 時間たったとき
+- 1Password アプリがロックされたとき
+
+`--refresh 55m` の間隔は 10 分より長いので、ほかに `op` を使っていなければ、**更新のたびに Touch ID などの承認を求められる** と考えられます。
+離席中だと承認できず、キーを取り出せないので、Claude Code のリクエストも失敗しそうです。
+`sbx` のドキュメントには更新時の承認についての説明がなく、実機でも確認していないので、使う前に試してみてください。
+
+| 方法 | 承認 | 向いている場合 |
+|---|---|---|
+| 値を直接登録する | 不要 | キーがあまり変わらない。エージェントを放置して動かす |
+| `--ref` で `--refresh` を長くする | 減るが、なくならない | PC の前で作業する |
+| 1Password のサービスアカウントを使う | 不要 | キーが変わり、無人でも動かす |
+
+サービスアカウントは、環境変数 `OP_SERVICE_ACCOUNT_TOKEN` で認証します。
+ただし、`op` を実行する `sbx` のデーモンにこの変数を渡す方法は、ドキュメントでは見つかりませんでした。
 
 ### 2. 通信を許可する
 
@@ -420,6 +448,7 @@ LiteLLM が返すエラーに、受け取ったキーの一部が出てくるの
 | 403 `not available for this API key` | `/v1/models` で使えるモデルを確認し、`modelOverrides` で対応付ける |
 | 422 `Budget has been exceeded!` | `/key/info` で予算とリセットの日時を確認する |
 | `There's an issue with the selected model` | `ANTHROPIC_BASE_URL` の末尾に `/v1` を付けていないか |
+| しばらく使っていると急に失敗する (`--ref` を使っている場合) | 1Password の承認待ちになっていないか、アプリがロックされていないか |
 | 証明書のエラー | ホストで `curl` が成功するか、`PROXY` が `forward` か |
 | ログイン画面が出る | `ANTHROPIC_AUTH_TOKEN` が設定されているか |
 
@@ -450,6 +479,8 @@ LiteLLM が返すエラーに、受け取ったキーの一部が出てくるの
 ## 参考
 
 - [Configure custom secrets](https://docs.docker.com/sandboxes-cli/configuration/credentials/custom-secrets/)
+- [Use a dynamic secret source](https://docs.docker.com/sandboxes-cli/configuration/credentials/secret-sources/#use-a-dynamic-secret-source)
+- [1Password app integration security](https://www.1password.dev/cli/app-integration-security)
 - [How credential injection works](https://docs.docker.com/sandboxes/credentials/injection/)
 - [Settings](https://docs.docker.com/sandboxes-cli/configuration/settings/)
 - [Configure an upstream proxy](https://docs.docker.com/sandboxes-cli/configuration/upstream-proxy/)
