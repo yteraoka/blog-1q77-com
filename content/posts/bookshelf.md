@@ -129,42 +129,42 @@ Gihyo
 
 Gihyo
 
-[![](http://tatsu-zine.com/images/books/87/cover_s.jpg)](http://tatsu-zine.com/books/naruhounix)[なるほどUnixプロセス ― Rubyで学ぶUnixの基礎](http://tatsu-zine.com/books/naruhounix)
+[![](https://tatsu-zine.com/images/books/87/cover_s.jpg)](http://tatsu-zine.com/books/naruhounix)[なるほどUnixプロセス ― Rubyで学ぶUnixの基礎](http://tatsu-zine.com/books/naruhounix)
 
 達人出版会
 
-[![](http://tatsu-zine.com/images/books/102/cover_s.jpg?1434518107)](http://tatsu-zine.com/books/heropro)[プロフェッショナルのための実践Heroku入門 プラットフォーム・クラウドを活用したアプリケーション開発と運用](http://tatsu-zine.com/books/heropro)
+[![](https://tatsu-zine.com/images/books/102/cover_s.jpg)](http://tatsu-zine.com/books/heropro)[プロフェッショナルのための実践Heroku入門 プラットフォーム・クラウドを活用したアプリケーション開発と運用](http://tatsu-zine.com/books/heropro)
 
 達人出版会
 
-[![](http://tatsu-zine.com/images/books/144/cover_s.jpg)](http://tatsu-zine.com/books/practical-vim)[実践Vim](http://tatsu-zine.com/books/practical-vim)
+[![](https://tatsu-zine.com/images/books/144/cover_s.jpg)](http://tatsu-zine.com/books/practical-vim)[実践Vim](http://tatsu-zine.com/books/practical-vim)
 
 達人出版会
 
-[![](http://tatsu-zine.com/images/books/192/cover_s.jpg)](http://tatsu-zine.com/books/railstutorial)[Ruby on Rails チュートリアル: 実例を使ってRailsを学ぼう](http://tatsu-zine.com/books/railstutorial)
+[![](https://tatsu-zine.com/images/books/192/cover_s.jpg)](http://tatsu-zine.com/books/railstutorial)[Ruby on Rails チュートリアル: 実例を使ってRailsを学ぼう](http://tatsu-zine.com/books/railstutorial)
 
 達人出版会
 
-[![](http://tatsu-zine.com/images/books/265/cover_s.jpg)](http://tatsu-zine.com/books/elasticsearch-server)[高速スケーラブル検索エンジン ElasticSearch Server](http://tatsu-zine.com/books/elasticsearch-server)
+[![](https://tatsu-zine.com/images/books/265/cover_s.jpg)](http://tatsu-zine.com/books/elasticsearch-server)[高速スケーラブル検索エンジン ElasticSearch Server](http://tatsu-zine.com/books/elasticsearch-server)
 
 達人出版会
 
-[![](http://tatsu-zine.com/images/books/291/cover_s.jpg)](http://tatsu-zine.com/books/openstack-nyumon)[オープンソース・クラウド基盤OpenStack入門 構築・利用方法から内部構造の理解まで](http://tatsu-zine.com/books/openstack-nyumon)
+[![](https://tatsu-zine.com/images/books/291/cover_s.jpg)](http://tatsu-zine.com/books/openstack-nyumon)[オープンソース・クラウド基盤OpenStack入門 構築・利用方法から内部構造の理解まで](http://tatsu-zine.com/books/openstack-nyumon)
 
 達人出版会
 
-[![](http://tatsu-zine.com/images/books/298/cover_s.jpg)](http://tatsu-zine.com/books/write-great-code01)[Write Great Code<Vol.1>　ハードウェアを知り、ソフトウェアを書く](http://tatsu-zine.com/books/write-great-code01)
+[![](https://tatsu-zine.com/images/books/298/cover_s.jpg)](http://tatsu-zine.com/books/write-great-code01)[Write Great Code<Vol.1>　ハードウェアを知り、ソフトウェアを書く](http://tatsu-zine.com/books/write-great-code01)
 
 達人出版会
 
-[![](http://tatsu-zine.com/images/books/413/cover_s.jpg)](http://tatsu-zine.com/books/docker-for-java)[Dockerで作るWebサービス　〜ServletにもTwelve-Factor Appを〜](http://tatsu-zine.com/books/docker-for-java)
+[![](https://tatsu-zine.com/images/books/413/cover_s.jpg)](http://tatsu-zine.com/books/docker-for-java)[Dockerで作るWebサービス　〜ServletにもTwelve-Factor Appを〜](http://tatsu-zine.com/books/docker-for-java)
 
 達人出版会
 
-[![](http://tatsu-zine.com/images/books/487/cover_s.jpg)](http://tatsu-zine.com/books/ubuntu-server-jissen-nyumon)[Ubuntu Server実践入門［12.04.5 LTS対応版］](http://tatsu-zine.com/books/ubuntu-server-jissen-nyumon)
+[![](https://tatsu-zine.com/images/books/487/cover_s.jpg)](http://tatsu-zine.com/books/ubuntu-server-jissen-nyumon)[Ubuntu Server実践入門［12.04.5 LTS対応版］](http://tatsu-zine.com/books/ubuntu-server-jissen-nyumon)
 
 達人出版会
 
-[![](http://tatsu-zine.com/images/books/517/cover_s.jpg)](http://tatsu-zine.com/books/explore-flask)[探検! Python Flask](http://tatsu-zine.com/books/explore-flask)
+[![](https://tatsu-zine.com/images/books/517/cover_s.jpg)](http://tatsu-zine.com/books/explore-flask)[探検! Python Flask](http://tatsu-zine.com/books/explore-flask)
 
 達人出版会

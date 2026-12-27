@@ -37,11 +37,9 @@ ytera     1720     1  0 22:18 ?        00:00:01 mosh-server new -s -c 8 -l LANG=
 ytera     2033     1  0 22:45 ?        00:00:00 mosh-server new
 ```
 
-[![iSSH - SSH / VNC Console](http://a1927.phobos.apple.com/us/r1000/119/Purple/v4/0a/ff/07/0aff072e-5425-7033-24c1-7e026f5c9079/icon.png "iSSH - SSH / VNC Console")](https://itunes.apple.com/jp/app/issh-ssh-vnc-console/id287765826?mt=8&uo=4)
-
 [iSSH - SSH / VNC Console](https://itunes.apple.com/jp/app/issh-ssh-vnc-console/id287765826?mt=8&uo=4)  
 Zinger-Soft  
-価格： 850円 [![iTunesで見る](http://ax.phobos.apple.com.edgesuite.net/ja_jp/images/web/linkmaker/badge_appstore-sm.gif)](https://itunes.apple.com/jp/app/issh-ssh-vnc-console/id287765826?mt=8&uo=4)  
+価格： 850円 [iTunesで見る](https://itunes.apple.com/jp/app/issh-ssh-vnc-console/id287765826?mt=8&uo=4)  
 posted with [sticky](http://sticky.linclip.com/linkmaker/) on 2012.12.19  
 
 iSSH は SSH Tunnel + RemoteDesktop も簡単にできるし、Bluetooth keyboard で Ctrl key も使えてとっても便利。 アプリとしてはちょっと高めだけど価格なりの価値はあります。安いのを沢山試すくらいならこれでOK
