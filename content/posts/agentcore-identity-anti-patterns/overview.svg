@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="500" viewBox="0 0 980 500" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP','Yu Gothic',Meiryo,sans-serif">
+<rect width="980" height="500" rx="12" fill="#fff"/>
+<text x="30" y="40" font-size="16" text-anchor="start" fill="#333" font-weight="bold">5 つの登場人物と、それぞれの身元</text>
+<rect x="30" y="60" width="160" height="70" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1.5"/>
+<text x="110.0" y="89.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">ユーザー</text>
+<text x="110.0" y="110.5" font-size="13" text-anchor="middle" fill="#333">ログインの JWT</text>
+<rect x="220" y="60" width="160" height="70" rx="8" fill="#eef3fb" stroke="#2b5aa8" stroke-width="1.5"/>
+<text x="300.0" y="89.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">アプリ</text>
+<text x="300.0" y="110.5" font-size="13" text-anchor="middle" fill="#333">API キー、IAM など</text>
+<rect x="410" y="60" width="160" height="70" rx="8" fill="#fff8dc" stroke="#b8860b" stroke-width="1.5"/>
+<text x="490.0" y="89.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">エージェント</text>
+<text x="490.0" y="110.5" font-size="13" text-anchor="middle" fill="#333">専用のワークロード ID</text>
+<rect x="600" y="60" width="160" height="70" rx="8" fill="#eaf6ef" stroke="#2e8b57" stroke-width="1.5"/>
+<text x="680.0" y="89.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">Gateway</text>
+<text x="680.0" y="110.5" font-size="13" text-anchor="middle" fill="#333">サービスの ID</text>
+<rect x="790" y="60" width="160" height="70" rx="8" fill="#f4f4f4" stroke="#777" stroke-width="1.5"/>
+<text x="870.0" y="89.5" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">ツール</text>
+<text x="870.0" y="110.5" font-size="13" text-anchor="middle" fill="#333">権限を絞ったトークン</text>
+<line x1="192" y1="95" x2="207" y2="95" stroke="#555" stroke-width="2"/><polygon points="218,95 206,101 206,89" fill="#555"/>
+<line x1="382" y1="95" x2="397" y2="95" stroke="#555" stroke-width="2"/><polygon points="408,95 396,101 396,89" fill="#555"/>
+<line x1="572" y1="95" x2="587" y2="95" stroke="#555" stroke-width="2"/><polygon points="598,95 586,101 586,89" fill="#555"/>
+<line x1="762" y1="95" x2="777" y2="95" stroke="#555" stroke-width="2"/><polygon points="788,95 776,101 776,89" fill="#555"/>
+<text x="30" y="180" font-size="16" text-anchor="start" fill="#333" font-weight="bold">6 つのアンチパターンは、トークンを扱う 3 つの場面で起きる</text>
+<rect x="30" y="200" width="290" height="270" rx="8" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<text x="175" y="230" font-size="16" text-anchor="middle" fill="#333" font-weight="bold">受け取るとき</text>
+<rect x="42" y="250" width="266" height="94" rx="8" fill="#fdf0ee" stroke="#c0392b" stroke-width="1.5"/>
+<circle cx="62" cy="272" r="12" fill="#c0392b"/>
+<text x="62" y="277" font-size="14" text-anchor="middle" fill="#fff" font-weight="bold">3</text>
+<text x="175" y="306" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">権限を広く取りすぎる</text>
+<text x="175" y="328" font-size="13" text-anchor="middle" fill="#555">読むだけなのに書き込みまで要求</text>
+<rect x="42" y="358" width="266" height="94" rx="8" fill="#fdf0ee" stroke="#c0392b" stroke-width="1.5"/>
+<circle cx="62" cy="380" r="12" fill="#c0392b"/>
+<text x="62" y="385" font-size="14" text-anchor="middle" fill="#fff" font-weight="bold">5</text>
+<text x="175" y="414" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">ユーザー不在で使える常設の権限</text>
+<text x="175" y="436" font-size="13" text-anchor="middle" fill="#555">夜中でも人事データを読める</text>
+<rect x="345" y="200" width="290" height="270" rx="8" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<text x="490" y="230" font-size="16" text-anchor="middle" fill="#333" font-weight="bold">保管するとき</text>
+<rect x="357" y="250" width="266" height="94" rx="8" fill="#fdf0ee" stroke="#c0392b" stroke-width="1.5"/>
+<circle cx="377" cy="272" r="12" fill="#c0392b"/>
+<text x="377" y="277" font-size="14" text-anchor="middle" fill="#fff" font-weight="bold">2</text>
+<text x="490" y="306" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">共有の資格情報、期限なしトークン</text>
+<text x="490" y="328" font-size="13" text-anchor="middle" fill="#555">12 個のエージェントで 1 つを共有</text>
+<rect x="357" y="358" width="266" height="94" rx="8" fill="#fdf0ee" stroke="#c0392b" stroke-width="1.5"/>
+<circle cx="377" cy="380" r="12" fill="#c0392b"/>
+<text x="377" y="385" font-size="14" text-anchor="middle" fill="#fff" font-weight="bold">4</text>
+<text x="490" y="414" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">保管庫が分離されず、失効もできない</text>
+<text x="490" y="436" font-size="13" text-anchor="middle" fill="#555">退職した人のトークンが動き続ける</text>
+<rect x="660" y="200" width="290" height="270" rx="8" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<text x="805" y="230" font-size="16" text-anchor="middle" fill="#333" font-weight="bold">渡すとき</text>
+<rect x="672" y="250" width="266" height="94" rx="8" fill="#fdf0ee" stroke="#c0392b" stroke-width="1.5"/>
+<circle cx="692" cy="272" r="12" fill="#c0392b"/>
+<text x="692" y="277" font-size="14" text-anchor="middle" fill="#fff" font-weight="bold">1</text>
+<text x="805" y="306" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">委任ではなく、なりすまし</text>
+<text x="805" y="328" font-size="13" text-anchor="middle" fill="#555">ユーザーのトークンをそのまま送る</text>
+<rect x="672" y="358" width="266" height="94" rx="8" fill="#fdf0ee" stroke="#c0392b" stroke-width="1.5"/>
+<circle cx="692" cy="380" r="12" fill="#c0392b"/>
+<text x="692" y="385" font-size="14" text-anchor="middle" fill="#fff" font-weight="bold">6</text>
+<text x="805" y="414" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">エージェント間の際限のない委任</text>
+<text x="805" y="436" font-size="13" text-anchor="middle" fill="#555">孫エージェントが全権限を持つ</text>
+</svg>
