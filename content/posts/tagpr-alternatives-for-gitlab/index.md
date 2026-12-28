@@ -1,70 +1,164 @@
 ---
-title: "release-please を self-hosted GitLab の GitLab CI で使う"
+title: "GitLab で tagpr の代わりに使えるツールを比較する"
 date: 2026-12-28T10:00:00+09:00
 draft: false
-tags: ["GitLab", "GitLab CI", "release-please", "GoReleaser", "JReleaser"]
+tags: ["GitLab", "GitLab CI", "tagpr", "release-please", "GoReleaser", "JReleaser"]
 image: cover.png
 author: "@yteraoka"
 categories:
   - IT
 description: |
-  release-please は GitHub 専用で、GitLab には対応していない。
-  それでも本体のライブラリに 200 行ほどのアダプターを足すと、無償版の self-hosted GitLab でもリリース MR の作成からタグと Release の作成まで自動化できたので、その方法を紹介する。
-  GoReleaser や JReleaser との違いと、GitLab ではどれが使いやすいかも比較する。
+  GitHub で便利に使っている tagpr は GitLab では使えない。
+  GoReleaser、JReleaser、release-please を無償版の self-hosted GitLab で動かし、どれが最も良い代替になるかを調べた。
 ---
 
-[release-please](https://github.com/googleapis/release-please) は、[Conventional Commits](https://www.conventionalcommits.org/ja/v1.0.0/) 形式のコミットメッセージから次のバージョンを決め、CHANGELOG の更新を含む「リリース用の Pull Request」を作ってくれるツールです。
-その PR をマージすると、タグと Release が作られます。
+GitHub では [tagpr](https://github.com/Songmu/tagpr) を便利に使っています ([以前の記事](/2024/03/tagpr/))。
+リリース用の Pull Request を自動で作り、マージするとタグを打ってくれるツールです。
 
-これを self-hosted の GitLab (無償版) と GitLab CI で使えないか調べました。
+しかし、tagpr は GitHub 専用で、GitLab では使えません。
+そこで、GoReleaser、JReleaser、release-please の 3 つを比べて、self-hosted の GitLab (無償版) で代わりになるものを探しました。
 
 先に結論を書いておきます。
 
-- release-please 本体は **GitLab に対応していない**。CLI をそのまま GitLab CI で動かしても使えない
-- ただし、2026 年 4 月に Git ホスティングサービスとのやり取りを切り離すインターフェースが入った。**ライブラリとして読み込み、GitLab API を呼ぶ部分だけを自分で書けば動く**
-- 必要な GitLab の機能は、すべて無償版で使える
-- 自分でコードを持ちたくなければ、最初から GitLab に対応している別のツールを選ぶほうがよい。成果物の配布なら **GoReleaser**、リリース MR が欲しいなら **releaser-pleaser** が第一候補
-- GoReleaser や JReleaser は、release-please の代わりではなく **その後の工程を受け持つツール**。組み合わせて使える
+- 3 つの中で最も良い代替は **release-please**。「リリース MR を作り、マージしたらタグを打つ」という tagpr の中心の機能を持つのは、これだけ
+- ただし release-please も **GitLab には正式対応していない**。ライブラリとして読み込み、約 200 行のアダプターを書いて動かした
+- tagpr と違い、**コミットメッセージを Conventional Commits 形式にする必要がある**
+- GoReleaser と JReleaser は GitLab に対応しているが、**タグを打った後の工程を受け持つツール** なので、tagpr の代わりにはならない。release-please と組み合わせて使うもの
 
-> release-please 17.13.1、GitLab CE 19.7.0、GitLab Runner 19.7.0 (Docker executor) で、実際に動かして確認しました。
-> 比較のため、GoReleaser 2.20.7 と JReleaser 1.27.0 も同じ環境で動かしています。
+> 2026 年 12 月 28 日の時点で、GitLab CE 19.7.0 と GitLab Runner 19.7.0 (Docker executor) を使って動作を確認しました。
+> 各ツールのバージョンは release-please 17.13.1、GoReleaser 2.20.7、JReleaser 1.27.0 です。
+> tagpr は v1.22.1 のドキュメントを基にしています。
 
-## release-please の GitLab 対応状況
+## tagpr の便利なところ
 
-GitHub 以外への対応を求める [Issue #1021](https://github.com/googleapis/release-please/issues/1021) は 2021 年からありますが、まだ対応されていません。
-2025 年 12 月には GitLab 対応の [PR #2631](https://github.com/googleapis/release-please/pull/2631) も出されましたが、取り込まれないまま閉じられています。
+代わりを探す前に、tagpr の何が便利なのかを整理します。
 
-一方で、2026 年 4 月の [#2729](https://github.com/googleapis/release-please/pull/2729) で `Scm` というインターフェースが追加されました。
-バージョンの計算や CHANGELOG の生成などの処理は、この `Scm` を通してリポジトリを操作します。
-さらに、ファイルやコミットをローカルの clone から読む `LocalGitHub` という実装もあります (CLI の `--local` オプションで使われるもの)。
+1. `main` に変更が入ると、**リリース PR を自動で作り、更新し続ける**
+2. バージョンファイルと `CHANGELOG.md` の更新が PR に含まれ、**リリースの内容を事前にレビューできる**
+3. PR をマージすると、**タグと GitHub Release が作られる**
+4. 次のバージョンは **ラベルで決まる**。何も付けなければパッチが上がるので、コミットメッセージの書き方に決まりがない
+5. リリース PR を直接編集して、バージョンを変えたり、ファイルを足したりできる
 
-つまり、`LocalGitHub` を継承し、GitHub API を呼んでいるメソッドだけを GitLab API に置き換えれば、残りは本体の処理をそのまま使えます。
+ビルドや成果物の配布は tagpr の担当ではありません。
+打たれたタグをきっかけに、別のジョブで行います。
 
-### リリース MR を作れるほかのツール
+### GitLab で使えない理由
 
-GitLab に対応していて、release-please と近い役割を持つツールもあります。
+tagpr は PR や Release の操作だけでなく、CHANGELOG の生成にも GitHub の「リリースノート自動生成 API」を使っています。
+接続先として変えられるのは GitHub Enterprise だけで、GitLab に向ける設定はありません。
 
-| 方法 | 特徴 |
-|---|---|
-| release-please + 自作アダプター (この記事) | 設定ファイルや対応言語 (`release-type`) は本家のまま。アダプターの保守は自分で行う |
-| [releaser-pleaser](https://github.com/apricote/releaser-pleaser) | release-please の考え方を基にした別のツール。GitLab に対応し、CI/CD コンポーネントがある。self-hosted ではコンポーネントのミラーが必要 |
-| [another-release-please](https://github.com/ZeroWiggliness/another-release-please) | PR #2631 の作者が作った別のツール。GitLab に対応し、コンテナイメージもある。設定ファイルの形式は release-please と異なる |
-| [semantic-release](https://docs.gitlab.com/ci/examples/semantic-release/) | GitLab のドキュメントにも例がある定番。リリース MR は作らず、マージするとすぐにリリースする流れ |
+## 3 つのツールの比較
 
-下の 3 つは、ドキュメントを読んだだけで動かしてはいません。
+tagpr の機能を基準に並べると、次のようになります。
 
-「GitHub のリポジトリでも release-please を使っていて、設定や運用をそろえたい」という場合に、この記事の方法が向いています。
-GoReleaser や JReleaser も含めてどれを選ぶかは、[後半](#gitlab-で使うならどれか) にまとめました。
+| | tagpr | release-please | GoReleaser | JReleaser |
+|---|---|---|---|---|
+| リリース PR / MR を作る | ○ | ○ | × | × |
+| 次のバージョンを決める | ○ (ラベル) | ○ (コミットメッセージ) | × (タグから読む) | × (設定で渡す) |
+| バージョンファイルの更新 | ○ | ○ | × | × |
+| `CHANGELOG.md` の更新を MR でレビュー | ○ | ○ | × | × |
+| タグを打つ | ○ | ○ | × | △ (指定したバージョンで) |
+| Release の作成 | ○ | ○ | ○ | ○ |
+| ビルド | × | × | ○ | × (ビルド済みのファイルを渡す) |
+| 成果物の添付や配布 | × | × | ○ | ○ |
+| GitLab 対応 | × | × (アダプターが必要) | ○ | ○ |
 
-## 全体の流れ
+名前は似ていますが、受け持つ工程が違うことが分かります。
 
+- **tagpr、release-please**: 何をどのバージョンで出すかを決め、タグを打つまで
+- **GoReleaser、JReleaser**: 決まったバージョンの成果物を用意し、配布する
+
+### GoReleaser
+
+[GoReleaser](https://goreleaser.com/) は、ビルド、アーカイブの作成、Release への添付、Homebrew などへの配布をまとめて行うツールです。
+Go のほか、Rust、Zig、Python などにも対応しています。
+
+GitLab での使いやすさは 3 つの中で一番でした。
+正式に対応していて、アクセストークンを作らなくても、ジョブに自動で渡される `CI_JOB_TOKEN` だけで動きます。
+
+しかし、**タグがすでにあることが前提** です。
+次のバージョンの決定もタグ付けも行わず、ドキュメントでは [svu や semantic-release などとの組み合わせ](https://goreleaser.com/resources/cookbooks/semantic-release) が案内されています。
+tagpr を GoReleaser に置き換えると、タグを手で打つことになります。
+
+### JReleaser
+
+[JReleaser](https://jreleaser.org/) は、ビルド済みのファイルを使って Release を作り、各種パッケージマネージャーへの配布や告知を行うツールです。
+言語は問いませんが、Maven Central への公開など、Java 向けの機能が充実しています。
+
+これも GitLab に正式対応していますが、**バージョンは自分で渡す** 必要があり、リリース MR も作りません。
+GitLab での設定は、GoReleaser より少し手間がかかりました。
+
+- グループ配下のプロジェクトでは、`projectIdentifier` にプロジェクト ID を指定しないと 404 になった
+- `host` と `apiEndpoint` の両方に、自分の GitLab を指定する必要がある
+- アクセストークンを用意した (`CI_JOB_TOKEN` では試していない)
+
+### release-please
+
+[release-please](https://github.com/googleapis/release-please) は Google が公開しているツールで、流れは tagpr とほぼ同じです。
+リリース MR を作って更新し続け、マージされるとタグと Release を作ります。
+Node.js、Python、Rust、Helm など、多くの種類のバージョンファイルに対応しています。
+
+問題は GitLab に対応していないことです。
+対応を求める [Issue #1021](https://github.com/googleapis/release-please/issues/1021) は 2021 年からあり、2025 年 12 月には [PR #2631](https://github.com/googleapis/release-please/pull/2631) も出されましたが、取り込まれないまま閉じられています。
+
+ただ、2026 年 4 月の [#2729](https://github.com/googleapis/release-please/pull/2729) で、リポジトリの操作を切り離す `Scm` というインターフェースが追加されました。
+API を呼ぶ部分だけを自分で書けば、残りは本体の処理をそのまま使えます。
+この方法で、GitLab でもリリース MR の作成からタグと Release の作成まで動かせました。
+
+## 最も良い代替は release-please
+
+「GitLab に対応しているか」だけを見れば GoReleaser や JReleaser が有利です。
+しかし、この 2 つに置き換えても、tagpr で自動化できていた部分は手作業に戻ってしまいます。
+アダプターを用意する手間をかけても、release-please を選ぶのがよいと判断しました。
+
+### tagpr との違い
+
+流れは同じでも、使い勝手には違いがあります。
+
+| | tagpr | release-please + アダプター |
+|---|---|---|
+| バージョンの上げ方 | PR のラベル。なければパッチ | `fix:` はパッチ、`feat:` はマイナー、`feat!:` などはメジャー |
+| 形式に合わない変更 | リリース対象になる | **無視される** |
+| バージョンの指定 | リリース PR でバージョンファイルを編集 | コミットの本文に `Release-As: 2.0.0` と書く |
+| リリース PR / MR への手作業の変更 | 更新時にできる限り引き継がれる | `main` が進むと **上書きされて消える** |
+| リリース前に任意のコマンドを実行 | `tagpr.command` | なし |
+| 設定ファイル | 初回に自動で作られる | 自分で用意する |
+
+最も影響が大きいのは、コミットメッセージの形式です。
+`Add search` のような普通のメッセージだけをマージしても、リリース MR は作られませんでした。
+`chore:` だけの場合も同じです。
+
+`Release-As` を使うときも、1 行目は `chore: release 2.0.0` のように形式に合わせる必要があります。
+合っていないと、`Release-As` ごと無視されました。
+
+### MR のタイトルを CI で確認する
+
+対策として、マージ時に Squash する設定にし、MR のタイトルを Conventional Commits 形式にそろえるのがおすすめです。
+Squash したコミットのメッセージは、標準では MR のタイトルになります。
+
+コミットメッセージの形式を強制する GitLab の Push rules は有償版の機能なので、無償版では CI で確認します。
+
+```yaml
+mr-title:
+  stage: test
+  image: alpine:3
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - |
+      echo "$CI_MERGE_REQUEST_TITLE" |
+        grep -Eq '^(Draft: )?(feat|fix|deps|perf|revert|docs|style|chore|refactor|test|build|ci)(\([^)]+\))?!?: .+'
+```
+
+タイトルだけを直してもパイプラインは動かないので、その場合は MR のパイプラインを手動で実行し直します。
+
+## release-please を GitLab CI で動かす
+
+ここからは実際の手順です。
 `main` への push のたびに、GitLab CI のジョブが次の 2 つを順に行います。
 
 1. マージ済みのリリース MR があれば、タグと GitLab の Release を作る
 2. 前回のリリースより後に `feat:` や `fix:` のコミットがあれば、リリース MR を作る。すでにあれば更新する
-
-人が行うのは、リリースしたいときにリリース MR をマージすることだけです。
-マージすると `main` への push でジョブが動き、1 の処理でリリースされます。
 
 作られるリリース MR はこのようになります。
 
@@ -74,7 +168,7 @@ GoReleaser や JReleaser も含めてどれを選ぶかは、[後半](#gitlab-�
 作成時に `autorelease: pending` が付き、リリースが終わると `autorelease: tagged` に変わります。
 ラベルは自動で作られるので、事前の準備は不要です。
 
-## 準備: アクセストークン
+### 準備: アクセストークン
 
 ジョブに自動で渡される `CI_JOB_TOKEN` では、MR を作れません。
 試したところ、MR の作成は 401、API でのコミットは 404 になりました。
@@ -96,7 +190,7 @@ Protected にすると保護ブランチのパイプラインにしか渡され�
 - 有効期限は、標準では最長 365 日。切れるとジョブが失敗するので、更新の予定を入れておく
 - `v*` などを保護タグにしている場合は、このトークンのロールにタグの作成を許可しておく
 
-## 設定ファイル
+### 設定ファイル
 
 `release-please-config.json` と `.release-please-manifest.json` をリポジトリ直下に置きます。
 中身は GitHub で使う場合と同じです。
@@ -116,7 +210,7 @@ Protected にすると保護ブランチのパイプラインにしか渡され�
 ```
 
 `changelog-host` には GitLab の URL を指定します。
-省略すると、CHANGELOG のリンクが github.com を指してしまいます。
+省略すると CHANGELOG のリンクが github.com を指してしまいます。
 
 なお、生成されるリンクは `/compare/v0.1.0...v0.2.0` のような GitHub の形式で、GitLab の `/-/compare/...` とは少し違います。
 GitLab が正しい URL に転送してくれるので、そのままで問題ありませんでした。
@@ -129,7 +223,7 @@ GitLab が正しい URL に転送してくれるので、そのままで問題�
 
 すでに `v0.1.0` のようなタグがあれば、そのタグより後のコミットが対象になります。
 
-## アダプター
+### アダプター
 
 `ci/release-please-gitlab.mjs` として次のファイルを置きます。
 追加の npm パッケージは不要です。
@@ -348,10 +442,11 @@ for (const mr of await manifest.createPullRequests()) {
 - `LocalGitHub` に渡す GitHub API のクライアントは `null` にしている。置き換え漏れがあれば、github.com にアクセスせずエラーになる
 - タグは Release の作成と同時に作られる。同じタグの Release がすでにあると GitLab は 409 を返すので、release-please の `DuplicateReleaseError` に変換している
 
-## .gitlab-ci.yml
+### .gitlab-ci.yml
 
 ```yaml
 stages:
+  - test
   - release
   - publish
 
@@ -388,7 +483,7 @@ publish:
 プロジェクトアクセストークンで作ったタグなので、通常どおりパイプラインが起動します。
 実際のビルドや公開の処理は、ここに書きます。
 
-## マージ方法による違い
+### マージ方法による違い
 
 GitLab ではプロジェクトごとにマージ方法を選べます。
 次の組み合わせで、リリース MR の作成からリリースまで動くことを確認しました。
@@ -415,9 +510,9 @@ release-please は本文に書かれた `fix: ...` も変更点として数え�
 
 release-please は、もともと Squash して履歴を一直線にする運用を推奨しています。
 これから始めるなら、**Fast-forward merge と Squash の組み合わせ** がおすすめです。
-Squash したときのコミットメッセージは標準では MR のタイトルになるので、MR のタイトルを Conventional Commits 形式にしておけば済みます。
+前述の MR のタイトルの確認とも相性のよい設定です。
 
-## 制限
+### 制限
 
 このアダプターでは、次の機能は使えません。
 
@@ -431,30 +526,28 @@ Release には全文が入りますが、このブランチは自動では消え
 確認したのは `release-type: node` の単一パッケージだけです。
 モノレポや、ほかの言語では試していません。
 
-## GoReleaser や JReleaser との違い
+## GoReleaser や JReleaser と組み合わせる
 
-名前は似ていますが、[GoReleaser](https://goreleaser.com/) と [JReleaser](https://jreleaser.org/) は受け持つ工程が違います。
+tagpr のときと同じように、タグをきっかけに成果物を配布するなら、ここで GoReleaser や JReleaser が役に立ちます。
 
-- **release-please**: 次のバージョンと CHANGELOG を決め、タグと Release を作る。ビルドや成果物の配布はしない
-- **GoReleaser / JReleaser**: 決まったバージョンについて、成果物を用意して配布する。次のバージョンは決めず、リリース MR も作らない
+先ほどの `.gitlab-ci.yml` の `publish` ジョブを、次のように置き換えます。
 
-| | release-please | GoReleaser | JReleaser |
-|---|---|---|---|
-| 次のバージョンを決める | ○ | × (タグから読む) | × (設定で渡す) |
-| リリース MR、CHANGELOG の更新 | ○ | × | × |
-| Release の作成とリリースノート | ○ | ○ | ○ |
-| ビルド | × | ○ | × (ビルド済みのファイルを渡す) |
-| 成果物の添付 | × | ○ | ○ |
-| Homebrew などへの配布 | × | ○ | ○ |
-| 主な対象 | 多くの言語 | Go。Rust、Zig、Python などにも対応 | 言語を問わない。Java は特に手厚い |
-| GitLab 対応 | × (この記事のアダプターが必要) | ○ | ○ |
+```yaml
+goreleaser:
+  stage: publish
+  image:
+    name: goreleaser/goreleaser:v2.20.7
+    entrypoint: [""]
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+  variables:
+    GIT_DEPTH: "0"
+    GITLAB_TOKEN: $CI_JOB_TOKEN
+  script:
+    - goreleaser release --clean
+```
 
-表の「×」は、ツール自身の機能としてはないという意味です。
-GoReleaser のドキュメントでも、タグの作成には [svu や semantic-release などを組み合わせる](https://goreleaser.com/resources/cookbooks/semantic-release) ように案内されています。
-
-### GoReleaser を GitLab で動かす
-
-self-hosted の場合は、`.goreleaser.yaml` に GitLab の URL を書きます。
+`.goreleaser.yaml` には、self-hosted の GitLab の URL を書きます。
 
 ```yaml
 version: 2
@@ -465,107 +558,44 @@ gitlab_urls:
   use_job_token: true
 ```
 
-`.gitlab-ci.yml` は、タグのパイプラインで実行するだけです。
+成果物はプロジェクトの Package Registry に置かれ、Release からリンクされます。
+権限の事前確認が 404 になったという警告は出ますが、処理は成功しました。
 
-```yaml
-goreleaser:
-  image:
-    name: goreleaser/goreleaser:v2.20.7
-    entrypoint: [""]
-  rules:
-    - if: $CI_COMMIT_TAG
-  variables:
-    GIT_DEPTH: "0"
-    GITLAB_TOKEN: $CI_JOB_TOKEN
-  script:
-    - goreleaser release --clean
-```
+このとき、Release は release-please がすでに作っています。
+Release を先に作っておいた状態で試すと、次のようになりました。
 
-`use_job_token` を有効にすると、**アクセストークンを作らず `CI_JOB_TOKEN` だけで動きました**。
-期限切れの心配がないのは大きな利点です。
-権限の事前確認が 404 になったという警告は出ますが、リリースは成功します。
+- **GoReleaser**: 標準の設定 (`release.mode: keep-existing`) で、リリースノートを残して成果物だけが追加された
+- **JReleaser**: 標準では既存の Release があるとエラーになる作り。`release.gitlab.update.enabled` を `true` にすると、リリースノートを残して成果物だけが追加された
 
-成果物は、`use_package_registry` によりプロジェクトの Package Registry に置かれ、Release からリンクされます。
+## 3 つ以外の候補
 
-### JReleaser を GitLab で動かす
+調べている途中で、GitLab に最初から対応している [releaser-pleaser](https://github.com/apricote/releaser-pleaser) というツールも見つけました。
+release-please の考え方を基にした別のツールで、リリース MR を作り、マージするとタグと Release を作ります。
 
-JReleaser でも、ビルド済みのファイルを添付した Release を作れました。
-`jreleaser.yml` の GitLab に関する部分は次のとおりです。
+**アダプターを自分で保守したくない場合は、先にこちらを試す価値があります**。
+ただし、今回は動かしていません。
+ドキュメントによると、次の条件があります。
 
-```yaml
-release:
-  gitlab:
-    owner: team
-    name: javaapp
-    username: release-user
-    host: gitlab.example.com
-    apiEndpoint: https://gitlab.example.com
-    projectIdentifier: "2" # プロジェクト ID
-```
-
-GoReleaser より手間がかかったのは次の点です。
-
-- グループ配下のプロジェクトでは、`projectIdentifier` を指定しないとプロジェクトが見つからず、404 になった
-- 試した範囲では、`CI_JOB_TOKEN` ではなくアクセストークンを `JRELEASER_GITLAB_TOKEN` に渡した
-- バージョンは `JRELEASER_PROJECT_VERSION` などで渡す。タグが `v1.2.0` なら、`v` を取り除いておく
-
-### release-please と組み合わせる
-
-バージョンの決定とリリース MR は release-please に、成果物の配布は GoReleaser に任せる、という分担ができます。
-先ほどの `.gitlab-ci.yml` の `publish` ジョブを、`goreleaser` ジョブに置き換えるだけです。
-
-このとき、タグと Release は release-please がすでに作っています。
-Release を先に作った状態でそれぞれ動かすと、次のようになりました。
-
-- **GoReleaser**: 標準の設定 (`release.mode: keep-existing`) のままで、リリースノートを残して成果物だけが追加された
-- **JReleaser**: 標準では既存の Release があるとエラーになる作り。次の設定を加えると、リリースノートを残して成果物だけが追加された
-
-```yaml
-release:
-  gitlab:
-    update:
-      enabled: true
-      sections: [ASSETS]
-```
-
-## GitLab で使うならどれか
-
-「GitLab での導入のしやすさ」だけで選ぶなら、**GoReleaser** が最も手軽でした。
-GitLab に正式に対応していて、トークンの準備も要りません。
-ただし受け持つ工程が違うので、何を自動化したいかで選ぶのがよいと思います。
-
-| やりたいこと | おすすめ |
-|---|---|
-| タグは自分で打つ。バイナリのビルドと配布を自動化したい | GoReleaser |
-| 同じことを Java のプロジェクトで行いたい。Maven Central などにも公開したい | JReleaser |
-| バージョンの決定とリリース MR を自動化したい | releaser-pleaser |
-| 同上。GitHub 側の release-please と設定をそろえたい。または `release-type` による各言語のファイル更新が必要 | release-please + アダプター |
-| MR は不要で、マージしたらすぐにリリースしたい | semantic-release |
-| リリース MR から成果物の配布まで、すべて自動化したい | リリース MR を作るツール + GoReleaser (Java なら JReleaser) |
-
-リリース MR の用途で releaser-pleaser を先に挙げたのは、最初から GitLab に対応していて、自分でコードを保守しなくてよいからです。
-ただし、ドキュメントを読む限り、次の条件があります。
-
-- マージ方法を Fast-forward merge、Squash を必須にする必要がある
+- マージ方法を Fast-forward merge、Squash を必須にする
 - トークンには Maintainer ロールが必要
-- 標準で更新するのは CHANGELOG と、目印のコメントを付けた行。`package.json` には専用の更新機能がある。release-please ほど多くの言語には対応していない
+- 標準で更新するのは CHANGELOG と、目印のコメントを付けた行。`package.json` には専用の更新機能がある
+- self-hosted では、CI/CD コンポーネントを自分の GitLab にミラーする
 
 ## まとめ
 
-- release-please は GitLab に未対応だが、`Scm` インターフェースのおかげで、小さなアダプターを書けば動かせる
-- 無償版の self-hosted GitLab でも、プロジェクトアクセストークンを使えば必要な機能がそろう
-- 内部のファイルに依存するので、バージョンは固定しておく
-- 保守を避けたいなら、GitLab に対応した releaser-pleaser を先に検討する
-- GoReleaser と JReleaser は成果物の配布を受け持つツール。GitLab では GoReleaser が最も手軽で、release-please とも組み合わせられる
+- tagpr の代替として GoReleaser、JReleaser、release-please を比べると、最も近いのは release-please
+- GitLab には未対応だが、約 200 行のアダプターを書けば、無償版の self-hosted GitLab でもリリース MR からタグと Release の作成まで自動化できる
+- tagpr から移るときは、Conventional Commits 形式への統一が必要。MR のタイトルを CI で確認するとよい
+- GoReleaser と JReleaser は代替ではなく、タグの後の工程を任せる相手。GitLab では GoReleaser が手軽
+- アダプターの保守を避けたいなら、releaser-pleaser も候補になる
 
-差し替えが必要なのは API を呼ぶ部分だけなので、本体を fork するよりは保守の負担を抑えられます。
+tagpr の「何も決めなくてもとりあえず動く」手軽さまでは再現できませんが、リリース MR をマージするだけという運用は GitLab でも実現できます。
 
 ## 参考
 
-- [googleapis/release-please](https://github.com/googleapis/release-please)
-- [release-please: Manifest Driven](https://github.com/googleapis/release-please/blob/main/docs/manifest-releaser.md) (設定ファイルの説明)
-- [GitLab: Project access tokens](https://docs.gitlab.com/user/project/settings/project_access_tokens/)
-- [GitLab: Commits API](https://docs.gitlab.com/api/commits/)
-- [releaser-pleaser: Getting started on GitLab](https://apricote.github.io/releaser-pleaser/tutorials/gitlab.html)
+- [Songmu/tagpr](https://github.com/Songmu/tagpr) / [ドキュメント](https://junkyard.song.mu/tagpr/)
+- [googleapis/release-please](https://github.com/googleapis/release-please) / [Manifest Driven](https://github.com/googleapis/release-please/blob/main/docs/manifest-releaser.md) (設定ファイルの説明)
 - [GoReleaser: GitLab](https://goreleaser.com/customization/publish/scm/gitlab/) / [GitLab CI](https://goreleaser.com/customization/ci/gitlab/)
 - [JReleaser: GitLab](https://jreleaser.org/guide/latest/reference/release/gitlab.html) / [GitLab CI](https://jreleaser.org/guide/latest/continuous-integration/gitlab-ci.html)
+- [releaser-pleaser: Getting started on GitLab](https://apricote.github.io/releaser-pleaser/tutorials/gitlab.html)
+- [GitLab: Project access tokens](https://docs.gitlab.com/user/project/settings/project_access_tokens/) / [Commits API](https://docs.gitlab.com/api/commits/)
