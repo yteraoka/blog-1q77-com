@@ -25,6 +25,8 @@ GitHub では [tagpr](https://github.com/Songmu/tagpr) を便利に使ってい�
 - tagpr と違い、**コミットメッセージを Conventional Commits 形式にする必要がある**
 - GoReleaser と JReleaser は GitLab に対応しているが、**タグを打った後の工程を受け持つツール** なので、tagpr の代わりにはならない。release-please と組み合わせて使うもの
 
+結局、ちょうどいいものがなかったので、生成 AI にいちから作ってもらいました ([追記](#追記))。
+
 > 2026 年 12 月 28 日の時点で、GitLab CE 19.7.0 と GitLab Runner 19.7.0 (Docker executor) を使って動作を確認しました。
 > 各ツールのバージョンは release-please 17.13.1、GoReleaser 2.20.7、JReleaser 1.27.0 です。
 > tagpr は v1.22.1 のドキュメントを基にしています。
@@ -590,6 +592,13 @@ release-please の考え方を基にした別のツールで、リリース MR �
 - アダプターの保守を避けたいなら、releaser-pleaser も候補になる
 
 tagpr の「何も決めなくてもとりあえず動く」手軽さまでは再現できませんが、リリース MR をマージするだけという運用は GitLab でも実現できます。
+
+## 追記
+
+ここまで比較してきましたが、GitLab で使えるちょうどいいものが見つからなかったので、結局、生成 AI にいちから作成してもらいました。
+この記事で紹介したアダプターとは別のツールです。
+
+release-please を使うと、どうしても release-please の仕様に引っ張られてしまうので、使うのをやめました。
 
 ## 参考
 
